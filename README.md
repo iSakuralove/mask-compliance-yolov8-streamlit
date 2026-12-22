@@ -119,3 +119,7 @@ streamlit run Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/app.py
    ```
 3. 推送后在 GitHub 提 Pull Request 合并到 `main`，避免多人直接硬推 `main` 产生冲突。
 4. **切勿提交大体积临时文件**：数据集图片、训练中间权重（`runs_retrain/`）、虚拟环境（`.venv/`）不要提交进 Git。
+
+## 六、架构改造方案（待评审）
+
+[前后端分离改造方案](docs/prd/frontend-backend-separation.md)：建议采用 React + TypeScript + Vite 前端和 FastAPI 推理后端，覆盖现有检测与评测功能。方案尚未实施，当前运行方式仍以上文为准。

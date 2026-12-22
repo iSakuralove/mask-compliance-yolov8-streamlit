@@ -1,0 +1,18 @@
+# Virtual environment & caches
+.venv/
+.cache/
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+
+# Local datasets & raw training runs (sync via cloud drive / script)
+datasets/
+runs_retrain/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

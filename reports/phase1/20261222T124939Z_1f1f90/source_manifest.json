@@ -1,0 +1,20 @@
+{
+  "mask_detection/__init__.py": "8be08ee67a00f4f1383e254c7a72e9fce51054eafa7e3fe6290329b3790a4344",
+  "mask_detection/annotation_renderer.py": "97f78630613631eb64f97fb2d50fbdb714b14eb57093073443bbbdd7c8deb2d7",
+  "mask_detection/detection_result.py": "06969ea7e5492ef537a623269f3f358586ba7ba24300f899c1a33736686cba6b",
+  "mask_detection/errors.py": "b81893b51b490f3ce1363a32bbe77ef8d4faaf4efa5b47e7a3f1391f0f6eed21",
+  "mask_detection/image_codec.py": "4779c7b5bd105d7e5daddfaf3b672e04bca098e1f77e58adb1f2997be25e9fa3",
+  "mask_detection/inference_service.py": "19561517e8a976268e02f15ebe096885b8ca433d12252b6d8b8af8ab190d5cfd",
+  "mask_detection/model_contract.py": "e23750f3c181cae1fbf223cdd0fe88ae2bec05666f70a5ca709d2e2d15c72685",
+  "mask_detection/model_manager.py": "15d345ee514d590e4a56ea1eb28f327b93e0a0173bb6f8c53ed70d424c9190b1",
+  "tests/conftest.py": "40a9b206f32460820a1133ee56452d798f7a1e5f2e69c0762528516d784eefe3",
+  "tests/test_annotation_renderer.py": "5bccf51ae4f7db438348c815e303da8686a95416d9fc47b88f9450a4838ba510",
+  "tests/test_detection_result.py": "3a2490c0f433dea3e7aff9785a13f4ce24276a28d834ffd078d519a1d6806084",
+  "tests/test_image_codec.py": "fa797645ff05489da07a9a095b6772e625206395a10a2fcc9befb60863feb557",
+  "tests/test_inference_service.py": "1056a12ae920f389aebfad739c7743a8eaae550cc7ac28aa1a0d583d95c51ac0",
+  "tests/test_model_contract.py": "e0807bfaf7a859c70fc9b5127fa95088a2e9e773e1bae542dc4a1a5b573c8991",
+  "tests/test_real_inference.py": "75886633e5d6c20cf69873e24ec146cfb50cc492e92ad608e3f950c057f5477c",
+  "tests/test_streamlit_smoke.py": "cdc6d5c653fc5ee0679af312b00c1bcd6622fb04c1f268d68c5cacf9fb9808f0",
+  "scripts/run_phase1_tests.py": "c9171726016bce213b3eaefbb16775b6eceb9d3dc2240ab4fcafe56e45aaf422",
+  "config/model_contract.json": "6566e3d8a833586587ac20712c99e1f21f62cc95a6525cf768d4dcaf2977be33"
+}

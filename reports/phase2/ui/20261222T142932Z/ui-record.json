@@ -1,0 +1,23 @@
+{
+  "execution_type": "real_headless_browser_against_running_dev_server",
+  "checks": {
+    "image_opens": true,
+    "image_no_horizontal_overflow": true,
+    "evaluation_opens": true,
+    "evaluation_no_horizontal_overflow": true,
+    "camera_opens": true,
+    "camera_no_horizontal_overflow": true,
+    "live_opens": true,
+    "live_no_horizontal_overflow": true,
+    "sample_switch_returns_real_result": true,
+    "original_toggle_works": true,
+    "annotation_toggle_works": true,
+    "real_file_upload_returns_result": true,
+    "evaluation_dataset_switch_shows_missing_class_truthfully": true,
+    "camera_permission_error_is_explicit": true,
+    "live_empty_state_is_truthful": true,
+    "no_page_errors": true
+  },
+  "page_errors": [],
+  "passed": true
+}

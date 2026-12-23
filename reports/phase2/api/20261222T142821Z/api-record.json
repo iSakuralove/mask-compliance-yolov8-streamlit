@@ -1,0 +1,328 @@
+{
+  "execution_type": "real_http_and_websocket_against_running_service",
+  "base_url": "http://127.0.0.1:8000",
+  "samples": {
+    "demo_crowd_mixed": {
+      "status_code": 200,
+      "request_id": "ee5bde6d9f384719bc4b85d04fc7c90f",
+      "summary": {
+        "total": 10,
+        "with_mask": 7,
+        "without_mask": 3,
+        "mask_weared_incorrect": 0
+      },
+      "image_width": 400,
+      "image_height": 267,
+      "bbox_format": "xyxy",
+      "bbox_coordinate_space": "original_image_pixels",
+      "device": "cuda:0",
+      "timing_ms": {
+        "preprocess": 5.877899995539337,
+        "inference": 60.33309999475023,
+        "postprocess": 3.5627999968710355,
+        "total": 95.18329999991693
+      },
+      "processing_ms": {
+        "decode": 14.091899996856228,
+        "predict": 95.22339999966789,
+        "render": 5.442200003017206,
+        "encode": 14.377500003320165,
+        "total": 129.1350000028615,
+        "request_total": 129.81779999972787
+      },
+      "detection_count": 10,
+      "annotation_mime_type": "image/png",
+      "original_mime_type": "image/png",
+      "expected_summary": {
+        "total": 10,
+        "with_mask": 7,
+        "without_mask": 3,
+        "mask_weared_incorrect": 0
+      },
+      "summary_matches_phase1": true
+    },
+    "demo_incorrect_wear": {
+      "status_code": 200,
+      "request_id": "fbcd555ddf884d738b983b18b31efc11",
+      "summary": {
+        "total": 5,
+        "with_mask": 2,
+        "without_mask": 1,
+        "mask_weared_incorrect": 2
+      },
+      "image_width": 510,
+      "image_height": 287,
+      "bbox_format": "xyxy",
+      "bbox_coordinate_space": "original_image_pixels",
+      "device": "cuda:0",
+      "timing_ms": {
+        "preprocess": 1.5808000025572255,
+        "inference": 8.82580000325106,
+        "postprocess": 2.4466999966534786,
+        "total": 31.234599999152124
+      },
+      "processing_ms": {
+        "decode": 6.398700003046542,
+        "predict": 31.25469999940833,
+        "render": 2.197000001615379,
+        "encode": 16.955399994913023,
+        "total": 56.805799998983275,
+        "request_total": 57.30339999718126
+      },
+      "detection_count": 5,
+      "annotation_mime_type": "image/png",
+      "original_mime_type": "image/png",
+      "expected_summary": {
+        "total": 5,
+        "with_mask": 2,
+        "without_mask": 1,
+        "mask_weared_incorrect": 2
+      },
+      "summary_matches_phase1": true
+    },
+    "demo_mask_man": {
+      "status_code": 200,
+      "request_id": "d68f22d8fd094d4a9171cb2a0443115a",
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "image_width": 1920,
+      "image_height": 1080,
+      "bbox_format": "xyxy",
+      "bbox_coordinate_space": "original_image_pixels",
+      "device": "cuda:0",
+      "timing_ms": {
+        "preprocess": 2.8869000016129576,
+        "inference": 14.464200001384597,
+        "postprocess": 6.430099994759075,
+        "total": 48.62359999970067
+      },
+      "processing_ms": {
+        "decode": 33.88480000285199,
+        "predict": 48.64419999648817,
+        "render": 17.957900003239047,
+        "encode": 185.21259999397444,
+        "total": 285.69949999655364,
+        "request_total": 286.89139999914914
+      },
+      "detection_count": 1,
+      "annotation_mime_type": "image/png",
+      "original_mime_type": "image/png",
+      "expected_summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "summary_matches_phase1": true
+    },
+    "demo_mask_woman": {
+      "status_code": 200,
+      "request_id": "0d07c9e395884da3935f4ec1e1aeb0ab",
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "image_width": 1920,
+      "image_height": 1080,
+      "bbox_format": "xyxy",
+      "bbox_coordinate_space": "original_image_pixels",
+      "device": "cuda:0",
+      "timing_ms": {
+        "preprocess": 1.8693000019993633,
+        "inference": 8.286799995403271,
+        "postprocess": 2.6654999965103343,
+        "total": 36.59260000131326
+      },
+      "processing_ms": {
+        "decode": 31.8453999934718,
+        "predict": 36.617600002500694,
+        "render": 13.632599999255035,
+        "encode": 160.45690000464674,
+        "total": 242.55249999987427,
+        "request_total": 243.89269999664975
+      },
+      "detection_count": 1,
+      "annotation_mime_type": "image/png",
+      "original_mime_type": "image/png",
+      "expected_summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "summary_matches_phase1": true
+    },
+    "demo_nomask_man": {
+      "status_code": 200,
+      "request_id": "7884050421db4ae5ad40aa1e929352ee",
+      "summary": {
+        "total": 1,
+        "with_mask": 0,
+        "without_mask": 1,
+        "mask_weared_incorrect": 0
+      },
+      "image_width": 1920,
+      "image_height": 1080,
+      "bbox_format": "xyxy",
+      "bbox_coordinate_space": "original_image_pixels",
+      "device": "cuda:0",
+      "timing_ms": {
+        "preprocess": 2.7611999976215884,
+        "inference": 10.937500002910383,
+        "postprocess": 5.222500003583264,
+        "total": 45.7892999984324
+      },
+      "processing_ms": {
+        "decode": 34.77510000084294,
+        "predict": 45.82440000376664,
+        "render": 17.896199999086093,
+        "encode": 140.8573000007891,
+        "total": 239.35300000448478,
+        "request_total": 240.05910000414588
+      },
+      "detection_count": 1,
+      "annotation_mime_type": "image/png",
+      "original_mime_type": "image/png",
+      "expected_summary": {
+        "total": 1,
+        "with_mask": 0,
+        "without_mask": 1,
+        "mask_weared_incorrect": 0
+      },
+      "summary_matches_phase1": true
+    },
+    "demo_nomask_woman": {
+      "status_code": 200,
+      "request_id": "c2403bfc9ec44e439d0af14299c48381",
+      "summary": {
+        "total": 1,
+        "with_mask": 0,
+        "without_mask": 1,
+        "mask_weared_incorrect": 0
+      },
+      "image_width": 1920,
+      "image_height": 1080,
+      "bbox_format": "xyxy",
+      "bbox_coordinate_space": "original_image_pixels",
+      "device": "cuda:0",
+      "timing_ms": {
+        "preprocess": 1.6815999988466501,
+        "inference": 8.400999999139458,
+        "postprocess": 2.1471000000019558,
+        "total": 31.20689999923343
+      },
+      "processing_ms": {
+        "decode": 30.82919999724254,
+        "predict": 31.22799999982817,
+        "render": 14.019900001585484,
+        "encode": 148.41210000304272,
+        "total": 224.48920000169892,
+        "request_total": 252.21599999349564
+      },
+      "detection_count": 1,
+      "annotation_mime_type": "image/png",
+      "original_mime_type": "image/png",
+      "expected_summary": {
+        "total": 1,
+        "with_mask": 0,
+        "without_mask": 1,
+        "mask_weared_incorrect": 0
+      },
+      "summary_matches_phase1": true
+    }
+  },
+  "checks": {
+    "sample_list_six": true,
+    "six_real_http_summaries_match_phase1": true,
+    "http_coordinate_contract": true,
+    "http_png_outputs": true,
+    "invalid_sample_rejected": true,
+    "invalid_parameter_rejected": true,
+    "empty_upload_rejected": true,
+    "evaluation_snapshot_read": true,
+    "websocket_frame_result": true,
+    "websocket_stale_frame_rejected": true
+  },
+  "model": {
+    "contract_id": "yolov8s-mask-3cls-pt-640-v1",
+    "sha256": "7dc263b7f60c145660325637b2b20352495694ef0fc8a9d548edd54fa07e7e04",
+    "task": "detect",
+    "model_format": "pt",
+    "input_shape": [
+      1,
+      3,
+      640,
+      640
+    ],
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 3060",
+    "checkpoint_ultralytics_version": "8.4.253",
+    "runtime_ultralytics_version": "8.4.253"
+  },
+  "invalid_sample": {
+    "status_code": 404,
+    "body": {
+      "error": {
+        "code": "sample_not_found",
+        "message": "没有找到该内置示例，请重新选择。"
+      },
+      "request_id": "310dd35212e64d2381f5123d61a58b49"
+    }
+  },
+  "invalid_parameter": {
+    "status_code": 422,
+    "body": {
+      "error": {
+        "code": "invalid_request",
+        "message": "请求参数无效，请检查图片、置信度和 IoU（0–1）。",
+        "details": [
+          {
+            "location": [
+              "body",
+              "conf"
+            ],
+            "message": "Input should be less than or equal to 1",
+            "type": "less_than_equal"
+          }
+        ]
+      },
+      "request_id": "c46529921c5144e6823d1ca3880efe62"
+    }
+  },
+  "empty_upload": {
+    "status_code": 422,
+    "body": {
+      "error": {
+        "code": "empty_image",
+        "message": "图片内容为空，请重新选择图片。"
+      },
+      "request_id": "8396365cc95a4b4185accbd839d63993"
+    }
+  },
+  "evaluation": {
+    "comparison_rows": 4,
+    "training_epochs": 40,
+    "execution_type": "historical_report"
+  },
+  "websocket": {
+    "ready_type": "ready",
+    "ready_device": "cuda:0",
+    "result_type": "result",
+    "result_frame_id": 0,
+    "result_summary": {
+      "total": 10,
+      "with_mask": 7,
+      "without_mask": 3,
+      "mask_weared_incorrect": 0
+    },
+    "stale_type": "error",
+    "stale_code": "stale_frame"
+  },
+  "passed": true
+}

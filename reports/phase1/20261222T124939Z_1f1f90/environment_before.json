@@ -1,0 +1,17 @@
+{
+  "python": "3.12.3",
+  "executable": "F:\\YOLO\\.venv\\Scripts\\python.exe",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "packages": {
+    "ultralytics": "8.4.253",
+    "torch": "2.14.0+cu126",
+    "torchvision": "0.29.0+cu126",
+    "opencv-python": "5.1.0.95",
+    "numpy": "2.5.0",
+    "Pillow": "11.3.0",
+    "pytest": "9.0.2",
+    "streamlit": "1.69.0",
+    "onnx": "1.24.0",
+    "onnxruntime-gpu": "1.26.0"
+  }
+}

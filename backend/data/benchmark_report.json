@@ -1,0 +1,217 @@
+{
+  "akshar_test_yolov8s_pt": {
+    "model": "yolov8s_mask_best.pt",
+    "precision": 0.9769,
+    "recall": 1.0,
+    "mAP50": 1.0,
+    "mAP50_95": 0.7758,
+    "infer_ms": 3.53,
+    "elapsed_s": 3.33,
+    "per_class": {
+      "Mask": {
+        "precision": 0.9579,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.7915
+      },
+      "No Mask": {
+        "precision": 0.9958,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.7602
+      }
+    }
+  },
+  "akshar_test_yolov8s_onnx": {
+    "model": "yolov8s_mask_best.onnx",
+    "precision": 0.9779,
+    "recall": 1.0,
+    "mAP50": 1.0,
+    "mAP50_95": 0.7786,
+    "infer_ms": 7.33,
+    "elapsed_s": 2.51,
+    "per_class": {
+      "Mask": {
+        "precision": 0.9579,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.7878
+      },
+      "No Mask": {
+        "precision": 0.9978,
+        "recall": 1.0,
+        "mAP50": 1.0,
+        "mAP50_95": 0.7694
+      }
+    }
+  },
+  "akshar_test_orig_7cls": {
+    "model": "face_mask_model.pt",
+    "images": 100,
+    "pred_raw_dist": {
+      "mask_weared_incorrect": 104,
+      "with_mask": 29,
+      "without_mask": 1
+    },
+    "Mask": {
+      "gt": 54,
+      "tp": 0,
+      "fp": 29,
+      "fn": 54,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "No Mask": {
+      "gt": 46,
+      "tp": 0,
+      "fp": 105,
+      "fn": 46,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "overall": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    }
+  },
+  "kaggle_853_stats": {
+    "images": 853,
+    "raw_counts": {
+      "with_mask": 3232,
+      "without_mask": 717,
+      "mask_weared_incorrect": 123
+    },
+    "yolo_counts": {
+      "0": 3229,
+      "1": 840
+    },
+    "yaml": "F:\\YOLO\\datasets\\kaggle_853_yolo_2cls\\dataset.yaml"
+  },
+  "kaggle_853_yolov8s_pt": {
+    "model": "yolov8s_mask_best.pt",
+    "precision": 0.231,
+    "recall": 0.0876,
+    "mAP50": 0.0624,
+    "mAP50_95": 0.0146,
+    "infer_ms": 4.74,
+    "elapsed_s": 12.3,
+    "per_class": {
+      "Mask": {
+        "precision": 0.3047,
+        "recall": 0.0753,
+        "mAP50": 0.0587,
+        "mAP50_95": 0.0149
+      },
+      "No Mask": {
+        "precision": 0.1573,
+        "recall": 0.1,
+        "mAP50": 0.0661,
+        "mAP50_95": 0.0143
+      }
+    }
+  },
+  "kaggle_853_orig_7cls": {
+    "model": "face_mask_model.pt",
+    "images": 853,
+    "pred_raw_dist": {
+      "mask_weared_incorrect": 1119,
+      "with_mask": 2051,
+      "without_mask": 44,
+      "cloth": 15,
+      "surgical": 5
+    },
+    "Mask": {
+      "gt": 3229,
+      "tp": 96,
+      "fp": 1975,
+      "fn": 3133,
+      "precision": 0.0464,
+      "recall": 0.0297,
+      "f1": 0.0362
+    },
+    "No Mask": {
+      "gt": 840,
+      "tp": 26,
+      "fp": 1137,
+      "fn": 814,
+      "precision": 0.0224,
+      "recall": 0.031,
+      "f1": 0.026
+    },
+    "overall": {
+      "precision": 0.0377,
+      "recall": 0.03,
+      "f1": 0.0334
+    }
+  },
+  "naj_test_stats": {
+    "images": 203,
+    "raw_counts": {
+      "no_mask": 94,
+      "mask": 110
+    },
+    "yolo_counts": {
+      "0": 110,
+      "1": 94
+    },
+    "yaml": "F:\\YOLO\\datasets\\najlatsabita_yolo_test\\dataset.yaml"
+  },
+  "naj_test_yolov8s_pt": {
+    "model": "yolov8s_mask_best.pt",
+    "precision": 0.014,
+    "recall": 0.0106,
+    "mAP50": 0.0007,
+    "mAP50_95": 0.0001,
+    "infer_ms": 6.07,
+    "elapsed_s": 2.27,
+    "per_class": {
+      "Mask": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "mAP50": 0.0,
+        "mAP50_95": 0.0
+      },
+      "No Mask": {
+        "precision": 0.0279,
+        "recall": 0.0213,
+        "mAP50": 0.0013,
+        "mAP50_95": 0.0001
+      }
+    }
+  },
+  "naj_test_orig_7cls": {
+    "model": "face_mask_model.pt",
+    "images": 203,
+    "pred_raw_dist": {
+      "mask_weared_incorrect": 167,
+      "with_mask": 15,
+      "surgical": 1
+    },
+    "Mask": {
+      "gt": 110,
+      "tp": 6,
+      "fp": 10,
+      "fn": 104,
+      "precision": 0.375,
+      "recall": 0.0545,
+      "f1": 0.0952
+    },
+    "No Mask": {
+      "gt": 94,
+      "tp": 29,
+      "fp": 138,
+      "fn": 65,
+      "precision": 0.1737,
+      "recall": 0.3085,
+      "f1": 0.2222
+    },
+    "overall": {
+      "precision": 0.1913,
+      "recall": 0.1716,
+      "f1": 0.1809
+    }
+  }
+}

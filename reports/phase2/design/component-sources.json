@@ -1,0 +1,17 @@
+[
+  {
+    "url": "https://ui.shadcn.com/r/styles/new-york/button.json",
+    "sha256": "c2b999a96781e6c932632bd089095368e973bf5602e1b1a62156b7d2b43f1e84",
+    "name": "button"
+  },
+  {
+    "url": "https://ui.shadcn.com/r/styles/new-york/slider.json",
+    "sha256": "16dad0a2c58fba2a38740ab9b15936f1f9a07d0e3aafccdce875b6bac31d79be",
+    "name": "slider"
+  },
+  {
+    "url": "https://ui.shadcn.com/r/styles/new-york/tabs.json",
+    "sha256": "d41aded0394298102614635e15d709369c6bdae8fe79b918b8341ef39407ee03",
+    "name": "tabs"
+  }
+]

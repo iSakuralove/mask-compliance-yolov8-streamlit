@@ -1,0 +1,43 @@
+{
+  "mode": "detail",
+  "rootNodeId": "6:142",
+  "sources": [
+    {
+      "id": "21:4",
+      "name": "Sidebar Toggle",
+      "path": [
+        "Screen / 02｜拍照检测",
+        "Sidebar Toggle"
+      ],
+      "topLevelNode": {
+        "id": "6:142",
+        "name": "Screen / 02｜拍照检测"
+      },
+      "interactions": [
+        {
+          "id": "21:131",
+          "trigger": {
+            "type": "ON_CLICK"
+          },
+          "actions": [
+            {
+              "type": "NAVIGATE_TO",
+              "destinationId": "21:7",
+              "transition": {
+                "type": "SMART_ANIMATE",
+                "easing": {
+                  "type": "EASE_IN_AND_OUT"
+                },
+                "duration": 0.23999999463558197
+              },
+              "resetScrollPosition": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "total": 1,
+  "emitted": 1,
+  "truncated": false
+}

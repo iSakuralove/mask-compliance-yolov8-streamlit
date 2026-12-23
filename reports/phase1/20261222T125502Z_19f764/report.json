@@ -1,0 +1,995 @@
+{
+  "started_at_utc": "2026-12-22T12:55:02.724523+00:00",
+  "finished_at_utc": "2026-12-22T12:55:15.894164+00:00",
+  "requested_device": "auto",
+  "pytest_command": [
+    "F:\\YOLO\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "tests",
+    "-v",
+    "--phase1-artifacts",
+    "F:\\YOLO\\reports\\phase1\\20261222T125502Z_19f764",
+    "--inference-device",
+    "auto",
+    "--junitxml",
+    "F:\\YOLO\\reports\\phase1\\20261222T125502Z_19f764\\junit.xml"
+  ],
+  "pytest_exit_code": 0,
+  "status": "passed",
+  "counts": {
+    "passed": 93,
+    "failure": 0,
+    "error": 0,
+    "skipped": 0
+  },
+  "tests": [
+    {
+      "name": "test_three_chinese_labels_draw_with_distinct_colors_and_preserve_input",
+      "classname": "tests.test_annotation_renderer",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.009,
+      "detail": null
+    },
+    {
+      "name": "test_missing_font_raises_instead_of_silent_english_only_fallback",
+      "classname": "tests.test_annotation_renderer",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.006,
+      "detail": null
+    },
+    {
+      "name": "test_render_image_dimensions_must_match_result",
+      "classname": "tests.test_annotation_renderer",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_empty_render_returns_separate_equal_image",
+      "classname": "tests.test_annotation_renderer",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_three_categories_preserved_and_original_pixel_coordinates",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_empty_result_keeps_all_zero_counts",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_unknown_and_fractional_classes_raise[-1]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_unknown_and_fractional_classes_raise[3]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_unknown_and_fractional_classes_raise[7]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_unknown_and_fractional_classes_raise[0.5]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_unknown_and_fractional_classes_raise[nan]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_unknown_and_fractional_classes_raise[inf]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_unknown_result_names_raise_instead_of_mapping_compliant",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_confidence_rejected[-0.1]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_confidence_rejected[1.1]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_confidence_rejected[nan]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_confidence_rejected[inf]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_original_bbox_rejected[bbox0]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_original_bbox_rejected[bbox1]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_original_bbox_rejected[bbox2]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_original_bbox_rejected[bbox3]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_original_bbox_rejected[bbox4]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_original_bbox_rejected[bbox5]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_original_bbox_rejected[bbox6]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_original_bbox_rejected[bbox7]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_orig_shape_mismatch_rejected",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_incorrect_wear_cannot_be_constructed_as_compliant",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_summary_copy_cannot_mutate_result",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_png_roundtrip_preserves_bgr_pixels",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_exif_jpeg_orientation_is_corrected",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.01,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_encoded_image_does_not_call_pillow_open[]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_encoded_image_does_not_call_pillow_open[not an image]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_encoded_image_does_not_call_pillow_open[\\xff\\xd8\\xffbad]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_encoded_image_does_not_call_pillow_open[\\x89PNG\\r\\n\\x1a\\nbad]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_image_after_ultralytics_import_does_not_install_plugins",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.073,
+      "detail": null
+    },
+    {
+      "name": "test_pixel_and_byte_limits",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_bgr_arrays_rejected[None]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_bgr_arrays_rejected[image1]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_bgr_arrays_rejected[image2]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_bgr_arrays_rejected[image3]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_bgr_arrays_rejected[image4]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_bgr_arrays_rejected[image5]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_missing_image_has_explicit_error",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.002,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[conf--0.1]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[conf-1.1]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[conf-nan]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[conf-inf]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[conf-True]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[conf-0.4]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[iou--0.1]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[iou-1.1]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[iou-None]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_image_rejected_before_loading",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_wrong_number_of_prediction_results_rejected[None]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_wrong_number_of_prediction_results_rejected[predictions1]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_wrong_number_of_prediction_results_rejected[predictions2]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_predictor_failure_is_explicit",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_frozen_contract_file",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[task-segment]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[format-onnx]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[input_size-320]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[input_size-True]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[sha256-not-a-hash]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[bbox_format-xywh]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.002,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[bbox_coordinate_space-normalized]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[classes-value7]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[schema_version-2]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[contract_id-12]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_model_metadata_mismatch_rejected[changes0]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_model_metadata_mismatch_rejected[changes1]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_model_metadata_mismatch_rejected[changes2]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_model_metadata_mismatch_rejected[changes3]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_model_metadata_mismatch_rejected[changes4]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_model_metadata_mismatch_rejected[changes5]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_model_metadata_mismatch_rejected[changes6]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_model_metadata_mismatch_rejected[changes7]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_valid_metadata_and_square_size",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_missing_weight_does_not_invoke_loader",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_replaced_weight_rejected_even_for_cached_model",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.004,
+      "detail": null
+    },
+    {
+      "name": "test_loader_failure_is_explicit",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_unavailable_explicit_cuda_does_not_fallback",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_actual_corrupt_checkpoint_has_explicit_load_error",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.24,
+      "detail": null
+    },
+    {
+      "name": "test_actual_model_load_contract_and_cache",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "passed",
+      "duration_seconds": 0.564,
+      "detail": null
+    },
+    {
+      "name": "test_existing_image_full_pipeline[demo_crowd_mixed.png]",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "passed",
+      "duration_seconds": 0.904,
+      "detail": null
+    },
+    {
+      "name": "test_existing_image_full_pipeline[demo_incorrect_wear.png]",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_existing_image_full_pipeline[demo_mask_man.jpg]",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_existing_image_full_pipeline[demo_mask_woman.jpg]",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_existing_image_full_pipeline[demo_nomask_man.jpg]",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_existing_image_full_pipeline[demo_nomask_woman.jpg]",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_six_examples_cover_all_three_actual_classes",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_explicit_cpu_reports_actual_cpu",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "passed",
+      "duration_seconds": 0.585,
+      "detail": null
+    },
+    {
+      "name": "test_concurrent_parameter_settings_are_serialized",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "passed",
+      "duration_seconds": 0.15,
+      "detail": null
+    },
+    {
+      "name": "test_unchanged_streamlit_modes_without_real_camera",
+      "classname": "tests.test_streamlit_smoke",
+      "execution_type": "real_streamlit_apptest_no_real_camera",
+      "status": "passed",
+      "duration_seconds": 3.439,
+      "detail": null
+    }
+  ],
+  "environment_before": {
+    "python": "3.12.3",
+    "executable": "F:\\YOLO\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "packages": {
+      "ultralytics": "8.4.253",
+      "torch": "2.14.0+cu126",
+      "torchvision": "0.29.0+cu126",
+      "opencv-python": "5.1.0.95",
+      "numpy": "2.5.0",
+      "Pillow": "11.3.0",
+      "pytest": "9.0.2",
+      "streamlit": "1.69.0",
+      "onnx": "1.24.0",
+      "onnxruntime-gpu": "1.26.0"
+    }
+  },
+  "environment_after": {
+    "python": "3.12.3",
+    "executable": "F:\\YOLO\\.venv\\Scripts\\python.exe",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "packages": {
+      "ultralytics": "8.4.253",
+      "torch": "2.14.0+cu126",
+      "torchvision": "0.29.0+cu126",
+      "opencv-python": "5.1.0.95",
+      "numpy": "2.5.0",
+      "Pillow": "11.3.0",
+      "pytest": "9.0.2",
+      "streamlit": "1.69.0",
+      "onnx": "1.24.0",
+      "onnxruntime-gpu": "1.26.0"
+    }
+  },
+  "packages_unchanged": true,
+  "static_checks": [
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "mask_detection/__init__.py",
+      "passed": true
+    },
+    {
+      "execution_type": "static",
+      "check": "framework_independent_imports",
+      "file": "mask_detection/__init__.py",
+      "passed": true,
+      "forbidden_imports": []
+    },
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "mask_detection/annotation_renderer.py",
+      "passed": true
+    },
+    {
+      "execution_type": "static",
+      "check": "framework_independent_imports",
+      "file": "mask_detection/annotation_renderer.py",
+      "passed": true,
+      "forbidden_imports": []
+    },
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "mask_detection/detection_result.py",
+      "passed": true
+    },
+    {
+      "execution_type": "static",
+      "check": "framework_independent_imports",
+      "file": "mask_detection/detection_result.py",
+      "passed": true,
+      "forbidden_imports": []
+    },
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "mask_detection/errors.py",
+      "passed": true
+    },
+    {
+      "execution_type": "static",
+      "check": "framework_independent_imports",
+      "file": "mask_detection/errors.py",
+      "passed": true,
+      "forbidden_imports": []
+    },
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "mask_detection/image_codec.py",
+      "passed": true
+    },
+    {
+      "execution_type": "static",
+      "check": "framework_independent_imports",
+      "file": "mask_detection/image_codec.py",
+      "passed": true,
+      "forbidden_imports": []
+    },
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "mask_detection/inference_service.py",
+      "passed": true
+    },
+    {
+      "execution_type": "static",
+      "check": "framework_independent_imports",
+      "file": "mask_detection/inference_service.py",
+      "passed": true,
+      "forbidden_imports": []
+    },
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "mask_detection/model_contract.py",
+      "passed": true
+    },
+    {
+      "execution_type": "static",
+      "check": "framework_independent_imports",
+      "file": "mask_detection/model_contract.py",
+      "passed": true,
+      "forbidden_imports": []
+    },
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "mask_detection/model_manager.py",
+      "passed": true
+    },
+    {
+      "execution_type": "static",
+      "check": "framework_independent_imports",
+      "file": "mask_detection/model_manager.py",
+      "passed": true,
+      "forbidden_imports": []
+    },
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "tests/conftest.py",
+      "passed": true
+    },
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "tests/test_annotation_renderer.py",
+      "passed": true
+    },
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "tests/test_detection_result.py",
+      "passed": true
+    },
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "tests/test_image_codec.py",
+      "passed": true
+    },
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "tests/test_inference_service.py",
+      "passed": true
+    },
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "tests/test_model_contract.py",
+      "passed": true
+    },
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "tests/test_real_inference.py",
+      "passed": true
+    },
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "tests/test_streamlit_smoke.py",
+      "passed": true
+    },
+    {
+      "execution_type": "static",
+      "check": "python_syntax",
+      "file": "scripts/run_phase1_tests.py",
+      "passed": true
+    }
+  ],
+  "protected_files": {
+    "passed": true,
+    "sha256_verified_files": 32,
+    "training_metadata_verified_files": 16095,
+    "changes": {
+      "protected_file_hashes": [],
+      "training_file_metadata": []
+    },
+    "scope": "Protected app/weights/examples/metrics/scripts: full SHA-256. Training trees: file list, size and mtime_ns only; no full dataset rehash."
+  },
+  "test_environment": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "YOLO_AUTOINSTALL": "false",
+    "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"
+  },
+  "since_phase1_start": {
+    "passed": true,
+    "sha256_verified_files": 32,
+    "training_metadata_verified_files": 16095,
+    "changes": {
+      "protected_file_hashes": [],
+      "training_file_metadata": []
+    },
+    "scope": "Protected app/weights/examples/metrics/scripts: full SHA-256. Training trees: file list, size and mtime_ns only; no full dataset rehash."
+  }
+}

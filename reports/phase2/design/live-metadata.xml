@@ -1,0 +1,227 @@
+Currently selected nodes:
+- 6:209: Sidebar
+
+
+
+<canvas id="6:207" name="03｜实时媒体" x="0" y="0" width="0" height="0">
+  <frame id="6:208" name="Screen / 03｜实时媒体" x="0" y="0" width="1920" height="1080">
+    <rounded-rectangle id="6:209" name="Sidebar" x="0" y="0" width="264" height="1080" />
+    <text id="6:210" name="Brand code" x="32" y="30" width="120" height="28" />
+    <text id="6:211" name="Brand sub" x="34" y="63" width="170" height="16" />
+    <line id="6:212" name="Brand divider" x="32" y="98" width="200" height="0" />
+    <text id="6:213" name="Nav heading" x="32" y="130" width="160" height="20" />
+    <frame id="6:214" name="Nav / 图片检测" x="20" y="166" width="224" height="48">
+      <text id="6:216" name="Nav label" x="44" y="14" width="160" height="22" />
+      <frame id="14:18" name="Icon / Nav / 图片检测" x="18" y="16" width="16" height="16" />
+    </frame>
+    <frame id="6:217" name="Nav / 拍照检测" x="20" y="222" width="224" height="48">
+      <text id="6:219" name="Nav label" x="44" y="14" width="160" height="22" />
+      <frame id="14:23" name="Icon / Nav / 拍照检测" x="18" y="16" width="16" height="16" />
+    </frame>
+    <frame id="6:220" name="Nav / 实时媒体" x="20" y="278" width="224" height="48">
+      <rounded-rectangle id="6:221" name="Active indicator" x="0" y="0" width="4" height="48" />
+      <text id="6:223" name="Nav label" x="44" y="14" width="160" height="22" />
+      <frame id="14:27" name="Icon / Nav / 实时媒体" x="18" y="16" width="16" height="16" />
+    </frame>
+    <frame id="6:224" name="Nav / 模型评估" x="20" y="334" width="224" height="48">
+      <text id="6:226" name="Nav label" x="44" y="14" width="160" height="22" />
+      <frame id="14:31" name="Icon / Nav / 模型评估" x="18" y="16" width="16" height="16" />
+    </frame>
+    <line id="6:227" name="Sidebar divider" x="32" y="410" width="200" height="0" />
+    <text id="6:228" name="Local label" x="32" y="446" width="160" height="18" />
+    <frame id="6:229" name="GPU status" x="32" y="476" width="200" height="78">
+      <ellipse id="6:230" name="Status dot" x="16" y="18" width="10" height="10" />
+      <text id="6:231" name="Status title" x="36" y="13" width="148" height="20" />
+      <text id="6:232" name="Status detail" x="36" y="39" width="148" height="17" />
+    </frame>
+    <text id="6:233" name="Footer note" x="32" y="1018" width="190" height="18" />
+    <rounded-rectangle id="6:234" name="Header" x="264" y="0" width="1656" height="92" />
+    <text id="6:235" name="Page title" x="312" y="27" width="260" height="30" />
+    <text id="6:236" name="Page subtitle" x="312" y="59" width="520" height="18" />
+    <frame id="6:237" name="Offline badge" x="1600" y="28" width="92" height="28">
+      <text id="6:238" name="Label" x="30" y="5" width="58" height="18" />
+      <frame id="13:10" name="Icon / Offline / 14" x="10" y="7" width="14" height="14" />
+    </frame>
+    <frame id="6:239" name="Engine badge" x="1702" y="28" width="124" height="28">
+      <text id="6:240" name="Label" x="32" y="5" width="86" height="18" />
+      <frame id="13:14" name="Icon / Engine / 14" x="10" y="7" width="14" height="14" />
+    </frame>
+    <frame id="6:241" name="Stream stage" x="312" y="132" width="1088" height="812">
+      <text id="6:242" name="Stream title" x="48" y="22" width="200" height="25" />
+      <frame id="6:243" name="Stream status" x="884" y="19" width="156" height="28">
+        <text id="6:244" name="Label" x="32" y="5" width="112" height="18" />
+        <frame id="13:62" name="Icon / Waiting source / 14" x="10" y="7" width="14" height="14" />
+      </frame>
+      <frame id="6:245" name="Evidence image / stream" x="24" y="74" width="1040" height="584" />
+      <text id="6:246" name="Stream placeholder" x="24" y="682" width="460" height="20" />
+      <frame id="6:247" name="Start stream" x="856" y="672" width="184" height="28">
+        <text id="6:248" name="Label" x="36" y="5" width="136" height="18" />
+        <frame id="13:82" name="Icon / Start detection / 16" x="12" y="6" width="16" height="16" />
+      </frame>
+      <frame id="6:249" name="Timeline" x="24" y="742" width="1040" height="44">
+        <rounded-rectangle id="6:250" name="Timeline track / empty" x="48" y="20" width="360" height="4" />
+        <ellipse id="6:251" name="Timeline thumb" x="416" y="12" width="20" height="20" hidden="true" />
+        <text id="6:252" name="Timeline time" x="432" y="12" width="160" height="18" />
+        <frame id="13:88" name="Icon / Timeline play / 20" x="12" y="12" width="20" height="20" />
+      </frame>
+      <frame id="13:58" name="Icon / Stream title / 16" x="24" y="26" width="16" height="16" />
+    </frame>
+    <frame id="6:253" name="Stream stats" x="1428" y="132" width="444" height="812">
+      <text id="6:254" name="Stream stats title" x="24" y="24" width="180" height="26" />
+      <text id="6:255" name="Stream stats intro" x="24" y="58" width="260" height="18" />
+      <frame id="6:256" name="Metric / 当前帧率" x="24" y="108" width="188" height="78">
+        <ellipse id="6:257" name="Metric dot" x="14" y="16" width="8" height="8" />
+        <text id="6:258" name="Metric label" x="36" y="12" width="140" height="18" />
+        <text id="6:259" name="Metric value" x="14" y="34" width="160" height="34" />
+        <text id="6:260" name="Metric detail" x="100" y="43" width="70" height="18" />
+        <frame id="13:66" name="Icon / Frame rate metric / 16" x="12" y="12" width="16" height="16" />
+      </frame>
+      <frame id="6:261" name="Metric / 推理耗时" x="232" y="108" width="188" height="78">
+        <ellipse id="6:262" name="Metric dot" x="14" y="16" width="8" height="8" />
+        <text id="6:263" name="Metric label" x="36" y="12" width="140" height="18" />
+        <text id="6:264" name="Metric value" x="14" y="34" width="160" height="34" />
+        <text id="6:265" name="Metric detail" x="100" y="43" width="70" height="18" />
+        <frame id="13:71" name="Icon / Inference metric / 16" x="12" y="12" width="16" height="16" />
+      </frame>
+      <text id="6:266" name="Section label" x="24" y="224" width="300" height="18" />
+      <frame id="6:267" name="Video source" x="24" y="254" width="180" height="28">
+        <text id="6:268" name="Label" x="32" y="5" width="136" height="18" />
+        <frame id="13:75" name="Icon / Video source / 14" x="12" y="7" width="14" height="14" />
+      </frame>
+      <frame id="6:269" name="Camera source" x="216" y="254" width="178" height="28">
+        <text id="6:270" name="Label" x="32" y="5" width="134" height="18" />
+        <frame id="13:78" name="Icon / Camera source / 14" x="12" y="7" width="14" height="14" />
+      </frame>
+      <text id="6:271" name="Section label" x="24" y="320" width="300" height="18" />
+      <ellipse id="6:272" name="Live dot 已佩戴口罩" x="24" y="364" width="12" height="12" />
+      <text id="6:273" name="Live label 已佩戴口罩" x="48" y="359" width="210" height="20" />
+      <text id="6:274" name="Live value 已佩戴口罩" x="342" y="356" width="70" height="24" />
+      <line id="6:275" name="Live divider 已佩戴口罩" x="24" y="395" width="396" height="0" />
+      <ellipse id="6:276" name="Live dot 未佩戴口罩" x="24" y="418" width="12" height="12" />
+      <text id="6:277" name="Live label 未佩戴口罩" x="48" y="413" width="210" height="20" />
+      <text id="6:278" name="Live value 未佩戴口罩" x="342" y="410" width="70" height="24" />
+      <line id="6:279" name="Live divider 未佩戴口罩" x="24" y="449" width="396" height="0" />
+      <ellipse id="6:280" name="Live dot 佩戴不规范" x="24" y="472" width="12" height="12" />
+      <text id="6:281" name="Live label 佩戴不规范" x="48" y="467" width="210" height="20" />
+      <text id="6:282" name="Live value 佩戴不规范" x="342" y="464" width="70" height="24" />
+      <line id="6:283" name="Live divider 佩戴不规范" x="24" y="503" width="396" height="0" />
+      <text id="6:284" name="Section label" x="24" y="548" width="300" height="18" />
+      <text id="6:285" name="Live conf" x="24" y="586" width="180" height="18" />
+      <text id="6:286" name="Live iou" x="24" y="620" width="180" height="18" />
+      <frame id="6:287" name="Stop stream" x="24" y="704" width="148" height="28">
+        <text id="6:288" name="Label" x="36" y="5" width="100" height="18" />
+        <frame id="13:85" name="Icon / Stop detection / 16" x="12" y="6" width="16" height="16" />
+      </frame>
+    </frame>
+    <instance id="25:4" name="Sidebar Toggle" x="208" y="28" width="32" height="32" />
+  </frame>
+  <frame id="25:7" name="Screen / 03｜实时媒体｜侧栏收起" x="2040" y="0" width="1920" height="1080">
+    <rounded-rectangle id="25:8" name="Sidebar" x="0" y="0" width="80" height="1080" />
+    <text id="25:9" name="Brand code" x="26" y="76" width="28" height="28" />
+    <text id="25:10" name="Brand sub" x="34" y="63" width="170" height="16" hidden="true" />
+    <line id="25:11" name="Brand divider" x="32" y="98" width="200" height="0" hidden="true" />
+    <text id="25:12" name="Nav heading" x="32" y="130" width="160" height="20" hidden="true" />
+    <frame id="25:13" name="Nav / 图片检测" x="16" y="166" width="48" height="48">
+      <text id="25:14" name="Nav label" x="44" y="14" width="160" height="22" hidden="true" />
+      <frame id="25:15" name="Icon / Nav / 图片检测" x="16" y="16" width="16" height="16" />
+    </frame>
+    <frame id="25:20" name="Nav / 拍照检测" x="16" y="222" width="48" height="48">
+      <text id="25:21" name="Nav label" x="44" y="14" width="160" height="22" hidden="true" />
+      <frame id="25:22" name="Icon / Nav / 拍照检测" x="16" y="16" width="16" height="16" />
+    </frame>
+    <frame id="25:26" name="Nav / 实时媒体" x="16" y="278" width="48" height="48">
+      <rounded-rectangle id="25:27" name="Active indicator" x="0" y="0" width="4" height="48" />
+      <text id="25:28" name="Nav label" x="44" y="14" width="160" height="22" hidden="true" />
+      <frame id="25:29" name="Icon / Nav / 实时媒体" x="16" y="16" width="16" height="16" />
+    </frame>
+    <frame id="25:33" name="Nav / 模型评估" x="16" y="334" width="48" height="48">
+      <text id="25:34" name="Nav label" x="44" y="14" width="160" height="22" hidden="true" />
+      <frame id="25:35" name="Icon / Nav / 模型评估" x="16" y="16" width="16" height="16" />
+    </frame>
+    <line id="25:38" name="Sidebar divider" x="32" y="410" width="200" height="0" hidden="true" />
+    <text id="25:39" name="Local label" x="32" y="446" width="160" height="18" hidden="true" />
+    <frame id="25:40" name="GPU status" x="16" y="476" width="48" height="78" />
+    <text id="25:44" name="Footer note" x="32" y="1018" width="190" height="18" hidden="true" />
+    <rounded-rectangle id="25:45" name="Header" x="80" y="0" width="1840" height="92" />
+    <text id="25:46" name="Page title" x="220" y="27" width="260" height="30" />
+    <text id="25:47" name="Page subtitle" x="220" y="59" width="520" height="18" />
+    <frame id="25:48" name="Offline badge" x="1600" y="28" width="92" height="28">
+      <text id="25:49" name="Label" x="30" y="5" width="58" height="18" />
+      <frame id="25:50" name="Icon / Offline / 14" x="10" y="7" width="14" height="14" />
+    </frame>
+    <frame id="25:54" name="Engine badge" x="1702" y="28" width="124" height="28">
+      <text id="25:55" name="Label" x="32" y="5" width="86" height="18" />
+      <frame id="25:56" name="Icon / Engine / 14" x="10" y="7" width="14" height="14" />
+    </frame>
+    <frame id="25:60" name="Stream stage" x="220" y="132" width="1088" height="812">
+      <text id="25:61" name="Stream title" x="48" y="22" width="200" height="25" />
+      <frame id="25:62" name="Stream status" x="884" y="19" width="156" height="28">
+        <text id="25:63" name="Label" x="32" y="5" width="112" height="18" />
+        <frame id="25:64" name="Icon / Waiting source / 14" x="10" y="7" width="14" height="14" />
+      </frame>
+      <frame id="25:68" name="Evidence image / stream" x="24" y="74" width="1040" height="584" />
+      <text id="25:69" name="Stream placeholder" x="24" y="682" width="460" height="20" />
+      <frame id="25:70" name="Start stream" x="856" y="672" width="184" height="28">
+        <text id="25:71" name="Label" x="36" y="5" width="136" height="18" />
+        <frame id="25:72" name="Icon / Start detection / 16" x="12" y="6" width="16" height="16" />
+      </frame>
+      <frame id="25:75" name="Timeline" x="24" y="742" width="1040" height="44">
+        <rounded-rectangle id="25:76" name="Timeline track / empty" x="48" y="20" width="360" height="4" />
+        <ellipse id="25:77" name="Timeline thumb" x="416" y="12" width="20" height="20" hidden="true" />
+        <text id="25:78" name="Timeline time" x="432" y="12" width="160" height="18" />
+        <frame id="25:79" name="Icon / Timeline play / 20" x="12" y="12" width="20" height="20" />
+      </frame>
+      <frame id="25:82" name="Icon / Stream title / 16" x="24" y="26" width="16" height="16" />
+    </frame>
+    <frame id="25:86" name="Stream stats" x="1336" y="132" width="444" height="812">
+      <text id="25:87" name="Stream stats title" x="24" y="24" width="180" height="26" />
+      <text id="25:88" name="Stream stats intro" x="24" y="58" width="260" height="18" />
+      <frame id="25:89" name="Metric / 当前帧率" x="24" y="108" width="188" height="78">
+        <ellipse id="25:90" name="Metric dot" x="14" y="16" width="8" height="8" />
+        <text id="25:91" name="Metric label" x="36" y="12" width="140" height="18" />
+        <text id="25:92" name="Metric value" x="14" y="34" width="160" height="34" />
+        <text id="25:93" name="Metric detail" x="100" y="43" width="70" height="18" />
+        <frame id="25:94" name="Icon / Frame rate metric / 16" x="12" y="12" width="16" height="16" />
+      </frame>
+      <frame id="25:99" name="Metric / 推理耗时" x="232" y="108" width="188" height="78">
+        <ellipse id="25:100" name="Metric dot" x="14" y="16" width="8" height="8" />
+        <text id="25:101" name="Metric label" x="36" y="12" width="140" height="18" />
+        <text id="25:102" name="Metric value" x="14" y="34" width="160" height="34" />
+        <text id="25:103" name="Metric detail" x="100" y="43" width="70" height="18" />
+        <frame id="25:104" name="Icon / Inference metric / 16" x="12" y="12" width="16" height="16" />
+      </frame>
+      <text id="25:108" name="Section label" x="24" y="224" width="300" height="18" />
+      <frame id="25:109" name="Video source" x="24" y="254" width="180" height="28">
+        <text id="25:110" name="Label" x="32" y="5" width="136" height="18" />
+        <frame id="25:111" name="Icon / Video source / 14" x="12" y="7" width="14" height="14" />
+      </frame>
+      <frame id="25:114" name="Camera source" x="216" y="254" width="178" height="28">
+        <text id="25:115" name="Label" x="32" y="5" width="134" height="18" />
+        <frame id="25:116" name="Icon / Camera source / 14" x="12" y="7" width="14" height="14" />
+      </frame>
+      <text id="25:120" name="Section label" x="24" y="320" width="300" height="18" />
+      <ellipse id="25:121" name="Live dot 已佩戴口罩" x="24" y="364" width="12" height="12" />
+      <text id="25:122" name="Live label 已佩戴口罩" x="48" y="359" width="210" height="20" />
+      <text id="25:123" name="Live value 已佩戴口罩" x="342" y="356" width="70" height="24" />
+      <line id="25:124" name="Live divider 已佩戴口罩" x="24" y="395" width="396" height="0" />
+      <ellipse id="25:125" name="Live dot 未佩戴口罩" x="24" y="418" width="12" height="12" />
+      <text id="25:126" name="Live label 未佩戴口罩" x="48" y="413" width="210" height="20" />
+      <text id="25:127" name="Live value 未佩戴口罩" x="342" y="410" width="70" height="24" />
+      <line id="25:128" name="Live divider 未佩戴口罩" x="24" y="449" width="396" height="0" />
+      <ellipse id="25:129" name="Live dot 佩戴不规范" x="24" y="472" width="12" height="12" />
+      <text id="25:130" name="Live label 佩戴不规范" x="48" y="467" width="210" height="20" />
+      <text id="25:131" name="Live value 佩戴不规范" x="342" y="464" width="70" height="24" />
+      <line id="25:132" name="Live divider 佩戴不规范" x="24" y="503" width="396" height="0" />
+      <text id="25:133" name="Section label" x="24" y="548" width="300" height="18" />
+      <text id="25:134" name="Live conf" x="24" y="586" width="180" height="18" />
+      <text id="25:135" name="Live iou" x="24" y="620" width="180" height="18" />
+      <frame id="25:136" name="Stop stream" x="24" y="704" width="148" height="28">
+        <text id="25:137" name="Label" x="36" y="5" width="100" height="18" />
+        <frame id="25:138" name="Icon / Stop detection / 16" x="12" y="6" width="16" height="16" />
+      </frame>
+    </frame>
+    <instance id="25:144" name="Sidebar Toggle" x="24" y="28" width="32" height="32" />
+  </frame>
+</canvas>
+
+IMPORTANT: After you call this tool, you MUST call get_design_context if trying to implement the design, since this tool only returns metadata. If you do not call get_design_context, the agent will not be able to implement the design.

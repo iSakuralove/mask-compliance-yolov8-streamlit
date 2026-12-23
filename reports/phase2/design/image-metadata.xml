@@ -1,0 +1,171 @@
+<canvas id="0:1" name="01｜图片检测" x="0" y="0" width="0" height="0">
+  <frame id="6:2" name="Screen / 01｜图片检测" x="0" y="0" width="1920" height="1080">
+    <rounded-rectangle id="6:3" name="Sidebar" x="0" y="0" width="264" height="1080" />
+    <text id="6:4" name="Brand code" x="32" y="30" width="120" height="28" />
+    <text id="6:5" name="Brand sub" x="34" y="63" width="170" height="16" />
+    <line id="6:6" name="Brand divider" x="32" y="98" width="200" height="0" />
+    <text id="6:7" name="Nav heading" x="32" y="130" width="160" height="20" />
+    <frame id="6:8" name="Nav / 图片检测" x="20" y="166" width="224" height="48">
+      <rounded-rectangle id="6:9" name="Active indicator" x="0" y="0" width="4" height="48" />
+      <ellipse id="6:10" name="Nav dot" x="20" y="18" width="10" height="10" />
+      <text id="6:11" name="Nav label" x="44" y="14" width="160" height="22" />
+    </frame>
+    <frame id="6:12" name="Nav / 拍照检测" x="20" y="222" width="224" height="48">
+      <ellipse id="6:13" name="Nav dot" x="20" y="18" width="10" height="10" />
+      <text id="6:14" name="Nav label" x="44" y="14" width="160" height="22" />
+    </frame>
+    <frame id="6:15" name="Nav / 实时媒体" x="20" y="278" width="224" height="48">
+      <ellipse id="6:16" name="Nav dot" x="20" y="18" width="10" height="10" />
+      <text id="6:17" name="Nav label" x="44" y="14" width="160" height="22" />
+    </frame>
+    <frame id="6:18" name="Nav / 模型评估" x="20" y="334" width="224" height="48">
+      <ellipse id="6:19" name="Nav dot" x="20" y="18" width="10" height="10" />
+      <text id="6:20" name="Nav label" x="44" y="14" width="160" height="22" />
+    </frame>
+    <line id="6:21" name="Sidebar divider" x="32" y="410" width="200" height="0" />
+    <text id="6:22" name="Local label" x="32" y="446" width="160" height="18" />
+    <frame id="6:23" name="GPU status" x="32" y="476" width="200" height="78">
+      <ellipse id="6:24" name="Status dot" x="16" y="18" width="10" height="10" />
+      <text id="6:25" name="Status title" x="36" y="13" width="148" height="20" />
+      <text id="6:26" name="Status detail" x="36" y="39" width="148" height="17" />
+    </frame>
+    <text id="6:27" name="Footer note" x="32" y="1018" width="190" height="18" />
+    <rounded-rectangle id="6:28" name="Header" x="264" y="0" width="1656" height="92" />
+    <text id="6:29" name="Page title" x="312" y="27" width="260" height="30" />
+    <text id="6:30" name="Page subtitle" x="312" y="59" width="520" height="18" />
+    <frame id="6:31" name="Offline badge" x="1600" y="28" width="92" height="28">
+      <text id="6:32" name="Label" x="12" y="5" width="68" height="18" />
+    </frame>
+    <frame id="6:33" name="Engine badge" x="1702" y="28" width="124" height="28">
+      <text id="6:34" name="Label" x="12" y="5" width="100" height="18" />
+    </frame>
+    <frame id="6:35" name="Source toolbar" x="312" y="120" width="1560" height="58">
+      <text id="6:36" name="Source label" x="20" y="18" width="78" height="20" />
+      <frame id="6:37" name="Selected sample" x="104" y="15" width="260" height="28">
+        <text id="6:38" name="Label" x="12" y="5" width="236" height="18" />
+      </frame>
+      <text id="6:39" name="Or label" x="388" y="18" width="22" height="20" />
+      <frame id="6:40" name="Upload action" x="1258" y="13" width="134" height="28">
+        <text id="6:41" name="Label" x="12" y="5" width="110" height="18" />
+      </frame>
+      <frame id="6:42" name="Format note" x="1410" y="17" width="126" height="28">
+        <text id="6:43" name="Label" x="12" y="5" width="102" height="18" />
+      </frame>
+    </frame>
+    <frame id="6:44" name="Result stage" x="312" y="202" width="952" height="744">
+      <text id="6:45" name="Stage title" x="24" y="20" width="160" height="24" />
+      <text id="6:46" name="Stage context" x="24" y="48" width="240" height="18" />
+      <frame id="6:47" name="Target count" x="818" y="19" width="108" height="28">
+        <text id="6:48" name="Label" x="12" y="5" width="84" height="18" />
+      </frame>
+      <frame id="6:49" name="Evidence image / crowd" x="20" y="84" width="912" height="609" />
+      <rounded-rectangle id="6:50" name="Box 未佩戴口罩" x="240.9320068359375" y="464.07598876953125" width="89.60399627685547" height="97.35600280761719" />
+      <frame id="6:51" name="Detection label 未佩戴口罩" x="240.9320068359375" y="437.07598876953125" width="102" height="24">
+        <text id="6:52" name="Detection text" x="8" y="3" width="86" height="18" />
+      </frame>
+      <rounded-rectangle id="6:53" name="Box 已佩戴口罩" x="53.74399948120117" y="278.94000244140625" width="99.63600158691406" height="102.14399719238281" />
+      <frame id="6:54" name="Detection label 已佩戴口罩" x="53.74399948120117" y="251.94000244140625" width="102" height="24">
+        <text id="6:55" name="Detection text" x="8" y="3" width="86" height="18" />
+      </frame>
+      <rounded-rectangle id="6:56" name="Box 已佩戴口罩" x="659.5399780273438" y="529.0560302734375" width="116.50800323486328" height="98.7239990234375" />
+      <frame id="6:57" name="Detection label 已佩戴口罩" x="659.5399780273438" y="502.0559997558594" width="102" height="24">
+        <text id="6:58" name="Detection text" x="8" y="3" width="86" height="18" />
+      </frame>
+      <rounded-rectangle id="6:59" name="Box 已佩戴口罩" x="771.260009765625" y="293.07598876953125" width="95.30400085449219" height="101.45999908447266" />
+      <frame id="6:60" name="Detection label 已佩戴口罩" x="771.260009765625" y="266.07598876953125" width="102" height="24">
+        <text id="6:61" name="Detection text" x="8" y="3" width="86" height="18" />
+      </frame>
+      <rounded-rectangle id="6:62" name="Box 已佩戴口罩" x="415.1239929199219" y="294.6719970703125" width="73.87200164794922" height="85.04399871826172" />
+      <frame id="6:63" name="Detection label 已佩戴口罩" x="415.1239929199219" y="267.6719970703125" width="102" height="24">
+        <text id="6:64" name="Detection text" x="8" y="3" width="86" height="18" />
+      </frame>
+      <line id="6:65" name="Image footer line" x="20" y="716" width="948" height="0" />
+      <text id="6:66" name="Image footer left" x="20" y="730" width="180" height="18" />
+      <text id="6:67" name="Image footer center" x="410" y="730" width="200" height="18" />
+      <text id="6:68" name="Image footer right" x="768" y="730" width="200" height="18" />
+    </frame>
+    <frame id="6:69" name="Summary panel" x="1292" y="202" width="580" height="744">
+      <text id="6:70" name="Summary title" x="24" y="22" width="160" height="26" />
+      <frame id="6:71" name="Badge / 已完成" x="462" y="20" width="74" height="28">
+        <text id="6:72" name="Label" x="12" y="5" width="50" height="18" />
+      </frame>
+      <text id="6:73" name="Summary count" x="24" y="54" width="260" height="18" />
+      <frame id="6:74" name="Metric / 检测总数" x="24" y="96" width="164" height="78">
+        <ellipse id="6:75" name="Metric dot" x="14" y="16" width="8" height="8" />
+        <text id="6:76" name="Metric label" x="30" y="12" width="122" height="18" />
+        <text id="6:77" name="Metric value" x="14" y="34" width="136" height="34" />
+        <text id="6:78" name="Metric detail" x="76" y="43" width="70" height="18" />
+      </frame>
+      <frame id="6:79" name="Metric / 合规佩戴" x="204" y="96" width="164" height="78">
+        <ellipse id="6:80" name="Metric dot" x="14" y="16" width="8" height="8" />
+        <text id="6:81" name="Metric label" x="30" y="12" width="122" height="18" />
+        <text id="6:82" name="Metric value" x="14" y="34" width="136" height="34" />
+        <text id="6:83" name="Metric detail" x="76" y="43" width="70" height="18" />
+      </frame>
+      <frame id="6:84" name="Metric / 需关注" x="384" y="96" width="164" height="78">
+        <ellipse id="6:85" name="Metric dot" x="14" y="16" width="8" height="8" />
+        <text id="6:86" name="Metric label" x="30" y="12" width="122" height="18" />
+        <text id="6:87" name="Metric value" x="14" y="34" width="136" height="34" />
+        <text id="6:88" name="Metric detail" x="76" y="43" width="70" height="18" />
+      </frame>
+      <text id="6:89" name="Section label" x="24" y="198" width="300" height="18" />
+      <ellipse id="6:90" name="Class dot 已佩戴口罩" x="24" y="242" width="12" height="12" />
+      <text id="6:91" name="Class label 已佩戴口罩" x="48" y="237" width="180" height="20" />
+      <text id="6:92" name="Class count 已佩戴口罩" x="376" y="235" width="42" height="24" />
+      <text id="6:93" name="Class ratio 已佩戴口罩" x="432" y="239" width="64" height="18" />
+      <line id="6:94" name="Class divider 已佩戴口罩" x="24" y="275" width="532" height="0" />
+      <ellipse id="6:95" name="Class dot 未佩戴口罩" x="24" y="300" width="12" height="12" />
+      <text id="6:96" name="Class label 未佩戴口罩" x="48" y="295" width="180" height="20" />
+      <text id="6:97" name="Class count 未佩戴口罩" x="376" y="293" width="42" height="24" />
+      <text id="6:98" name="Class ratio 未佩戴口罩" x="432" y="297" width="64" height="18" />
+      <line id="6:99" name="Class divider 未佩戴口罩" x="24" y="333" width="532" height="0" />
+      <ellipse id="6:100" name="Class dot 佩戴不规范" x="24" y="358" width="12" height="12" />
+      <text id="6:101" name="Class label 佩戴不规范" x="48" y="353" width="180" height="20" />
+      <text id="6:102" name="Class count 佩戴不规范" x="376" y="351" width="42" height="24" />
+      <text id="6:103" name="Class ratio 佩戴不规范" x="432" y="355" width="64" height="18" />
+      <line id="6:104" name="Class divider 佩戴不规范" x="24" y="391" width="532" height="0" />
+      <text id="6:105" name="Section label" x="24" y="420" width="300" height="18" />
+      <frame id="6:106" name="Model card" x="24" y="450" width="532" height="72">
+        <ellipse id="6:107" name="Model status dot" x="16" y="19" width="10" height="10" />
+        <text id="6:108" name="Model name" x="38" y="12" width="230" height="20" />
+        <text id="6:109" name="Model file" x="38" y="37" width="260" height="16" />
+        <frame id="6:110" name="Model engine" x="382" y="21" width="132" height="28">
+          <text id="6:111" name="Label" x="12" y="5" width="108" height="18" />
+        </frame>
+      </frame>
+      <text id="6:112" name="Section label" x="24" y="552" width="300" height="18" />
+      <text id="6:113" name="Confidence label" x="24" y="588" width="120" height="18" />
+      <text id="6:114" name="Confidence value" x="492" y="588" width="64" height="18" />
+      <rounded-rectangle id="6:115" name="Confidence track" x="24" y="616" width="532" height="6" />
+      <rounded-rectangle id="6:116" name="Confidence fill" x="24" y="616" width="178" height="6" />
+      <ellipse id="6:117" name="Confidence thumb" x="194" y="608" width="22" height="22" />
+      <text id="6:118" name="IoU label" x="24" y="650" width="120" height="18" />
+      <text id="6:119" name="IoU value" x="492" y="650" width="64" height="18" />
+      <rounded-rectangle id="6:120" name="IoU track" x="24" y="678" width="532" height="6" />
+      <rounded-rectangle id="6:121" name="IoU fill" x="24" y="678" width="226" height="6" />
+      <ellipse id="6:122" name="IoU thumb" x="238" y="670" width="22" height="22" />
+      <frame id="6:123" name="Download result" x="24" y="700" width="180" height="28">
+        <text id="6:124" name="Label" x="12" y="5" width="156" height="18" />
+      </frame>
+      <text id="6:125" name="Download hint" x="224" y="707" width="240" height="18" />
+    </frame>
+    <frame id="6:126" name="Sample strip" x="312" y="954" width="1560" height="112">
+      <text id="6:127" name="Sample title" x="20" y="16" width="140" height="18" />
+      <text id="6:128" name="Sample hint" x="148" y="16" width="240" height="18" />
+      <frame id="6:129" name="Thumbnail / crowd" x="20" y="43" width="224" height="58" />
+      <text id="6:130" name="Thumbnail label crowd" x="20" y="103" width="224" height="14" />
+      <frame id="6:131" name="Thumbnail / incorrect" x="272" y="43" width="224" height="58" />
+      <text id="6:132" name="Thumbnail label incorrect" x="272" y="103" width="224" height="14" />
+      <frame id="6:133" name="Thumbnail / mask-man" x="524" y="43" width="224" height="58" />
+      <text id="6:134" name="Thumbnail label mask-man" x="524" y="103" width="224" height="14" />
+      <frame id="6:135" name="Thumbnail / mask-woman" x="776" y="43" width="224" height="58" />
+      <text id="6:136" name="Thumbnail label mask-woman" x="776" y="103" width="224" height="14" />
+      <frame id="6:137" name="Thumbnail / nomask-man" x="1028" y="43" width="224" height="58" />
+      <text id="6:138" name="Thumbnail label nomask-man" x="1028" y="103" width="224" height="14" />
+      <frame id="6:139" name="Thumbnail / nomask-woman" x="1280" y="43" width="224" height="58" />
+      <text id="6:140" name="Thumbnail label nomask-woman" x="1280" y="103" width="224" height="14" />
+    </frame>
+  </frame>
+</canvas>
+
+IMPORTANT: After you call this tool, you MUST call get_design_context if trying to implement the design, since this tool only returns metadata. If you do not call get_design_context, the agent will not be able to implement the design.

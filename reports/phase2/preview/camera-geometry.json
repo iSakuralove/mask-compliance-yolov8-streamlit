@@ -1,0 +1,21 @@
+{
+  "width": 1920,
+  "height": 1080,
+  "documentWidth": 1920,
+  "panels": [
+    {
+      "class": "evidence-stage media-stage camera-stage",
+      "x": 312,
+      "y": 132,
+      "width": 1087.9375,
+      "height": 812
+    },
+    {
+      "class": "panel media-controls",
+      "x": 1427.9375,
+      "y": 132,
+      "width": 444.046875,
+      "height": 812
+    }
+  ]
+}

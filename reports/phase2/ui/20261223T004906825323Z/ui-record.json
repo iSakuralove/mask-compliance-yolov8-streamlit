@@ -1,0 +1,679 @@
+{
+  "execution_type": "headless_edge_real_backend",
+  "base_url": "http://127.0.0.1:8000",
+  "viewports": [
+    {
+      "page": "image",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "panels": [
+        {
+          "name": "panel source-toolbar",
+          "rect": {
+            "x": 312,
+            "y": 120,
+            "width": 1560,
+            "height": 58,
+            "top": 120,
+            "right": 1872,
+            "bottom": 178,
+            "left": 312
+          }
+        },
+        {
+          "name": "evidence-stage",
+          "rect": {
+            "x": 312,
+            "y": 202,
+            "width": 951.6875,
+            "height": 744,
+            "top": 202,
+            "right": 1263.6875,
+            "bottom": 946,
+            "left": 312
+          }
+        },
+        {
+          "name": "image-viewport",
+          "rect": {
+            "x": 332,
+            "y": 286,
+            "width": 911.6875,
+            "height": 608,
+            "top": 286,
+            "right": 1243.6875,
+            "bottom": 894,
+            "left": 332
+          }
+        },
+        {
+          "name": "panel detection-summary",
+          "rect": {
+            "x": 1291.6875,
+            "y": 202,
+            "width": 580.3125,
+            "height": 744,
+            "top": 202,
+            "right": 1872,
+            "bottom": 946,
+            "left": 1291.6875
+          }
+        },
+        {
+          "name": "panel sample-strip",
+          "rect": {
+            "x": 312,
+            "y": 954,
+            "width": 1560,
+            "height": 111.5,
+            "top": 954,
+            "right": 1872,
+            "bottom": 1065.5,
+            "left": 312
+          }
+        }
+      ]
+    },
+    {
+      "page": "evaluation",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "panels": [
+        {
+          "name": "panel evaluation-intro",
+          "rect": {
+            "x": 312,
+            "y": 120,
+            "width": 1560,
+            "height": 76,
+            "top": 120,
+            "right": 1872,
+            "bottom": 196,
+            "left": 312
+          }
+        },
+        {
+          "name": "panel comparison-panel",
+          "rect": {
+            "x": 312,
+            "y": 220,
+            "width": 1560,
+            "height": 254,
+            "top": 220,
+            "right": 1872,
+            "bottom": 474,
+            "left": 312
+          }
+        },
+        {
+          "name": "panel class-evaluation",
+          "rect": {
+            "x": 312,
+            "y": 509,
+            "width": 760.390625,
+            "height": 430,
+            "top": 509,
+            "right": 1072.390625,
+            "bottom": 939,
+            "left": 312
+          }
+        },
+        {
+          "name": "panel key-metrics",
+          "rect": {
+            "x": 1096.390625,
+            "y": 498,
+            "width": 775.609375,
+            "height": 430,
+            "top": 498,
+            "right": 1872,
+            "bottom": 928,
+            "left": 1096.390625
+          }
+        }
+      ]
+    },
+    {
+      "page": "camera",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "panels": [
+        {
+          "name": "evidence-stage media-stage camera-stage",
+          "rect": {
+            "x": 312,
+            "y": 132,
+            "width": 1087.9375,
+            "height": 812,
+            "top": 132,
+            "right": 1399.9375,
+            "bottom": 944,
+            "left": 312
+          }
+        },
+        {
+          "name": "panel media-controls",
+          "rect": {
+            "x": 1427.9375,
+            "y": 132,
+            "width": 444.046875,
+            "height": 812.5,
+            "top": 132,
+            "right": 1871.984375,
+            "bottom": 944.5,
+            "left": 1427.9375
+          }
+        }
+      ]
+    },
+    {
+      "page": "live",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "documentWidth": 1920,
+      "panels": [
+        {
+          "name": "evidence-stage media-stage live-stage",
+          "rect": {
+            "x": 312,
+            "y": 132,
+            "width": 1087.9375,
+            "height": 812,
+            "top": 132,
+            "right": 1399.9375,
+            "bottom": 944,
+            "left": 312
+          }
+        },
+        {
+          "name": "panel media-controls live-controls",
+          "rect": {
+            "x": 1427.9375,
+            "y": 132,
+            "width": 444.046875,
+            "height": 836.890625,
+            "top": 132,
+            "right": 1871.984375,
+            "bottom": 968.890625,
+            "left": 1427.9375
+          }
+        }
+      ]
+    },
+    {
+      "page": "image",
+      "viewport": [
+        1440,
+        900
+      ],
+      "documentWidth": 1440,
+      "panels": [
+        {
+          "name": "panel source-toolbar",
+          "rect": {
+            "x": 300,
+            "y": 120,
+            "width": 1104,
+            "height": 58,
+            "top": 120,
+            "right": 1404,
+            "bottom": 178,
+            "left": 300
+          }
+        },
+        {
+          "name": "evidence-stage",
+          "rect": {
+            "x": 300,
+            "y": 202,
+            "width": 651.421875,
+            "height": 700,
+            "top": 202,
+            "right": 951.421875,
+            "bottom": 902,
+            "left": 300
+          }
+        },
+        {
+          "name": "image-viewport",
+          "rect": {
+            "x": 320,
+            "y": 291,
+            "width": 611.421875,
+            "height": 541,
+            "top": 291,
+            "right": 931.421875,
+            "bottom": 832,
+            "left": 320
+          }
+        },
+        {
+          "name": "panel detection-summary",
+          "rect": {
+            "x": 975.421875,
+            "y": 202,
+            "width": 428.578125,
+            "height": 700,
+            "top": 202,
+            "right": 1404,
+            "bottom": 902,
+            "left": 975.421875
+          }
+        },
+        {
+          "name": "panel sample-strip",
+          "rect": {
+            "x": 300,
+            "y": 912,
+            "width": 1104,
+            "height": 110.5,
+            "top": 912,
+            "right": 1404,
+            "bottom": 1022.5,
+            "left": 300
+          }
+        }
+      ]
+    },
+    {
+      "page": "evaluation",
+      "viewport": [
+        1440,
+        900
+      ],
+      "documentWidth": 1440,
+      "panels": [
+        {
+          "name": "panel evaluation-intro",
+          "rect": {
+            "x": 300,
+            "y": 120,
+            "width": 1104,
+            "height": 76,
+            "top": 120,
+            "right": 1404,
+            "bottom": 196,
+            "left": 300
+          }
+        },
+        {
+          "name": "panel comparison-panel",
+          "rect": {
+            "x": 300,
+            "y": 220,
+            "width": 1104,
+            "height": 254,
+            "top": 220,
+            "right": 1404,
+            "bottom": 474,
+            "left": 300
+          }
+        },
+        {
+          "name": "panel class-evaluation",
+          "rect": {
+            "x": 300,
+            "y": 508,
+            "width": 532.671875,
+            "height": 430,
+            "top": 508,
+            "right": 832.671875,
+            "bottom": 938,
+            "left": 300
+          }
+        },
+        {
+          "name": "panel key-metrics",
+          "rect": {
+            "x": 860.671875,
+            "y": 508,
+            "width": 543.328125,
+            "height": 430,
+            "top": 508,
+            "right": 1404,
+            "bottom": 938,
+            "left": 860.671875
+          }
+        }
+      ]
+    },
+    {
+      "page": "camera",
+      "viewport": [
+        1440,
+        900
+      ],
+      "documentWidth": 1440,
+      "panels": [
+        {
+          "name": "evidence-stage media-stage camera-stage",
+          "rect": {
+            "x": 300,
+            "y": 132,
+            "width": 742.5,
+            "height": 750,
+            "top": 132,
+            "right": 1042.5,
+            "bottom": 882,
+            "left": 300
+          }
+        },
+        {
+          "name": "panel media-controls",
+          "rect": {
+            "x": 1066.5,
+            "y": 132,
+            "width": 337.5,
+            "height": 809,
+            "top": 132,
+            "right": 1404,
+            "bottom": 941,
+            "left": 1066.5
+          }
+        }
+      ]
+    },
+    {
+      "page": "live",
+      "viewport": [
+        1440,
+        900
+      ],
+      "documentWidth": 1440,
+      "panels": [
+        {
+          "name": "evidence-stage media-stage live-stage",
+          "rect": {
+            "x": 300,
+            "y": 132,
+            "width": 742.5,
+            "height": 750,
+            "top": 132,
+            "right": 1042.5,
+            "bottom": 882,
+            "left": 300
+          }
+        },
+        {
+          "name": "panel media-controls live-controls",
+          "rect": {
+            "x": 1066.5,
+            "y": 132,
+            "width": 337.5,
+            "height": 771.890625,
+            "top": 132,
+            "right": 1404,
+            "bottom": 903.890625,
+            "left": 1066.5
+          }
+        }
+      ]
+    },
+    {
+      "page": "image",
+      "viewport": [
+        760,
+        900
+      ],
+      "documentWidth": 760,
+      "panels": [
+        {
+          "name": "panel source-toolbar",
+          "rect": {
+            "x": 229.859375,
+            "y": 106,
+            "width": 514.140625,
+            "height": 60,
+            "top": 106,
+            "right": 744,
+            "bottom": 166,
+            "left": 229.859375
+          }
+        },
+        {
+          "name": "evidence-stage",
+          "rect": {
+            "x": 229.859375,
+            "y": 190,
+            "width": 514.140625,
+            "height": 454.59375,
+            "top": 190,
+            "right": 744,
+            "bottom": 644.59375,
+            "left": 229.859375
+          }
+        },
+        {
+          "name": "image-viewport",
+          "rect": {
+            "x": 243.859375,
+            "y": 262.5,
+            "width": 486.140625,
+            "height": 324.09375,
+            "top": 262.5,
+            "right": 730,
+            "bottom": 586.59375,
+            "left": 243.859375
+          }
+        },
+        {
+          "name": "panel detection-summary",
+          "rect": {
+            "x": 229.859375,
+            "y": 668.59375,
+            "width": 514.140625,
+            "height": 690.1875,
+            "top": 668.59375,
+            "right": 744,
+            "bottom": 1358.78125,
+            "left": 229.859375
+          }
+        },
+        {
+          "name": "panel sample-strip",
+          "rect": {
+            "x": 229.859375,
+            "y": 1368.78125,
+            "width": 514.140625,
+            "height": 213.5,
+            "top": 1368.78125,
+            "right": 744,
+            "bottom": 1582.28125,
+            "left": 229.859375
+          }
+        }
+      ]
+    },
+    {
+      "page": "evaluation",
+      "viewport": [
+        760,
+        900
+      ],
+      "documentWidth": 760,
+      "panels": [
+        {
+          "name": "panel evaluation-intro",
+          "rect": {
+            "x": 80,
+            "y": 106,
+            "width": 664,
+            "height": 78,
+            "top": 106,
+            "right": 744,
+            "bottom": 184,
+            "left": 80
+          }
+        },
+        {
+          "name": "panel comparison-panel",
+          "rect": {
+            "x": 80,
+            "y": 208,
+            "width": 664,
+            "height": 254,
+            "top": 208,
+            "right": 744,
+            "bottom": 462,
+            "left": 80
+          }
+        },
+        {
+          "name": "panel class-evaluation",
+          "rect": {
+            "x": 80,
+            "y": 486,
+            "width": 664,
+            "height": 380,
+            "top": 486,
+            "right": 744,
+            "bottom": 866,
+            "left": 80
+          }
+        },
+        {
+          "name": "panel key-metrics",
+          "rect": {
+            "x": 80,
+            "y": 886,
+            "width": 664,
+            "height": 380,
+            "top": 886,
+            "right": 744,
+            "bottom": 1266,
+            "left": 80
+          }
+        }
+      ]
+    },
+    {
+      "page": "camera",
+      "viewport": [
+        760,
+        900
+      ],
+      "documentWidth": 760,
+      "panels": [
+        {
+          "name": "evidence-stage media-stage camera-stage",
+          "rect": {
+            "x": 80,
+            "y": 106,
+            "width": 664,
+            "height": 440,
+            "top": 106,
+            "right": 744,
+            "bottom": 546,
+            "left": 80
+          }
+        },
+        {
+          "name": "panel media-controls",
+          "rect": {
+            "x": 80,
+            "y": 570,
+            "width": 664,
+            "height": 766.5,
+            "top": 570,
+            "right": 744,
+            "bottom": 1336.5,
+            "left": 80
+          }
+        }
+      ]
+    },
+    {
+      "page": "live",
+      "viewport": [
+        760,
+        900
+      ],
+      "documentWidth": 760,
+      "panels": [
+        {
+          "name": "evidence-stage media-stage live-stage",
+          "rect": {
+            "x": 80,
+            "y": 106,
+            "width": 664,
+            "height": 546.75,
+            "top": 106,
+            "right": 744,
+            "bottom": 652.75,
+            "left": 80
+          }
+        },
+        {
+          "name": "panel media-controls live-controls",
+          "rect": {
+            "x": 80,
+            "y": 676.75,
+            "width": 664,
+            "height": 763.890625,
+            "top": 676.75,
+            "right": 744,
+            "bottom": 1440.640625,
+            "left": 80
+          }
+        }
+      ]
+    }
+  ],
+  "checks": {
+    "served_index_matches_local_build": true,
+    "twelve_page_viewports_and_readable_captions": true,
+    "keyboard_navigation_with_collapsed_sidebar": true,
+    "historical_evaluation_filters": true,
+    "sample_and_image_tabs": true,
+    "real_file_upload": true,
+    "downloaded_png_and_json_verified": true,
+    "camera_unavailable_is_explicit": true,
+    "live_empty_state": true,
+    "fake_camera_capture_and_release": true,
+    "fake_camera_stream_pause_resume_release": true,
+    "local_video_stream_pause_and_reset": true,
+    "media_result_controls_contained_at_three_widths": true,
+    "no_page_errors": true,
+    "no_unexplained_external_requests": true
+  },
+  "page_errors": [],
+  "external_requests": [
+    {
+      "origin": "http://me.kis.v2.scr.kaspersky-labs.com",
+      "resource_type": "script",
+      "present_only_in_browser_document": true,
+      "blocked": true
+    },
+    {
+      "origin": "http://me.kis.v2.scr.kaspersky-labs.com",
+      "resource_type": "script",
+      "present_only_in_browser_document": true,
+      "blocked": true
+    }
+  ],
+  "passed": true,
+  "browser_version": "159.0.4402.72",
+  "camera_capture": {
+    "request_id": "14e1970f4f2449cb88b586b14a276fdd",
+    "summary": {
+      "total": 9,
+      "with_mask": 6,
+      "without_mask": 3,
+      "mask_weared_incorrect": 0
+    },
+    "device": "cuda:0"
+  },
+  "camera_stream": "当前帧检测框 · 已完成 2 帧",
+  "local_video_stream": "当前帧检测框 · 已完成 3 帧"
+}

@@ -1,0 +1,13 @@
+{
+  "page": "image",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "width": 1920,
+  "height": 1080,
+  "documentWidth": 1920,
+  "documentHeight": 1792,
+  "active": "图片检测",
+  "page_errors": []
+}

@@ -1,8 +1,20 @@
-# 口罩合规视觉巡检系统（YOLOv8 + OpenCV + ONNX + Streamlit）
+# YOLOv8s 三分类口罩合规检测系统
 
-基于 **YOLOv8s** 的三分类口罩佩戴合规检测系统，支持 **已佩戴口罩 / 未佩戴口罩 / 佩戴不规范** 实时识别，提供 **PyTorch (`.pt`)** 与 **ONNX Runtime (`.onnx`)** 双引擎推理及可视化 Web 控制台。
+React + FastAPI 控制台提供图片检测、拍照检测、实时媒体和模型评估。默认使用冻结的三分类 PyTorch 权重，也支持在运行时切换到已校验的 ONNX、二分类和七分类本地权重。所有模型结果都统一统计**已佩戴口罩、未佩戴口罩、佩戴不规范**，并保留原始模型类别。原 Streamlit 应用仍可单独启动，支持其既有的 PyTorch 和 ONNX 推理模式。
 
-## 一、核心功能
+## 本地 Web 控制台
+
+在已有项目 Python 环境中，从仓库根目录运行以下 PowerShell 命令。首次构建需要 Node.js，已验证版本为 Node.js 24.21.0 和 Python 3.12.3。
+
+```powershell
+npm.cmd --prefix frontend ci
+npm.cmd --prefix frontend run build
+.\.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
+
+等终端显示服务启动后，打开 [本地控制台](http://127.0.0.1:8000/#/image)。构建产物已存在时可以直接启动 Uvicorn。新环境依赖、开发模式和可复现验证见 [Phase 2 交付说明](docs/phase2.md)。
+
+## 一、原 Streamlit 应用
 
 主应用入口：`Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/app.py`
 
@@ -30,6 +42,10 @@
 ├── train_and_eval_yolov8s.py      # YOLOv8s 重训与 ONNX 导出脚本
 ├── benchmark_eval.py              # 模型量化基准评测脚本
 ├── verify_app_ui.py               # Streamlit 界面校验脚本
+├── config/model_catalog.json      # 四套可运行模型及 SHA-256 / 类别映射
+├── mask_detection/                # 独立推理核心与模型切换支持
+├── backend/                       # FastAPI / WebSocket 适配层
+├── frontend/                      # React 控制台
 ├── screenshots/                   # 界面实测截图
 ├── 项目执行总手册.md               # 团队整体执行手册
 ├── 团队48小时冲刺分工方案.md       # 9人分工方案
@@ -119,3 +135,19 @@ streamlit run Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/app.py
    ```
 3. 推送后在 GitHub 提 Pull Request 合并到 `main`，避免多人直接硬推 `main` 产生冲突。
 4. **切勿提交大体积临时文件**：数据集图片、训练中间权重（`runs_retrain/`）、虚拟环境（`.venv/`）不要提交进 Git。
+
+## 六、Phase 1 独立推理核心
+
+新增 `mask_detection/`，提供 `ModelContract`、`ModelCatalog`、`ModelManager`、`InferenceService`、`DetectionResult`、`AnnotationRenderer` 和 `ImageCodec`。Phase 1 冻结的正式候选仍是 `yolov8s_unified_3cls_best.pt`。Phase 2 的 `config/model_catalog.json` 记录四套已核验本地权重的 SHA-256、格式、类别和三语义映射。加载和每次推理前核对权重指纹、模型类别及 640 输入，返回原图像素 `xyxy` 坐标、三种合规语义统计和原始类别字段。
+
+Phase 1 将推理核心整理为可独立调用的 Python 包。Phase 2 的 Web 控制台通过独立适配器复用该接口。原 Streamlit 入口与检查范围见 [Phase 1 交付说明](docs/phase1.md)。
+
+在现有虚拟环境中执行可复现测试：
+
+```powershell
+.\.venv\Scripts\python.exe scripts\run_phase1_tests.py --device auto
+```
+
+运行器使用 OpenCV/PyTorch 各 1 线程，在 `reports/phase1/` 新建证据目录，保存真实六图重复推理、中文标注 PNG、JUnit、环境、静态检查及文件保护记录。已保留的完整执行为 **93 项测试通过、25 项静态检查通过**；这些结果不等于精度、性能或真实摄像头验收。
+
+完整文件清单、模块架构、契约、接口、测试范围、未解决问题，以及下一阶段 FastAPI/Figma 页面接入建议见 [Phase 1 交付说明](docs/phase1.md)；实际测试和失败轮次见 [证据索引](reports/phase1/README.md)。

@@ -1,0 +1,44 @@
+{
+  "classes": {
+    "0": "with_mask",
+    "1": "without_mask",
+    "2": "mask_weared_incorrect"
+  },
+  "train": {
+    "images": 2099,
+    "boxes": {
+      "0": 3453,
+      "1": 1116,
+      "2": 97
+    },
+    "by_source": {
+      "kaggle_853": 683,
+      "naj_train": 1416
+    },
+    "total_boxes": 4666
+  },
+  "val_kaggle": {
+    "images": 170,
+    "boxes": {
+      "0": 591,
+      "1": 208,
+      "2": 26
+    },
+    "by_source": {
+      "kaggle_853": 170
+    },
+    "total_boxes": 825
+  },
+  "test_naj": {
+    "images": 203,
+    "boxes": {
+      "0": 110,
+      "1": 94,
+      "2": 0
+    },
+    "by_source": {
+      "naj_test": 203
+    },
+    "total_boxes": 204
+  }
+}

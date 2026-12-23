@@ -1,0 +1,43 @@
+{
+  "mode": "detail",
+  "rootNodeId": "6:208",
+  "sources": [
+    {
+      "id": "25:4",
+      "name": "Sidebar Toggle",
+      "path": [
+        "Screen / 03｜实时媒体",
+        "Sidebar Toggle"
+      ],
+      "topLevelNode": {
+        "id": "6:208",
+        "name": "Screen / 03｜实时媒体"
+      },
+      "interactions": [
+        {
+          "id": "25:147",
+          "trigger": {
+            "type": "ON_CLICK"
+          },
+          "actions": [
+            {
+              "type": "NAVIGATE_TO",
+              "destinationId": "25:7",
+              "transition": {
+                "type": "SMART_ANIMATE",
+                "easing": {
+                  "type": "EASE_IN_AND_OUT"
+                },
+                "duration": 0.23999999463558197
+              },
+              "resetScrollPosition": true
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "total": 1,
+  "emitted": 1,
+  "truncated": false
+}

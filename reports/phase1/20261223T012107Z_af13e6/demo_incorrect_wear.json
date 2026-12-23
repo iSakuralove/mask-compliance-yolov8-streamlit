@@ -1,0 +1,203 @@
+{
+  "execution_type": "real_weights_real_existing_image",
+  "source": "Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/test_images/demo_incorrect_wear.png",
+  "source_sha256": "7a7d44acaf506ffa1638a698d35cc0757c3033f55918f2aa3ecde25d2d5ca063",
+  "parameters": {
+    "conf": 0.4,
+    "iou": 0.45,
+    "imgsz": 640,
+    "rect": false
+  },
+  "checks": {
+    "model_load": true,
+    "three_class_mapping": true,
+    "inference": true,
+    "original_pixel_bbox": true,
+    "confidence": true,
+    "separate_class_summary": true,
+    "chinese_annotation": true,
+    "output_dimensions": true,
+    "no_unknown_class": true,
+    "repeated_prediction": true,
+    "input_unchanged": true,
+    "fixed_network_input": true,
+    "actual_device": true,
+    "png_lossless": true
+  },
+  "first_result": {
+    "image_width": 510,
+    "image_height": 287,
+    "bbox_format": "xyxy",
+    "bbox_coordinate_space": "original_image_pixels",
+    "detections": [
+      {
+        "class_id": 2,
+        "class_name": "mask_weared_incorrect",
+        "label_zh": "佩戴不规范",
+        "confidence": 0.8734258413314819,
+        "bbox": [
+          0.02768683433532715,
+          83.87187194824219,
+          75.00940704345703,
+          170.40809631347656
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "with_mask",
+        "label_zh": "已佩戴口罩",
+        "confidence": 0.8224493265151978,
+        "bbox": [
+          295.5117492675781,
+          83.5635986328125,
+          376.2934875488281,
+          164.33892822265625
+        ]
+      },
+      {
+        "class_id": 1,
+        "class_name": "without_mask",
+        "label_zh": "未佩戴口罩",
+        "confidence": 0.7876019477844238,
+        "bbox": [
+          79.7017593383789,
+          126.34220123291016,
+          143.314453125,
+          182.87890625
+        ]
+      },
+      {
+        "class_id": 2,
+        "class_name": "mask_weared_incorrect",
+        "label_zh": "佩戴不规范",
+        "confidence": 0.7506996989250183,
+        "bbox": [
+          212.6849822998047,
+          82.60253143310547,
+          277.8790283203125,
+          156.35850524902344
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "with_mask",
+        "label_zh": "已佩戴口罩",
+        "confidence": 0.5178254246711731,
+        "bbox": [
+          215.26393127441406,
+          83.59984588623047,
+          278.25299072265625,
+          159.1335906982422
+        ]
+      }
+    ],
+    "summary": {
+      "total": 5,
+      "with_mask": 2,
+      "without_mask": 1,
+      "mask_weared_incorrect": 2
+    },
+    "timing_ms": {
+      "preprocess": 1.1786000004576636,
+      "inference": 8.036299999730545,
+      "postprocess": 1.1045999999623746,
+      "total": 25.906299999405746
+    },
+    "device": "cuda:0"
+  },
+  "repeat_result": {
+    "image_width": 510,
+    "image_height": 287,
+    "bbox_format": "xyxy",
+    "bbox_coordinate_space": "original_image_pixels",
+    "detections": [
+      {
+        "class_id": 2,
+        "class_name": "mask_weared_incorrect",
+        "label_zh": "佩戴不规范",
+        "confidence": 0.8734258413314819,
+        "bbox": [
+          0.02768683433532715,
+          83.87187194824219,
+          75.00940704345703,
+          170.40809631347656
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "with_mask",
+        "label_zh": "已佩戴口罩",
+        "confidence": 0.8224493265151978,
+        "bbox": [
+          295.5117492675781,
+          83.5635986328125,
+          376.2934875488281,
+          164.33892822265625
+        ]
+      },
+      {
+        "class_id": 1,
+        "class_name": "without_mask",
+        "label_zh": "未佩戴口罩",
+        "confidence": 0.7876019477844238,
+        "bbox": [
+          79.7017593383789,
+          126.34220123291016,
+          143.314453125,
+          182.87890625
+        ]
+      },
+      {
+        "class_id": 2,
+        "class_name": "mask_weared_incorrect",
+        "label_zh": "佩戴不规范",
+        "confidence": 0.7506996989250183,
+        "bbox": [
+          212.6849822998047,
+          82.60253143310547,
+          277.8790283203125,
+          156.35850524902344
+        ]
+      },
+      {
+        "class_id": 0,
+        "class_name": "with_mask",
+        "label_zh": "已佩戴口罩",
+        "confidence": 0.5178254246711731,
+        "bbox": [
+          215.26393127441406,
+          83.59984588623047,
+          278.25299072265625,
+          159.1335906982422
+        ]
+      }
+    ],
+    "summary": {
+      "total": 5,
+      "with_mask": 2,
+      "without_mask": 1,
+      "mask_weared_incorrect": 2
+    },
+    "timing_ms": {
+      "preprocess": 1.1031000003640656,
+      "inference": 6.865299999844865,
+      "postprocess": 0.9840000002441229,
+      "total": 24.259300000267103
+    },
+    "device": "cuda:0"
+  },
+  "render_ms": 1.6028000000005704,
+  "actual_network_input_shape": [
+    1,
+    3,
+    640,
+    640
+  ],
+  "font_path": "C:\\Windows\\Fonts\\msyhbd.ttc",
+  "font_name": [
+    "Microsoft YaHei",
+    "Bold"
+  ],
+  "annotated_png": "demo_incorrect_wear_annotated.png",
+  "annotated_png_sha256": "843dae504723f23ee2ae06ff56f48695a54ee58e1a36a5ec177605d1b5f2516a"
+}

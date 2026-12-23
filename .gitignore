@@ -5,6 +5,10 @@ __pycache__/
 *.py[cod]
 *$py.class
 .ipynb_checkpoints/
+.pytest_cache/
+node_modules/
+frontend/dist/
+.impeccable/
 
 # Local datasets & raw training runs (sync via cloud drive / script)
 datasets/

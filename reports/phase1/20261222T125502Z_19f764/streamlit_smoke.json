@@ -1,0 +1,45 @@
+{
+  "app_sha256_before": "3993a370cf9bae061e06fc4fc988399f52b2b10e9351ac922dfbd9c6dcd5b628",
+  "modes": {
+    "image_default_real_inference": {
+      "exceptions": [],
+      "metrics": [
+        {
+          "label": "检测总人数",
+          "value": "10"
+        },
+        {
+          "label": "已佩戴口罩",
+          "value": "7"
+        },
+        {
+          "label": "未佩戴 / 不规范",
+          "value": "3"
+        },
+        {
+          "label": "GPU 推理耗时",
+          "value": "31.8 ms"
+        }
+      ]
+    },
+    "📷 拍照检测": {
+      "exceptions": [],
+      "metrics": []
+    },
+    "🎥 视频 / 摄像头实时检测": {
+      "exceptions": [],
+      "metrics": []
+    },
+    "📊 模型训练与部署评估": {
+      "exceptions": [],
+      "metrics": []
+    },
+    "local_camera_toggle_off": {
+      "exceptions": [],
+      "metrics": []
+    }
+  },
+  "real_camera_tested": false,
+  "app_sha256_after": "3993a370cf9bae061e06fc4fc988399f52b2b10e9351ac922dfbd9c6dcd5b628",
+  "app_unchanged": true
+}

@@ -1,0 +1,116 @@
+{
+  "checks": [
+    true,
+    true
+  ],
+  "results": [
+    {
+      "conf": 0.4,
+      "result": {
+        "image_width": 510,
+        "image_height": 287,
+        "bbox_format": "xyxy",
+        "bbox_coordinate_space": "original_image_pixels",
+        "detections": [
+          {
+            "class_id": 2,
+            "class_name": "mask_weared_incorrect",
+            "label_zh": "佩戴不规范",
+            "confidence": 0.8734258413314819,
+            "bbox": [
+              0.02768683433532715,
+              83.87187194824219,
+              75.00940704345703,
+              170.40809631347656
+            ]
+          },
+          {
+            "class_id": 0,
+            "class_name": "with_mask",
+            "label_zh": "已佩戴口罩",
+            "confidence": 0.8224493265151978,
+            "bbox": [
+              295.5117492675781,
+              83.5635986328125,
+              376.2934875488281,
+              164.33892822265625
+            ]
+          },
+          {
+            "class_id": 1,
+            "class_name": "without_mask",
+            "label_zh": "未佩戴口罩",
+            "confidence": 0.7876019477844238,
+            "bbox": [
+              79.7017593383789,
+              126.34220123291016,
+              143.314453125,
+              182.87890625
+            ]
+          },
+          {
+            "class_id": 2,
+            "class_name": "mask_weared_incorrect",
+            "label_zh": "佩戴不规范",
+            "confidence": 0.7506996989250183,
+            "bbox": [
+              212.6849822998047,
+              82.60253143310547,
+              277.8790283203125,
+              156.35850524902344
+            ]
+          },
+          {
+            "class_id": 0,
+            "class_name": "with_mask",
+            "label_zh": "已佩戴口罩",
+            "confidence": 0.5178254246711731,
+            "bbox": [
+              215.26393127441406,
+              83.59984588623047,
+              278.25299072265625,
+              159.1335906982422
+            ]
+          }
+        ],
+        "summary": {
+          "total": 5,
+          "with_mask": 2,
+          "without_mask": 1,
+          "mask_weared_incorrect": 2
+        },
+        "timing_ms": {
+          "preprocess": 1.4123000000836328,
+          "inference": 17.0667999991565,
+          "postprocess": 1.0973999960697256,
+          "total": 38.14269999566022
+        },
+        "device": "cuda:0"
+      }
+    },
+    {
+      "conf": 0.9,
+      "result": {
+        "image_width": 510,
+        "image_height": 287,
+        "bbox_format": "xyxy",
+        "bbox_coordinate_space": "original_image_pixels",
+        "detections": [],
+        "summary": {
+          "total": 0,
+          "with_mask": 0,
+          "without_mask": 0,
+          "mask_weared_incorrect": 0
+        },
+        "timing_ms": {
+          "preprocess": 1.3416999936453067,
+          "inference": 14.12240000354359,
+          "postprocess": 0.531600002432242,
+          "total": 71.43960000394145
+        },
+        "device": "cuda:0"
+      }
+    }
+  ],
+  "scope": "Two concurrent Python callers with distinct thresholds; not a multi-user load or FPS benchmark."
+}

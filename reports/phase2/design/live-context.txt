@@ -1,0 +1,381 @@
+const assetPathPrefix = "<temporary-asset-url-redacted>";
+const imgEvidenceImageStream = `${assetPathPrefix}/bb619ac491ae5aa6.png`;
+const imgBrandDivider = `${assetPathPrefix}/4f4edce9d12eaa02.svg`;
+const imgGroup = `${assetPathPrefix}/02fc0f4011df2eba.svg`;
+const imgGroup1 = `${assetPathPrefix}/b592fa6a6ba8ad42.svg`;
+const imgGroup2 = `${assetPathPrefix}/54c0a265e49be216.svg`;
+const imgGroup3 = `${assetPathPrefix}/0e83673a211a1abe.svg`;
+const imgStatusDot = `${assetPathPrefix}/303952c45350e1ff.svg`;
+const imgGroup4 = `${assetPathPrefix}/49d2b70b93d6d6a8.svg`;
+const imgGroup5 = `${assetPathPrefix}/2b9eae0dc2b94693.svg`;
+const imgGroup6 = `${assetPathPrefix}/986c4fcb26a5a887.svg`;
+const imgGroup7 = `${assetPathPrefix}/f7ef53002d2290c0.svg`;
+const imgGroup8 = `${assetPathPrefix}/6de830b2a35f4e70.svg`;
+const imgGroup9 = `${assetPathPrefix}/efc23a4f61aead60.svg`;
+const imgMetricDot = `${assetPathPrefix}/20acbee430f26269.svg`;
+const imgGroup10 = `${assetPathPrefix}/0cbe8233d9d3a023.svg`;
+const imgMetricDot1 = `${assetPathPrefix}/20fef04093d268e0.svg`;
+const imgGroup11 = `${assetPathPrefix}/21c5c4703ca39dcc.svg`;
+const imgGroup12 = `${assetPathPrefix}/ed877f8f9e091587.svg`;
+const imgGroup13 = `${assetPathPrefix}/6ddab352f398cb61.svg`;
+const imgLiveDot = `${assetPathPrefix}/5b1a93f375e44e0c.svg`;
+const imgLiveDivider = `${assetPathPrefix}/46cdb6c30b138af0.svg`;
+const imgLiveDot1 = `${assetPathPrefix}/4ca76938fad6b746.svg`;
+const imgLiveDot2 = `${assetPathPrefix}/f2de6f1643458a0d.svg`;
+const imgGroup14 = `${assetPathPrefix}/1bd7df243f34109f.svg`;
+
+export default function Screen() {
+  return (
+    <div className="bg-[#f6f8fa] relative size-full" data-node-id="6:208" data-name="Screen / 03｜实时媒体">
+      <div className="absolute bg-[#0e192c] h-[1080px] left-0 top-0 w-[264px]" data-node-id="6:209" data-name="Sidebar" />
+      <p className="[word-break:break-word] absolute font-['Inter:Black'] font-black h-[28px] leading-[35px] left-[32px] not-italic text-[26px] text-white top-[30px] w-[120px]" data-node-id="6:210">
+        MASK
+      </p>
+      <p className="[word-break:break-word] absolute font-['Inter:Bold'] font-bold h-[16px] leading-[14px] left-[34px] not-italic text-[#8ca6c2] text-[10px] top-[63px] w-[170px]" data-node-id="6:211">
+        COMPLIANCE / 03
+      </p>
+      <div className="absolute h-0 left-[32px] top-[98px] w-[200px]" data-node-id="6:212" data-name="Brand divider">
+        <div className="absolute inset-[-1px_0_0_0]">
+          <img alt="" className="block max-w-none size-full" src={imgBrandDivider} />
+        </div>
+      </div>
+      <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[20px] leading-[16px] left-[32px] text-[#8ca6c2] text-[12px] top-[130px] w-[160px]" data-node-id="6:213">
+        检测工作台
+      </p>
+      <div className="absolute h-[48px] left-[20px] overflow-clip rounded-[10px] top-[166px] w-[224px]" data-node-id="6:214" data-name="Nav / 图片检测">
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[22px] leading-[19px] left-[44px] text-[#dee3eb] text-[14px] top-[14px] w-[160px]" data-node-id="6:216">
+          图片检测
+        </p>
+        <div className="absolute left-[18px] overflow-clip size-[16px] top-[16px]" data-node-id="14:18" data-name="Icon / Nav / 图片检测">
+          <div className="absolute inset-[16.67%_12.5%]" data-node-id="14:19" data-name="Group">
+            <div className="absolute inset-[-8.44%_-7.5%]">
+              <img alt="" className="block max-w-none size-full" src={imgGroup} />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute h-[48px] left-[20px] overflow-clip rounded-[10px] top-[222px] w-[224px]" data-node-id="6:217" data-name="Nav / 拍照检测">
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[22px] leading-[19px] left-[44px] text-[#dee3eb] text-[14px] top-[14px] w-[160px]" data-node-id="6:219">
+          拍照检测
+        </p>
+        <div className="absolute left-[18px] overflow-clip size-[16px] top-[16px]" data-node-id="14:23" data-name="Icon / Nav / 拍照检测">
+          <div className="absolute inset-[20.83%_12.5%]" data-node-id="14:24" data-name="Group">
+            <div className="absolute inset-[-9.64%_-7.5%]">
+              <img alt="" className="block max-w-none size-full" src={imgGroup1} />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute bg-[#1c6bdb] h-[48px] left-[20px] overflow-clip rounded-[10px] top-[278px] w-[224px]" data-node-id="6:220" data-name="Nav / 实时媒体">
+        <div className="absolute bg-[#1c6bdb] h-[48px] left-0 top-0 w-[4px]" data-node-id="6:221" data-name="Active indicator" />
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[22px] leading-[19px] left-[44px] text-[14px] text-white top-[14px] w-[160px]" data-node-id="6:223">
+          实时媒体
+        </p>
+        <div className="absolute left-[18px] overflow-clip size-[16px] top-[16px]" data-node-id="14:27" data-name="Icon / Nav / 实时媒体">
+          <div className="absolute inset-[20.83%_12.5%]" data-node-id="14:28" data-name="Group">
+            <div className="absolute inset-[-9.64%_-7.5%]">
+              <img alt="" className="block max-w-none size-full" src={imgGroup2} />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute h-[48px] left-[20px] overflow-clip rounded-[10px] top-[334px] w-[224px]" data-node-id="6:224" data-name="Nav / 模型评估">
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[22px] leading-[19px] left-[44px] text-[#dee3eb] text-[14px] top-[14px] w-[160px]" data-node-id="6:226">
+          模型评估
+        </p>
+        <div className="absolute left-[18px] overflow-clip size-[16px] top-[16px]" data-node-id="14:31" data-name="Icon / Nav / 模型评估">
+          <div className="absolute inset-[20.83%_16.67%]" data-node-id="14:32" data-name="Group">
+            <div className="absolute inset-[-9.64%_-8.44%]">
+              <img alt="" className="block max-w-none size-full" src={imgGroup3} />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute h-0 left-[32px] top-[410px] w-[200px]" data-node-id="6:227" data-name="Sidebar divider">
+        <div className="absolute inset-[-1px_0_0_0]">
+          <img alt="" className="block max-w-none size-full" src={imgBrandDivider} />
+        </div>
+      </div>
+      <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[18px] leading-[15px] left-[32px] text-[#8ca6c2] text-[11px] top-[446px] w-[160px]" data-node-id="6:228">
+        本地运行状态
+      </p>
+      <div className="absolute bg-[#14243d] h-[78px] left-[32px] overflow-clip rounded-[10px] top-[476px] w-[200px]" data-node-id="6:229" data-name="GPU status">
+        <div className="absolute left-[16px] size-[10px] top-[18px]" data-node-id="6:230" data-name="Status dot">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgStatusDot} />
+        </div>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[20px] leading-[19px] left-[36px] text-[14px] text-white top-[13px] w-[148px]" data-node-id="6:231">
+          GPU 已启用
+        </p>
+        <p className="[word-break:break-word] absolute font-['Inter:Regular'] font-normal h-[17px] leading-[15px] left-[36px] not-italic text-[#abbfd6] text-[11px] top-[39px] w-[148px]" data-node-id="6:232">
+          NVIDIA RTX 3060
+        </p>
+      </div>
+      <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[18px] leading-[15px] left-[32px] text-[#8ca6c2] text-[11px] top-[1018px] w-[190px]" data-node-id="6:233">
+        离线模式 · 无外网依赖
+      </p>
+      <div className="absolute bg-white h-[92px] left-[264px] top-0 w-[1656px]" data-node-id="6:234" data-name="Header" />
+      <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[30px] leading-[30px] left-[312px] text-[#171f2b] text-[22px] top-[27px] w-[260px]" data-node-id="6:235">
+        实时媒体
+      </p>
+      <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[18px] leading-[16px] left-[312px] text-[#616e7d] text-[12px] top-[59px] w-[520px]" data-node-id="6:236">
+        上传视频或打开本机摄像头
+      </p>
+      <div className="absolute bg-[#e0f7ed] h-[28px] left-[1600px] overflow-clip rounded-[14px] top-[28px] w-[92px]" data-node-id="6:237" data-name="Offline badge">
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[18px] leading-[16px] left-[30px] text-[#1aa36e] text-[12px] top-[5px] w-[58px]" data-node-id="6:238">
+          离线运行
+        </p>
+        <div className="absolute left-[10px] overflow-clip size-[14px] top-[7px]" data-node-id="13:10" data-name="Icon / Offline / 14">
+          <div className="absolute inset-[12.5%_8.33%]" data-node-id="13:11" data-name="Group">
+            <div className="absolute inset-[-9.52%_-8.57%]">
+              <img alt="" className="block max-w-none size-full" src={imgGroup4} />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute bg-[#e8f2ff] h-[28px] left-[1702px] overflow-clip rounded-[14px] top-[28px] w-[124px]" data-node-id="6:239" data-name="Engine badge">
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[18px] leading-[16px] left-[32px] text-[#1c6bdb] text-[12px] top-[5px] w-[86px]" data-node-id="6:240">
+          PyTorch CUDA
+        </p>
+        <div className="absolute left-[10px] overflow-clip size-[14px] top-[7px]" data-node-id="13:14" data-name="Icon / Engine / 14">
+          <div className="absolute inset-[8.33%]" data-node-id="13:15" data-name="Group">
+            <div className="absolute inset-[-8.57%]">
+              <img alt="" className="block max-w-none size-full" src={imgGroup5} />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute bg-[#0e192c] h-[812px] left-[312px] overflow-clip rounded-[14px] top-[132px] w-[1088px]" data-node-id="6:241" data-name="Stream stage">
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[25px] leading-[24px] left-[48px] text-[18px] text-white top-[22px] w-[200px]" data-node-id="6:242">
+          实时媒体检测
+        </p>
+        <div className="absolute bg-[#fff2d6] h-[28px] left-[884px] overflow-clip rounded-[14px] top-[19px] w-[156px]" data-node-id="6:243" data-name="Stream status">
+          <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[18px] leading-[16px] left-[32px] text-[#f09114] text-[12px] top-[5px] w-[112px]" data-node-id="6:244">
+            等待输入源
+          </p>
+          <div className="absolute left-[10px] overflow-clip size-[14px] top-[7px]" data-node-id="13:62" data-name="Icon / Waiting source / 14">
+            <div className="absolute inset-[12.5%]" data-node-id="13:63" data-name="Group">
+              <div className="absolute inset-[-9.52%]">
+                <img alt="" className="block max-w-none size-full" src={imgGroup6} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="absolute border border-[#dee3eb] border-solid h-[584px] left-[24px] rounded-[10px] top-[74px] w-[1040px]" data-node-id="6:245" data-name="Evidence image / stream">
+          <img alt="" className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[10px] size-full" src={imgEvidenceImageStream} />
+        </div>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[20px] leading-[16px] left-[24px] text-[#b8c7db] text-[12px] top-[682px] w-[460px]" data-node-id="6:246">
+          上传视频或打开本机摄像头后开始逐帧检测
+        </p>
+        <div className="absolute bg-[#1c6bdb] h-[28px] left-[856px] overflow-clip rounded-[14px] top-[672px] w-[184px]" data-node-id="6:247" data-name="Start stream">
+          <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[18px] leading-[16px] left-[36px] text-[12px] text-white top-[5px] w-[136px]" data-node-id="6:248">
+            开始检测
+          </p>
+          <div className="absolute left-[12px] overflow-clip size-[16px] top-[6px]" data-node-id="13:82" data-name="Icon / Start detection / 16">
+            <div className="absolute bottom-[22.92%] left-[33.33%] right-1/4 top-[22.92%]" data-node-id="13:83" data-name="Group">
+              <div className="absolute inset-[-11.54%_-15%]">
+                <img alt="" className="block max-w-none size-full" src={imgGroup7} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="absolute bg-[#14243d] h-[44px] left-[24px] overflow-clip rounded-[8px] top-[742px] w-[1040px]" data-node-id="6:249" data-name="Timeline">
+          <div className="absolute bg-[#33445d] h-[4px] left-[48px] rounded-[2px] top-[20px] w-[360px]" data-node-id="6:250" data-name="Timeline track / empty" />
+          <p className="[word-break:break-word] absolute font-['Inter:Medium'] font-medium h-[18px] leading-[15px] left-[432px] not-italic text-[#dee3eb] text-[11px] top-[12px] w-[160px]" data-node-id="6:252">
+            00:00 / 00:00
+          </p>
+          <div className="absolute left-[12px] overflow-clip size-[20px] top-[12px]" data-node-id="13:88" data-name="Icon / Timeline play / 20">
+            <div className="absolute bottom-[22.92%] left-[33.33%] right-1/4 top-[22.92%]" data-node-id="13:89" data-name="Group">
+              <div className="absolute inset-[-9.23%_-12%]">
+                <img alt="" className="block max-w-none size-full" src={imgGroup8} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="absolute left-[24px] overflow-clip size-[16px] top-[26px]" data-node-id="13:58" data-name="Icon / Stream title / 16">
+          <div className="absolute inset-[20.83%_12.5%]" data-node-id="13:59" data-name="Group">
+            <div className="absolute inset-[-10.71%_-8.33%]">
+              <img alt="" className="block max-w-none size-full" src={imgGroup9} />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute bg-white border border-[#dee3eb] border-solid h-[812px] left-[1428px] overflow-clip rounded-[14px] top-[132px] w-[444px]" data-node-id="6:253" data-name="Stream stats">
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[26px] leading-[24px] left-[23px] text-[#171f2b] text-[18px] top-[23px] w-[180px]" data-node-id="6:254">
+          实时状态
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[18px] leading-[16px] left-[23px] text-[#616e7d] text-[12px] top-[57px] w-[260px]" data-node-id="6:255">
+          检测数值随帧更新
+        </p>
+        <div className="absolute bg-[#f6f8fa] h-[78px] left-[23px] overflow-clip rounded-[10px] top-[107px] w-[188px]" data-node-id="6:256" data-name="Metric / 当前帧率">
+          <div className="absolute left-[14px] size-[8px] top-[16px]" data-node-id="6:257" data-name="Metric dot">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgMetricDot} />
+          </div>
+          <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[18px] leading-[16px] left-[36px] text-[#616e7d] text-[12px] top-[12px] w-[140px]" data-node-id="6:258">
+            当前帧率
+          </p>
+          <p className="[word-break:break-word] absolute font-['Inter:Bold'] font-bold h-[34px] leading-[35px] left-[14px] not-italic text-[#171f2b] text-[26px] top-[34px] w-[160px]" data-node-id="6:259">
+            —
+          </p>
+          <p className="-translate-x-full [word-break:break-word] absolute font-['Inter:Medium'] font-medium h-[18px] leading-[15px] left-[170px] not-italic text-[#616e7d] text-[11px] text-right top-[43px] w-[70px]" data-node-id="6:260">
+            FPS
+          </p>
+          <div className="absolute left-[12px] overflow-clip size-[16px] top-[12px]" data-node-id="13:66" data-name="Icon / Frame rate metric / 16">
+            <div className="absolute bottom-1/4 left-[16.67%] right-[16.67%] top-[37.5%]" data-node-id="13:67" data-name="Group">
+              <div className="absolute inset-[-16.67%_-9.37%]">
+                <img alt="" className="block max-w-none size-full" src={imgGroup10} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="absolute bg-[#f6f8fa] h-[78px] left-[231px] overflow-clip rounded-[10px] top-[107px] w-[188px]" data-node-id="6:261" data-name="Metric / 推理耗时">
+          <div className="absolute left-[14px] size-[8px] top-[16px]" data-node-id="6:262" data-name="Metric dot">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgMetricDot1} />
+          </div>
+          <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[18px] leading-[16px] left-[36px] text-[#616e7d] text-[12px] top-[12px] w-[140px]" data-node-id="6:263">
+            推理耗时
+          </p>
+          <p className="[word-break:break-word] absolute font-['Inter:Bold'] font-bold h-[34px] leading-[35px] left-[14px] not-italic text-[#171f2b] text-[26px] top-[34px] w-[160px]" data-node-id="6:264">
+            —
+          </p>
+          <p className="-translate-x-full [word-break:break-word] absolute font-['Inter:Medium'] font-medium h-[18px] leading-[15px] left-[170px] not-italic text-[#616e7d] text-[11px] text-right top-[43px] w-[70px]" data-node-id="6:265">
+            ms
+          </p>
+          <div className="absolute left-[12px] overflow-clip size-[16px] top-[12px]" data-node-id="13:71" data-name="Icon / Inference metric / 16">
+            <div className="absolute inset-[12.5%]" data-node-id="13:72" data-name="Group">
+              <div className="absolute inset-[-8.33%]">
+                <img alt="" className="block max-w-none size-full" src={imgGroup11} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[18px] leading-[15px] left-[23px] text-[#616e7d] text-[11px] top-[223px] w-[300px]" data-node-id="6:266">
+          输入源
+        </p>
+        <div className="absolute bg-[#e8f2ff] h-[28px] left-[23px] overflow-clip rounded-[14px] top-[253px] w-[180px]" data-node-id="6:267" data-name="Video source">
+          <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[18px] leading-[16px] left-[32px] text-[#1c6bdb] text-[12px] top-[5px] w-[136px]" data-node-id="6:268">
+            上传本地视频
+          </p>
+          <div className="absolute left-[12px] overflow-clip size-[14px] top-[7px]" data-node-id="13:75" data-name="Icon / Video source / 14">
+            <div className="absolute inset-[16.67%_20.83%_20.83%_20.83%]" data-node-id="13:76" data-name="Group">
+              <div className="absolute inset-[-11.43%_-12.24%]">
+                <img alt="" className="block max-w-none size-full" src={imgGroup12} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="absolute bg-[#f6f8fa] h-[28px] left-[215px] overflow-clip rounded-[14px] top-[253px] w-[178px]" data-node-id="6:269" data-name="Camera source">
+          <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[18px] leading-[16px] left-[32px] text-[#616e7d] text-[12px] top-[5px] w-[134px]" data-node-id="6:270">
+            本机摄像头 0
+          </p>
+          <div className="absolute left-[12px] overflow-clip size-[14px] top-[7px]" data-node-id="13:78" data-name="Icon / Camera source / 14">
+            <div className="absolute inset-[20.83%_12.5%]" data-node-id="13:79" data-name="Group">
+              <div className="absolute inset-[-12.24%_-9.52%]">
+                <img alt="" className="block max-w-none size-full" src={imgGroup13} />
+              </div>
+            </div>
+          </div>
+        </div>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[18px] leading-[15px] left-[23px] text-[#616e7d] text-[11px] top-[319px] w-[300px]" data-node-id="6:271">
+          实时分类
+        </p>
+        <div className="absolute left-[23px] size-[12px] top-[363px]" data-node-id="6:272" data-name="Live dot 已佩戴口罩">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgLiveDot} />
+        </div>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[20px] leading-[18px] left-[47px] text-[#171f2b] text-[13px] top-[358px] w-[210px]" data-node-id="6:273">
+          已佩戴口罩
+        </p>
+        <p className="-translate-x-full [word-break:break-word] absolute font-['Inter:Bold'] font-bold h-[24px] leading-[24px] left-[411px] not-italic text-[#171f2b] text-[18px] text-right top-[355px] w-[70px]" data-node-id="6:274">
+          —
+        </p>
+        <div className="absolute h-0 left-[23px] top-[394px] w-[396px]" data-node-id="6:275" data-name="Live divider 已佩戴口罩">
+          <div className="absolute inset-[-1px_0_0_0]">
+            <img alt="" className="block max-w-none size-full" src={imgLiveDivider} />
+          </div>
+        </div>
+        <div className="absolute left-[23px] size-[12px] top-[417px]" data-node-id="6:276" data-name="Live dot 未佩戴口罩">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgLiveDot1} />
+        </div>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[20px] leading-[18px] left-[47px] text-[#171f2b] text-[13px] top-[412px] w-[210px]" data-node-id="6:277">
+          未佩戴口罩
+        </p>
+        <p className="-translate-x-full [word-break:break-word] absolute font-['Inter:Bold'] font-bold h-[24px] leading-[24px] left-[411px] not-italic text-[#171f2b] text-[18px] text-right top-[409px] w-[70px]" data-node-id="6:278">
+          —
+        </p>
+        <div className="absolute h-0 left-[23px] top-[448px] w-[396px]" data-node-id="6:279" data-name="Live divider 未佩戴口罩">
+          <div className="absolute inset-[-1px_0_0_0]">
+            <img alt="" className="block max-w-none size-full" src={imgLiveDivider} />
+          </div>
+        </div>
+        <div className="absolute left-[23px] size-[12px] top-[471px]" data-node-id="6:280" data-name="Live dot 佩戴不规范">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgLiveDot2} />
+        </div>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[20px] leading-[18px] left-[47px] text-[#171f2b] text-[13px] top-[466px] w-[210px]" data-node-id="6:281">
+          佩戴不规范
+        </p>
+        <p className="-translate-x-full [word-break:break-word] absolute font-['Inter:Bold'] font-bold h-[24px] leading-[24px] left-[411px] not-italic text-[#171f2b] text-[18px] text-right top-[463px] w-[70px]" data-node-id="6:282">
+          —
+        </p>
+        <div className="absolute h-0 left-[23px] top-[502px] w-[396px]" data-node-id="6:283" data-name="Live divider 佩戴不规范">
+          <div className="absolute inset-[-1px_0_0_0]">
+            <img alt="" className="block max-w-none size-full" src={imgLiveDivider} />
+          </div>
+        </div>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[18px] leading-[15px] left-[23px] text-[#616e7d] text-[11px] top-[547px] w-[300px]" data-node-id="6:284">
+          推理参数
+        </p>
+        <p className="[word-break:break-word] absolute font-['Inter:Medium'] font-medium h-[18px] leading-[16px] left-[23px] not-italic text-[#616e7d] text-[12px] top-[585px] w-[180px]" data-node-id="6:285">
+          Confidence 0.40
+        </p>
+        <p className="[word-break:break-word] absolute font-['Inter:Medium'] font-medium h-[18px] leading-[16px] left-[23px] not-italic text-[#616e7d] text-[12px] top-[619px] w-[180px]" data-node-id="6:286">
+          IoU 0.45
+        </p>
+        <div className="absolute bg-[#e53045] h-[28px] left-[23px] overflow-clip rounded-[14px] top-[703px] w-[148px]" data-node-id="6:287" data-name="Stop stream">
+          <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[18px] leading-[16px] left-[36px] text-[12px] text-white top-[5px] w-[100px]" data-node-id="6:288">
+            停止检测
+          </p>
+          <div className="absolute left-[12px] overflow-clip size-[16px] top-[6px]" data-node-id="13:85" data-name="Icon / Stop detection / 16">
+            <div className="absolute inset-1/4" data-node-id="13:86" data-name="Group">
+              <div className="absolute inset-[-12.5%]">
+                <img alt="" className="block max-w-none size-full" src={imgGroup14} />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <a className="absolute bg-[#ecf2f8] block border border-[#c3d3e4] border-solid cursor-pointer left-[208px] rounded-[8px] size-[32px] top-[28px]" data-node-id="25:4" data-name="Sidebar Toggle">
+        <CodeConnectSnippet data-node-id="I25:4;20:13" data-name="Icon / Chevron left">
+          {/* Simple Design System component */}
+          <ChevronLeft />
+        </CodeConnectSnippet>
+      </a>
+    </div>
+  );
+}
+
+SUPER CRITICAL: The generated React+Tailwind code MUST be converted to match the target project's technology stack and styling system.
+1. Analyze the target codebase to identify: technology stack, styling approach, component patterns, and design tokens
+2. Convert React syntax to the target framework/library
+3. Transform all Tailwind classes to the target styling system while preserving exact visual design
+4. Follow the project's existing patterns and conventions
+DO NOT install any Tailwind as a dependency unless the user instructs you to do so.
+
+
+Node ids have been added to the code as data attributes, e.g. `data-node-id="1:2"`.
+
+If the node is connected to a code component in the users codebase via Code Connect, the connected component will be included in the final markup wrapped in a CodeConnectSnippet element, with relevant imports at the top of the file. There are two formats: 1. Single snippet: <CodeConnectSnippet data-snippet-language="React"><TitleComponent>Hello World</TitleComponent></CodeConnectSnippet> 2. Multiple options: <CodeConnectSnippet data-snippet-language="React" options={[<Button variant="primary" />, <Button variant="secondary" />]} /> IMPORTANT: the CodeConnectSnippet wrapper element should not be part of the final code. For the options format, choose the single most appropriate option to use in your implementation. The source of the code component will be in the import path, e.g. import {ComponentName } from 'path/to/component'; IMPORTANT: the import path may not be relative/may point to a URL, so you should search for the component in the codebase and MUST use it if possible.
+
+Component descriptions: The following components have usage descriptions or documentation links defined in Figma. These descriptions provide important context about the intended usage, best practices, and any constraints for each component. Follow these guidelines when implementing or using these components.
+
+## State=Expanded
+**Node ID:** 20:12
+
+Expanded sidebar control. Uses the left chevron to collapse the navigation rail.
+
+## Sidebar Toggle
+**Node ID:** 20:18
+
+Reusable 32px sidebar collapse/expand control with measured states for the 264px and 80px navigation rails.
+
+The generated code contains image and SVG URL constants, e.g. const image = `${assetPathPrefix}/<asset file name>`, where assetPathPrefix is declared once at the top of the code and every asset URL interpolates it. These URLs are temporary download sources and expire after 7 days. Download each asset into the project with curl -L, then replace its URL in the generated code with a reference to the downloaded asset. Never use the temporary URLs as runtime image sources.
+
+IMPORTANT: This design contains prototype interactions. You MUST get the interaction data (triggers, actions, destinations, and transitions) to faithfully recreate this design. IMMEDIATELY call the `get_interaction_context` tool with the same node ID and file key.

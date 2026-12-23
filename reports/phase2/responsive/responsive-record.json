@@ -1,0 +1,106 @@
+[
+  {
+    "page": "image",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "width": 1920,
+    "height": 1080,
+    "documentWidth": 1920,
+    "documentHeight": 1792,
+    "active": "图片检测",
+    "page_errors": []
+  },
+  {
+    "page": "evaluation",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "width": 1920,
+    "height": 1080,
+    "documentWidth": 1920,
+    "documentHeight": 1080,
+    "active": "模型评估",
+    "page_errors": []
+  },
+  {
+    "page": "camera",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "width": 1920,
+    "height": 1080,
+    "documentWidth": 1920,
+    "documentHeight": 1080,
+    "active": "拍照检测",
+    "page_errors": []
+  },
+  {
+    "page": "live",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "width": 1920,
+    "height": 1080,
+    "documentWidth": 1920,
+    "documentHeight": 1080,
+    "active": "实时媒体",
+    "page_errors": []
+  },
+  {
+    "page": "image",
+    "viewport": [
+      1440,
+      900
+    ],
+    "width": 1440,
+    "height": 900,
+    "documentWidth": 1440,
+    "documentHeight": 1071,
+    "active": "图片检测",
+    "page_errors": []
+  },
+  {
+    "page": "evaluation",
+    "viewport": [
+      1440,
+      900
+    ],
+    "width": 1440,
+    "height": 900,
+    "documentWidth": 1440,
+    "documentHeight": 900,
+    "active": "模型评估",
+    "page_errors": []
+  },
+  {
+    "page": "camera",
+    "viewport": [
+      1440,
+      900
+    ],
+    "width": 1440,
+    "height": 900,
+    "documentWidth": 1440,
+    "documentHeight": 930,
+    "active": "拍照检测",
+    "page_errors": []
+  },
+  {
+    "page": "live",
+    "viewport": [
+      1440,
+      900
+    ],
+    "width": 1440,
+    "height": 900,
+    "documentWidth": 1440,
+    "documentHeight": 930,
+    "active": "实时媒体",
+    "page_errors": []
+  }
+]

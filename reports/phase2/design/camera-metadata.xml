@@ -1,0 +1,178 @@
+<canvas id="6:141" name="02｜拍照检测" x="0" y="0" width="0" height="0">
+  <frame id="6:142" name="Screen / 02｜拍照检测" x="0" y="0" width="1920" height="1080">
+    <rounded-rectangle id="6:143" name="Sidebar" x="0" y="0" width="264" height="1080" />
+    <text id="6:144" name="Brand code" x="32" y="30" width="120" height="28" />
+    <text id="6:145" name="Brand sub" x="34" y="63" width="170" height="16" />
+    <line id="6:146" name="Brand divider" x="32" y="98" width="200" height="0" />
+    <text id="6:147" name="Nav heading" x="32" y="130" width="160" height="20" />
+    <frame id="6:148" name="Nav / 图片检测" x="20" y="166" width="224" height="48">
+      <text id="6:150" name="Nav label" x="44" y="14" width="160" height="22" />
+      <frame id="14:2" name="Icon / Nav / 图片检测" x="18" y="16" width="16" height="16" />
+    </frame>
+    <frame id="6:151" name="Nav / 拍照检测" x="20" y="222" width="224" height="48">
+      <rounded-rectangle id="6:152" name="Active indicator" x="0" y="0" width="4" height="48" />
+      <text id="6:154" name="Nav label" x="44" y="14" width="160" height="22" />
+      <frame id="14:7" name="Icon / Nav / 拍照检测" x="18" y="16" width="16" height="16" />
+    </frame>
+    <frame id="6:155" name="Nav / 实时媒体" x="20" y="278" width="224" height="48">
+      <text id="6:157" name="Nav label" x="44" y="14" width="160" height="22" />
+      <frame id="14:11" name="Icon / Nav / 实时媒体" x="18" y="16" width="16" height="16" />
+    </frame>
+    <frame id="6:158" name="Nav / 模型评估" x="20" y="334" width="224" height="48">
+      <text id="6:160" name="Nav label" x="44" y="14" width="160" height="22" />
+      <frame id="14:15" name="Icon / Nav / 模型评估" x="18" y="16" width="16" height="16" />
+    </frame>
+    <line id="6:161" name="Sidebar divider" x="32" y="410" width="200" height="0" />
+    <text id="6:162" name="Local label" x="32" y="446" width="160" height="18" />
+    <frame id="6:163" name="GPU status" x="32" y="476" width="200" height="78">
+      <ellipse id="6:164" name="Status dot" x="16" y="18" width="10" height="10" />
+      <text id="6:165" name="Status title" x="36" y="13" width="148" height="20" />
+      <text id="6:166" name="Status detail" x="36" y="39" width="148" height="17" />
+    </frame>
+    <text id="6:167" name="Footer note" x="32" y="1018" width="190" height="18" />
+    <rounded-rectangle id="6:168" name="Header" x="264" y="0" width="1656" height="92" />
+    <text id="6:169" name="Page title" x="312" y="27" width="260" height="30" />
+    <text id="6:170" name="Page subtitle" x="312" y="59" width="520" height="18" />
+    <frame id="6:171" name="Offline badge" x="1600" y="28" width="92" height="28">
+      <text id="6:172" name="Label" x="30" y="5" width="58" height="18" />
+      <frame id="13:2" name="Icon / Offline / 14" x="10" y="7" width="14" height="14" />
+    </frame>
+    <frame id="6:173" name="Engine badge" x="1702" y="28" width="124" height="28">
+      <text id="6:174" name="Label" x="32" y="5" width="86" height="18" />
+      <frame id="13:6" name="Icon / Engine / 14" x="10" y="7" width="14" height="14" />
+    </frame>
+    <frame id="6:175" name="Camera stage" x="312" y="132" width="1088" height="812">
+      <text id="6:176" name="Camera title" x="48" y="22" width="180" height="25" />
+      <frame id="6:177" name="Camera status" x="884" y="19" width="156" height="28">
+        <text id="6:178" name="Label" x="32" y="5" width="112" height="18" />
+        <frame id="13:22" name="Icon / Camera ready / 14" x="10" y="7" width="14" height="14" />
+      </frame>
+      <frame id="6:179" name="Evidence image / capture" x="24" y="74" width="1040" height="694" />
+      <text id="6:180" name="Camera placeholder" x="24" y="790" width="420" height="20" />
+      <frame id="6:181" name="Capture action" x="856" y="780" width="184" height="28">
+        <text id="6:182" name="Label" x="36" y="5" width="136" height="18" />
+        <frame id="13:26" name="Icon / Capture action / 16" x="12" y="6" width="16" height="16" />
+      </frame>
+      <frame id="13:18" name="Icon / Camera title / 16" x="24" y="26" width="16" height="16" />
+    </frame>
+    <frame id="6:183" name="Camera controls" x="1428" y="132" width="444" height="812">
+      <text id="6:184" name="Camera controls title" x="24" y="24" width="180" height="26" />
+      <text id="6:185" name="Camera controls intro" x="24" y="58" width="360" height="18" />
+      <text id="6:186" name="Section label" x="24" y="112" width="300" height="18" />
+      <frame id="6:187" name="Browser camera" x="24" y="142" width="180" height="28">
+        <text id="6:188" name="Label" x="32" y="5" width="136" height="18" />
+        <frame id="13:30" name="Icon / Camera source / 14" x="12" y="7" width="14" height="14" />
+      </frame>
+      <text id="6:189" name="Section label" x="24" y="204" width="300" height="18" />
+      <frame id="6:190" name="Camera model" x="24" y="232" width="396" height="70">
+        <text id="6:191" name="Camera model name" x="48" y="12" width="260" height="20" />
+        <text id="6:192" name="Camera model engine" x="48" y="38" width="260" height="17" />
+        <frame id="13:34" name="Icon / Model runtime / 20" x="16" y="25" width="20" height="20" />
+      </frame>
+      <text id="6:193" name="Section label" x="24" y="338" width="300" height="18" />
+      <text id="6:195" name="Check label 原始照片" x="48" y="372" width="220" height="20" />
+      <text id="6:197" name="Check label 三分类标注框" x="48" y="412" width="220" height="20" />
+      <text id="6:199" name="Check label 检测明细" x="48" y="452" width="220" height="20" />
+      <text id="6:201" name="Check label GPU 推理耗时" x="48" y="492" width="220" height="20" />
+      <line id="6:202" name="Camera divider" x="24" y="570" width="396" height="0" />
+      <text id="6:203" name="Camera note" x="24" y="598" width="320" height="18" />
+      <frame id="6:204" name="Camera permission" x="24" y="650" width="236" height="28">
+        <text id="6:205" name="Label" x="36" y="5" width="188" height="18" />
+        <frame id="13:54" name="Icon / Camera permission / 16" x="12" y="6" width="16" height="16" />
+      </frame>
+      <text id="6:206" name="Camera permission hint" x="24" y="690" width="280" height="18" />
+      <frame id="13:38" name="Icon / Output check / 16" x="24" y="372" width="16" height="16" />
+      <frame id="13:42" name="Icon / Output check / 16" x="24" y="412" width="16" height="16" />
+      <frame id="13:46" name="Icon / Output check / 16" x="24" y="452" width="16" height="16" />
+      <frame id="13:50" name="Icon / Output check / 16" x="24" y="492" width="16" height="16" />
+    </frame>
+    <instance id="21:4" name="Sidebar Toggle" x="208" y="28" width="32" height="32" />
+  </frame>
+  <frame id="21:7" name="Screen / 02｜拍照检测｜侧栏收起" x="2040" y="0" width="1920" height="1080">
+    <rounded-rectangle id="21:8" name="Sidebar" x="0" y="0" width="80" height="1080" />
+    <text id="21:9" name="Brand code" x="26" y="76" width="28" height="28" />
+    <text id="21:10" name="Brand sub" x="34" y="63" width="170" height="16" hidden="true" />
+    <line id="21:11" name="Brand divider" x="32" y="98" width="200" height="0" hidden="true" />
+    <text id="21:12" name="Nav heading" x="32" y="130" width="160" height="20" hidden="true" />
+    <frame id="21:13" name="Nav / 图片检测" x="16" y="166" width="48" height="48">
+      <text id="21:14" name="Nav label" x="44" y="14" width="160" height="22" hidden="true" />
+      <frame id="21:15" name="Icon / Nav / 图片检测" x="16" y="16" width="16" height="16" />
+    </frame>
+    <frame id="21:20" name="Nav / 拍照检测" x="16" y="222" width="48" height="48">
+      <rounded-rectangle id="21:21" name="Active indicator" x="0" y="0" width="4" height="48" />
+      <text id="21:22" name="Nav label" x="44" y="14" width="160" height="22" hidden="true" />
+      <frame id="21:23" name="Icon / Nav / 拍照检测" x="16" y="16" width="16" height="16" />
+    </frame>
+    <frame id="21:27" name="Nav / 实时媒体" x="16" y="278" width="48" height="48">
+      <text id="21:28" name="Nav label" x="44" y="14" width="160" height="22" hidden="true" />
+      <frame id="21:29" name="Icon / Nav / 实时媒体" x="16" y="16" width="16" height="16" />
+    </frame>
+    <frame id="21:33" name="Nav / 模型评估" x="16" y="334" width="48" height="48">
+      <text id="21:34" name="Nav label" x="44" y="14" width="160" height="22" hidden="true" />
+      <frame id="21:35" name="Icon / Nav / 模型评估" x="16" y="16" width="16" height="16" />
+    </frame>
+    <line id="21:38" name="Sidebar divider" x="32" y="410" width="200" height="0" hidden="true" />
+    <text id="21:39" name="Local label" x="32" y="446" width="160" height="18" hidden="true" />
+    <frame id="21:40" name="GPU status" x="16" y="476" width="48" height="78" />
+    <text id="21:44" name="Footer note" x="32" y="1018" width="190" height="18" hidden="true" />
+    <rounded-rectangle id="21:45" name="Header" x="80" y="0" width="1840" height="92" />
+    <text id="21:46" name="Page title" x="220" y="27" width="260" height="30" />
+    <text id="21:47" name="Page subtitle" x="220" y="59" width="520" height="18" />
+    <frame id="21:48" name="Offline badge" x="1600" y="28" width="92" height="28">
+      <text id="21:49" name="Label" x="30" y="5" width="58" height="18" />
+      <frame id="21:50" name="Icon / Offline / 14" x="10" y="7" width="14" height="14" />
+    </frame>
+    <frame id="21:54" name="Engine badge" x="1702" y="28" width="124" height="28">
+      <text id="21:55" name="Label" x="32" y="5" width="86" height="18" />
+      <frame id="21:56" name="Icon / Engine / 14" x="10" y="7" width="14" height="14" />
+    </frame>
+    <frame id="21:60" name="Camera stage" x="220" y="132" width="1088" height="812">
+      <text id="21:61" name="Camera title" x="48" y="22" width="180" height="25" />
+      <frame id="21:62" name="Camera status" x="884" y="19" width="156" height="28">
+        <text id="21:63" name="Label" x="32" y="5" width="112" height="18" />
+        <frame id="21:64" name="Icon / Camera ready / 14" x="10" y="7" width="14" height="14" />
+      </frame>
+      <frame id="21:68" name="Evidence image / capture" x="24" y="74" width="1040" height="694" />
+      <text id="21:69" name="Camera placeholder" x="24" y="790" width="420" height="20" />
+      <frame id="21:70" name="Capture action" x="856" y="780" width="184" height="28">
+        <text id="21:71" name="Label" x="36" y="5" width="136" height="18" />
+        <frame id="21:72" name="Icon / Capture action / 16" x="12" y="6" width="16" height="16" />
+      </frame>
+      <frame id="21:76" name="Icon / Camera title / 16" x="24" y="26" width="16" height="16" />
+    </frame>
+    <frame id="21:80" name="Camera controls" x="1336" y="132" width="444" height="812">
+      <text id="21:81" name="Camera controls title" x="24" y="24" width="180" height="26" />
+      <text id="21:82" name="Camera controls intro" x="24" y="58" width="360" height="18" />
+      <text id="21:83" name="Section label" x="24" y="112" width="300" height="18" />
+      <frame id="21:84" name="Browser camera" x="24" y="142" width="180" height="28">
+        <text id="21:85" name="Label" x="32" y="5" width="136" height="18" />
+        <frame id="21:86" name="Icon / Camera source / 14" x="12" y="7" width="14" height="14" />
+      </frame>
+      <text id="21:90" name="Section label" x="24" y="204" width="300" height="18" />
+      <frame id="21:91" name="Camera model" x="24" y="232" width="396" height="70">
+        <text id="21:92" name="Camera model name" x="48" y="12" width="260" height="20" />
+        <text id="21:93" name="Camera model engine" x="48" y="38" width="260" height="17" />
+        <frame id="21:94" name="Icon / Model runtime / 20" x="16" y="25" width="20" height="20" />
+      </frame>
+      <text id="21:98" name="Section label" x="24" y="338" width="300" height="18" />
+      <text id="21:99" name="Check label 原始照片" x="48" y="372" width="220" height="20" />
+      <text id="21:100" name="Check label 三分类标注框" x="48" y="412" width="220" height="20" />
+      <text id="21:101" name="Check label 检测明细" x="48" y="452" width="220" height="20" />
+      <text id="21:102" name="Check label GPU 推理耗时" x="48" y="492" width="220" height="20" />
+      <line id="21:103" name="Camera divider" x="24" y="570" width="396" height="0" />
+      <text id="21:104" name="Camera note" x="24" y="598" width="320" height="18" />
+      <frame id="21:105" name="Camera permission" x="24" y="650" width="236" height="28">
+        <text id="21:106" name="Label" x="36" y="5" width="188" height="18" />
+        <frame id="21:107" name="Icon / Camera permission / 16" x="12" y="6" width="16" height="16" />
+      </frame>
+      <text id="21:111" name="Camera permission hint" x="24" y="690" width="280" height="18" />
+      <frame id="21:112" name="Icon / Output check / 16" x="24" y="372" width="16" height="16" />
+      <frame id="21:116" name="Icon / Output check / 16" x="24" y="412" width="16" height="16" />
+      <frame id="21:120" name="Icon / Output check / 16" x="24" y="452" width="16" height="16" />
+      <frame id="21:124" name="Icon / Output check / 16" x="24" y="492" width="16" height="16" />
+    </frame>
+    <instance id="23:8" name="Sidebar Toggle" x="24" y="28" width="32" height="32" />
+  </frame>
+</canvas>
+
+IMPORTANT: After you call this tool, you MUST call get_design_context if trying to implement the design, since this tool only returns metadata. If you do not call get_design_context, the agent will not be able to implement the design.

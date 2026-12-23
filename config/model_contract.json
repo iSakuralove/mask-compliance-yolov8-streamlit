@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "contract_id": "yolov8s-mask-3cls-pt-640-v1",
+  "weights_path": "../Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/model/yolov8s_unified_3cls_best.pt",
+  "sha256": "7dc263b7f60c145660325637b2b20352495694ef0fc8a9d548edd54fa07e7e04",
+  "task": "detect",
+  "format": "pt",
+  "input_size": 640,
+  "checkpoint_ultralytics_version": "8.4.253",
+  "classes": [
+    {"id": 0, "name": "with_mask", "label_zh": "已佩戴口罩"},
+    {"id": 1, "name": "without_mask", "label_zh": "未佩戴口罩"},
+    {"id": 2, "name": "mask_weared_incorrect", "label_zh": "佩戴不规范"}
+  ],
+  "bbox_format": "xyxy",
+  "bbox_coordinate_space": "original_image_pixels"
+}

@@ -1,0 +1,107 @@
+{
+  "execution_type": "real_weights_real_existing_image",
+  "source": "Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/test_images/demo_nomask_woman.jpg",
+  "source_sha256": "49d743c4a35c96c956a379d818ce15bf518592510127ec95ff41cc80d0282320",
+  "parameters": {
+    "conf": 0.4,
+    "iou": 0.45,
+    "imgsz": 640,
+    "rect": false
+  },
+  "checks": {
+    "model_load": true,
+    "three_class_mapping": true,
+    "inference": true,
+    "original_pixel_bbox": true,
+    "confidence": true,
+    "separate_class_summary": true,
+    "chinese_annotation": true,
+    "output_dimensions": true,
+    "no_unknown_class": true,
+    "repeated_prediction": true,
+    "input_unchanged": true,
+    "fixed_network_input": true,
+    "actual_device": true,
+    "png_lossless": true
+  },
+  "first_result": {
+    "image_width": 1920,
+    "image_height": 1080,
+    "bbox_format": "xyxy",
+    "bbox_coordinate_space": "original_image_pixels",
+    "detections": [
+      {
+        "class_id": 1,
+        "class_name": "without_mask",
+        "label_zh": "未佩戴口罩",
+        "confidence": 0.902853786945343,
+        "bbox": [
+          882.4846801757812,
+          368.423583984375,
+          1172.9637451171875,
+          703.4267578125
+        ]
+      }
+    ],
+    "summary": {
+      "total": 1,
+      "with_mask": 0,
+      "without_mask": 1,
+      "mask_weared_incorrect": 0
+    },
+    "timing_ms": {
+      "preprocess": 1.4207999993232079,
+      "inference": 7.224399996630382,
+      "postprocess": 1.3174000050639734,
+      "total": 25.94859999953769
+    },
+    "device": "cuda:0"
+  },
+  "repeat_result": {
+    "image_width": 1920,
+    "image_height": 1080,
+    "bbox_format": "xyxy",
+    "bbox_coordinate_space": "original_image_pixels",
+    "detections": [
+      {
+        "class_id": 1,
+        "class_name": "without_mask",
+        "label_zh": "未佩戴口罩",
+        "confidence": 0.902853786945343,
+        "bbox": [
+          882.4846801757812,
+          368.423583984375,
+          1172.9637451171875,
+          703.4267578125
+        ]
+      }
+    ],
+    "summary": {
+      "total": 1,
+      "with_mask": 0,
+      "without_mask": 1,
+      "mask_weared_incorrect": 0
+    },
+    "timing_ms": {
+      "preprocess": 1.3209000026108697,
+      "inference": 6.390200003806967,
+      "postprocess": 0.9275999982492067,
+      "total": 24.403499999607448
+    },
+    "device": "cuda:0"
+  },
+  "render_ms": 9.717900000396185,
+  "actual_network_input_shape": [
+    1,
+    3,
+    640,
+    640
+  ],
+  "font_path": "C:\\Windows\\Fonts\\msyhbd.ttc",
+  "font_name": [
+    "Microsoft YaHei",
+    "Bold"
+  ],
+  "annotated_png": "demo_nomask_woman_annotated.png",
+  "annotated_png_sha256": "74dc4dc15cab0cc2539fbf5296006f1c12fb0328aed4a032b2cbf0f8165cc0c2"
+}

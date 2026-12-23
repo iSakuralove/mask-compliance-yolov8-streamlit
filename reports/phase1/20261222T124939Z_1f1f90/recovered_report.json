@@ -1,0 +1,770 @@
+{
+  "status": "failed",
+  "recovered_from_existing_junit": true,
+  "runner_exit_code_observed": 1,
+  "pytest_exit_code": null,
+  "counts": {
+    "passed": 83,
+    "failure": 3,
+    "error": 7,
+    "skipped": 0
+  },
+  "junit_suite_attributes": {
+    "name": "pytest",
+    "errors": "7",
+    "failures": "3",
+    "skipped": "0",
+    "tests": "93",
+    "time": "4.053",
+    "timestamp": "2026-12-22T20:49:43.371890+08:00",
+    "hostname": "DESKTOP-4988SKK"
+  },
+  "tests": [
+    {
+      "name": "test_three_chinese_labels_draw_with_distinct_colors_and_preserve_input",
+      "classname": "tests.test_annotation_renderer",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.006,
+      "detail": null
+    },
+    {
+      "name": "test_missing_font_raises_instead_of_silent_english_only_fallback",
+      "classname": "tests.test_annotation_renderer",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.006,
+      "detail": null
+    },
+    {
+      "name": "test_render_image_dimensions_must_match_result",
+      "classname": "tests.test_annotation_renderer",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_empty_render_returns_separate_equal_image",
+      "classname": "tests.test_annotation_renderer",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_three_categories_preserved_and_original_pixel_coordinates",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_empty_result_keeps_all_zero_counts",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_unknown_and_fractional_classes_raise[-1]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_unknown_and_fractional_classes_raise[3]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_unknown_and_fractional_classes_raise[7]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_unknown_and_fractional_classes_raise[0.5]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_unknown_and_fractional_classes_raise[nan]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_unknown_and_fractional_classes_raise[inf]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_unknown_result_names_raise_instead_of_mapping_compliant",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_confidence_rejected[-0.1]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_confidence_rejected[1.1]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_confidence_rejected[nan]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_confidence_rejected[inf]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_original_bbox_rejected[bbox0]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_original_bbox_rejected[bbox1]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_original_bbox_rejected[bbox2]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_original_bbox_rejected[bbox3]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_original_bbox_rejected[bbox4]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_original_bbox_rejected[bbox5]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_original_bbox_rejected[bbox6]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_original_bbox_rejected[bbox7]",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_orig_shape_mismatch_rejected",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_incorrect_wear_cannot_be_constructed_as_compliant",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_summary_copy_cannot_mutate_result",
+      "classname": "tests.test_detection_result",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_png_roundtrip_preserves_bgr_pixels",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_exif_jpeg_orientation_is_corrected",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.007,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_encoded_image_does_not_call_pillow_open[]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_encoded_image_does_not_call_pillow_open[not an image]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_encoded_image_does_not_call_pillow_open[\\xff\\xd8\\xffbad]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_encoded_image_does_not_call_pillow_open[\\x89PNG\\r\\n\\x1a\\nbad]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_image_after_ultralytics_import_does_not_install_plugins",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.02,
+      "detail": null
+    },
+    {
+      "name": "test_pixel_and_byte_limits",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_bgr_arrays_rejected[None]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_bgr_arrays_rejected[image1]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_bgr_arrays_rejected[image2]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_bgr_arrays_rejected[image3]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_bgr_arrays_rejected[image4]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_bgr_arrays_rejected[image5]",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_missing_image_has_explicit_error",
+      "classname": "tests.test_image_codec",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.002,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[conf--0.1]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[conf-1.1]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[conf-nan]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[conf-inf]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[conf-True]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[conf-0.4]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[iou--0.1]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[iou-1.1]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_threshold_rejected_before_loading[iou-None]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_image_rejected_before_loading",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.0,
+      "detail": null
+    },
+    {
+      "name": "test_wrong_number_of_prediction_results_rejected[None]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_wrong_number_of_prediction_results_rejected[predictions1]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_wrong_number_of_prediction_results_rejected[predictions2]",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_predictor_failure_is_explicit",
+      "classname": "tests.test_inference_service",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_frozen_contract_file",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[task-segment]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[format-onnx]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[input_size-320]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[input_size-True]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.002,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[sha256-not-a-hash]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[bbox_format-xywh]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.002,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[bbox_coordinate_space-normalized]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[classes-value7]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[schema_version-2]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.004,
+      "detail": null
+    },
+    {
+      "name": "test_invalid_contract_rejected[contract_id-12]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.005,
+      "detail": null
+    },
+    {
+      "name": "test_model_metadata_mismatch_rejected[changes0]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.002,
+      "detail": null
+    },
+    {
+      "name": "test_model_metadata_mismatch_rejected[changes1]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_model_metadata_mismatch_rejected[changes2]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_model_metadata_mismatch_rejected[changes3]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_model_metadata_mismatch_rejected[changes4]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_model_metadata_mismatch_rejected[changes5]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.002,
+      "detail": null
+    },
+    {
+      "name": "test_model_metadata_mismatch_rejected[changes6]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.002,
+      "detail": null
+    },
+    {
+      "name": "test_model_metadata_mismatch_rejected[changes7]",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.002,
+      "detail": null
+    },
+    {
+      "name": "test_valid_metadata_and_square_size",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.002,
+      "detail": null
+    },
+    {
+      "name": "test_missing_weight_does_not_invoke_loader",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.004,
+      "detail": null
+    },
+    {
+      "name": "test_replaced_weight_rejected_even_for_cached_model",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.004,
+      "detail": null
+    },
+    {
+      "name": "test_loader_failure_is_explicit",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.003,
+      "detail": null
+    },
+    {
+      "name": "test_unavailable_explicit_cuda_does_not_fallback",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.001,
+      "detail": null
+    },
+    {
+      "name": "test_actual_corrupt_checkpoint_has_explicit_load_error",
+      "classname": "tests.test_model_contract",
+      "execution_type": "executed_unit_test_controlled_inputs",
+      "status": "passed",
+      "duration_seconds": 0.063,
+      "detail": null
+    },
+    {
+      "name": "test_actual_model_load_contract_and_cache",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "passed",
+      "duration_seconds": 0.568,
+      "detail": null
+    },
+    {
+      "name": "test_existing_image_full_pipeline[demo_crowd_mixed.png]",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "error",
+      "duration_seconds": 0.633,
+      "detail": "primary_manager = <mask_detection.model_manager.ModelManager object at 0x000001FF23AE9100>\nartifact_dir = WindowsPath('F:/YOLO/reports/phase1/20261222T124939Z_1f1f90')\n\n    @pytest.fixture(scope=\"session\")\n    def real_runs(primary_manager, artifact_dir):\n        model = primary_manager.load()\n        service = InferenceService(primary_manager)\n        codec = ImageCodec()\n        renderer = AnnotationRenderer()\n        records = {}\n        for name in DEMO_NAMES:\n            source = APP_DIR / \"test_images\" / name\n            image = codec.read(source)\n            original = image.copy()\n            first = service.predict_image(image, conf=0.40, iou=0.45)\n            second = service.predict_image(image, conf=0.40, iou=0.45)\n            started = time.perf_counter()\n>           annotated = renderer.render(image, first)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\conftest.py:74: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <mask_detection.annotation_renderer.AnnotationRenderer object at 0x000001FF2BE35A00>\nimage_bgr = array([[[ 70,  77,  97],\n        [ 82,  89, 109],\n        [102, 109, 129],\n        ...,\n        [237, 239, 239],\n     ...  ...,\n        [ 97, 193, 223],\n        [ 97, 193, 223],\n        [ 96, 194, 224]]], shape=(1080, 1920, 3), dtype=uint8)\nresult = DetectionResult(image_width=1920, image_height=1080, detections=(Detection(class_id=1, class_name='without_mask', labe...4100000502076, inference=8.411499999056105, postprocess=1.7263000045204535, total=29.975900004501455), device='cuda:0')\n\n    def render(self, image_bgr: np.ndarray, result: DetectionResult) -> np.ndarray:\n        ImageCodec.validate_bgr(image_bgr)\n        height, width = image_bgr.shape[:2]\n        if (width, height) != (result.image_width, result.image_height):\n            raise DetectionValidationError(\"绘制输入图片尺寸与检测结果的原图尺寸不一致。\")\n        if not result.detections:\n            return image_bgr.copy()\n        pil_image = Image.fromarray(cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB))\n        draw = ImageDraw.Draw(pil_image)\n        scale_base = min(width, height)\n        font_size = max(11, min(26, int(scale_base * 0.032)))\n        line_width = max(2, min(4, int(scale_base * 0.005)))\n        pad = 3 if scale_base < 450 else 5\n        font = _load_font(str(self.font_path), font_size)\n        for detection in result.detections:\n            color = COLORS_RGB[detection.class_id]\n            x1, y1, x2, y2 = (\n                min(width - 1, round(detection.bbox[0])),\n                min(height - 1, round(detection.bbox[1])),\n                min(width - 1, round(detection.bbox[2])),\n                min(height - 1, round(detection.bbox[3])),\n            )\n            draw.rectangle([(x1, y1), (x2, y2)], outline=color, width=line_width)\n            caption = f\"{detection.label_zh} {detection.confidence * 100:.1f}%\"\n            text_bbox = draw.textbbox((0, 0), caption, font=font)\n            label_width = min(width, text_bbox[2] - text_bbox[0] + pad * 2)\n            label_height = min(height, text_bbox[3] - text_bbox[1] + pad * 2)\n            left = min(x1, width - label_width)\n            top = max(0, y1 - label_height)\n            draw.rectangle(\n                [(left, top), (left + label_width - 1, top + label_height - 1)], fill=color\n            )\n            draw.text(\n                (left + pad - text_bbox[0], top + pad - text_bbox[1]),\n                caption,\n                fill=(255, 255, 255),\n                font=font,\n            )\n>       return cv2.cvtColor(np.asarray(pil_image), cv2.COLOR_RGB2BGR)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       cv2.error: OpenCV(5.1.0) D:\\a\\opencv-python\\opencv-python\\opencv\\modules\\core\\src\\alloc.cpp:73: error: (-4:Insufficient memory) Failed to allocate 6220800 bytes in function 'OutOfMemoryError'\n\nmask_detection\\annotation_renderer.py:102: error"
+    },
+    {
+      "name": "test_existing_image_full_pipeline[demo_incorrect_wear.png]",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "error",
+      "duration_seconds": 0.0,
+      "detail": "primary_manager = <mask_detection.model_manager.ModelManager object at 0x000001FF23AE9100>\nartifact_dir = WindowsPath('F:/YOLO/reports/phase1/20261222T124939Z_1f1f90')\n\n    @pytest.fixture(scope=\"session\")\n    def real_runs(primary_manager, artifact_dir):\n        model = primary_manager.load()\n        service = InferenceService(primary_manager)\n        codec = ImageCodec()\n        renderer = AnnotationRenderer()\n        records = {}\n        for name in DEMO_NAMES:\n            source = APP_DIR / \"test_images\" / name\n            image = codec.read(source)\n            original = image.copy()\n            first = service.predict_image(image, conf=0.40, iou=0.45)\n            second = service.predict_image(image, conf=0.40, iou=0.45)\n            started = time.perf_counter()\n>           annotated = renderer.render(image, first)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\conftest.py:74: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <mask_detection.annotation_renderer.AnnotationRenderer object at 0x000001FF2BE35A00>\nimage_bgr = array([[[ 70,  77,  97],\n        [ 82,  89, 109],\n        [102, 109, 129],\n        ...,\n        [237, 239, 239],\n     ...  ...,\n        [ 97, 193, 223],\n        [ 97, 193, 223],\n        [ 96, 194, 224]]], shape=(1080, 1920, 3), dtype=uint8)\nresult = DetectionResult(image_width=1920, image_height=1080, detections=(Detection(class_id=1, class_name='without_mask', labe...4100000502076, inference=8.411499999056105, postprocess=1.7263000045204535, total=29.975900004501455), device='cuda:0')\n\n    def render(self, image_bgr: np.ndarray, result: DetectionResult) -> np.ndarray:\n        ImageCodec.validate_bgr(image_bgr)\n        height, width = image_bgr.shape[:2]\n        if (width, height) != (result.image_width, result.image_height):\n            raise DetectionValidationError(\"绘制输入图片尺寸与检测结果的原图尺寸不一致。\")\n        if not result.detections:\n            return image_bgr.copy()\n        pil_image = Image.fromarray(cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB))\n        draw = ImageDraw.Draw(pil_image)\n        scale_base = min(width, height)\n        font_size = max(11, min(26, int(scale_base * 0.032)))\n        line_width = max(2, min(4, int(scale_base * 0.005)))\n        pad = 3 if scale_base < 450 else 5\n        font = _load_font(str(self.font_path), font_size)\n        for detection in result.detections:\n            color = COLORS_RGB[detection.class_id]\n            x1, y1, x2, y2 = (\n                min(width - 1, round(detection.bbox[0])),\n                min(height - 1, round(detection.bbox[1])),\n                min(width - 1, round(detection.bbox[2])),\n                min(height - 1, round(detection.bbox[3])),\n            )\n            draw.rectangle([(x1, y1), (x2, y2)], outline=color, width=line_width)\n            caption = f\"{detection.label_zh} {detection.confidence * 100:.1f}%\"\n            text_bbox = draw.textbbox((0, 0), caption, font=font)\n            label_width = min(width, text_bbox[2] - text_bbox[0] + pad * 2)\n            label_height = min(height, text_bbox[3] - text_bbox[1] + pad * 2)\n            left = min(x1, width - label_width)\n            top = max(0, y1 - label_height)\n            draw.rectangle(\n                [(left, top), (left + label_width - 1, top + label_height - 1)], fill=color\n            )\n            draw.text(\n                (left + pad - text_bbox[0], top + pad - text_bbox[1]),\n                caption,\n                fill=(255, 255, 255),\n                font=font,\n            )\n>       return cv2.cvtColor(np.asarray(pil_image), cv2.COLOR_RGB2BGR)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       cv2.error: OpenCV(5.1.0) D:\\a\\opencv-python\\opencv-python\\opencv\\modules\\core\\src\\alloc.cpp:73: error: (-4:Insufficient memory) Failed to allocate 6220800 bytes in function 'OutOfMemoryError'\n\nmask_detection\\annotation_renderer.py:102: error"
+    },
+    {
+      "name": "test_existing_image_full_pipeline[demo_mask_man.jpg]",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "error",
+      "duration_seconds": 0.0,
+      "detail": "primary_manager = <mask_detection.model_manager.ModelManager object at 0x000001FF23AE9100>\nartifact_dir = WindowsPath('F:/YOLO/reports/phase1/20261222T124939Z_1f1f90')\n\n    @pytest.fixture(scope=\"session\")\n    def real_runs(primary_manager, artifact_dir):\n        model = primary_manager.load()\n        service = InferenceService(primary_manager)\n        codec = ImageCodec()\n        renderer = AnnotationRenderer()\n        records = {}\n        for name in DEMO_NAMES:\n            source = APP_DIR / \"test_images\" / name\n            image = codec.read(source)\n            original = image.copy()\n            first = service.predict_image(image, conf=0.40, iou=0.45)\n            second = service.predict_image(image, conf=0.40, iou=0.45)\n            started = time.perf_counter()\n>           annotated = renderer.render(image, first)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\conftest.py:74: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <mask_detection.annotation_renderer.AnnotationRenderer object at 0x000001FF2BE35A00>\nimage_bgr = array([[[ 70,  77,  97],\n        [ 82,  89, 109],\n        [102, 109, 129],\n        ...,\n        [237, 239, 239],\n     ...  ...,\n        [ 97, 193, 223],\n        [ 97, 193, 223],\n        [ 96, 194, 224]]], shape=(1080, 1920, 3), dtype=uint8)\nresult = DetectionResult(image_width=1920, image_height=1080, detections=(Detection(class_id=1, class_name='without_mask', labe...4100000502076, inference=8.411499999056105, postprocess=1.7263000045204535, total=29.975900004501455), device='cuda:0')\n\n    def render(self, image_bgr: np.ndarray, result: DetectionResult) -> np.ndarray:\n        ImageCodec.validate_bgr(image_bgr)\n        height, width = image_bgr.shape[:2]\n        if (width, height) != (result.image_width, result.image_height):\n            raise DetectionValidationError(\"绘制输入图片尺寸与检测结果的原图尺寸不一致。\")\n        if not result.detections:\n            return image_bgr.copy()\n        pil_image = Image.fromarray(cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB))\n        draw = ImageDraw.Draw(pil_image)\n        scale_base = min(width, height)\n        font_size = max(11, min(26, int(scale_base * 0.032)))\n        line_width = max(2, min(4, int(scale_base * 0.005)))\n        pad = 3 if scale_base < 450 else 5\n        font = _load_font(str(self.font_path), font_size)\n        for detection in result.detections:\n            color = COLORS_RGB[detection.class_id]\n            x1, y1, x2, y2 = (\n                min(width - 1, round(detection.bbox[0])),\n                min(height - 1, round(detection.bbox[1])),\n                min(width - 1, round(detection.bbox[2])),\n                min(height - 1, round(detection.bbox[3])),\n            )\n            draw.rectangle([(x1, y1), (x2, y2)], outline=color, width=line_width)\n            caption = f\"{detection.label_zh} {detection.confidence * 100:.1f}%\"\n            text_bbox = draw.textbbox((0, 0), caption, font=font)\n            label_width = min(width, text_bbox[2] - text_bbox[0] + pad * 2)\n            label_height = min(height, text_bbox[3] - text_bbox[1] + pad * 2)\n            left = min(x1, width - label_width)\n            top = max(0, y1 - label_height)\n            draw.rectangle(\n                [(left, top), (left + label_width - 1, top + label_height - 1)], fill=color\n            )\n            draw.text(\n                (left + pad - text_bbox[0], top + pad - text_bbox[1]),\n                caption,\n                fill=(255, 255, 255),\n                font=font,\n            )\n>       return cv2.cvtColor(np.asarray(pil_image), cv2.COLOR_RGB2BGR)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       cv2.error: OpenCV(5.1.0) D:\\a\\opencv-python\\opencv-python\\opencv\\modules\\core\\src\\alloc.cpp:73: error: (-4:Insufficient memory) Failed to allocate 6220800 bytes in function 'OutOfMemoryError'\n\nmask_detection\\annotation_renderer.py:102: error"
+    },
+    {
+      "name": "test_existing_image_full_pipeline[demo_mask_woman.jpg]",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "error",
+      "duration_seconds": 0.001,
+      "detail": "primary_manager = <mask_detection.model_manager.ModelManager object at 0x000001FF23AE9100>\nartifact_dir = WindowsPath('F:/YOLO/reports/phase1/20261222T124939Z_1f1f90')\n\n    @pytest.fixture(scope=\"session\")\n    def real_runs(primary_manager, artifact_dir):\n        model = primary_manager.load()\n        service = InferenceService(primary_manager)\n        codec = ImageCodec()\n        renderer = AnnotationRenderer()\n        records = {}\n        for name in DEMO_NAMES:\n            source = APP_DIR / \"test_images\" / name\n            image = codec.read(source)\n            original = image.copy()\n            first = service.predict_image(image, conf=0.40, iou=0.45)\n            second = service.predict_image(image, conf=0.40, iou=0.45)\n            started = time.perf_counter()\n>           annotated = renderer.render(image, first)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\conftest.py:74: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <mask_detection.annotation_renderer.AnnotationRenderer object at 0x000001FF2BE35A00>\nimage_bgr = array([[[ 70,  77,  97],\n        [ 82,  89, 109],\n        [102, 109, 129],\n        ...,\n        [237, 239, 239],\n     ...  ...,\n        [ 97, 193, 223],\n        [ 97, 193, 223],\n        [ 96, 194, 224]]], shape=(1080, 1920, 3), dtype=uint8)\nresult = DetectionResult(image_width=1920, image_height=1080, detections=(Detection(class_id=1, class_name='without_mask', labe...4100000502076, inference=8.411499999056105, postprocess=1.7263000045204535, total=29.975900004501455), device='cuda:0')\n\n    def render(self, image_bgr: np.ndarray, result: DetectionResult) -> np.ndarray:\n        ImageCodec.validate_bgr(image_bgr)\n        height, width = image_bgr.shape[:2]\n        if (width, height) != (result.image_width, result.image_height):\n            raise DetectionValidationError(\"绘制输入图片尺寸与检测结果的原图尺寸不一致。\")\n        if not result.detections:\n            return image_bgr.copy()\n        pil_image = Image.fromarray(cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB))\n        draw = ImageDraw.Draw(pil_image)\n        scale_base = min(width, height)\n        font_size = max(11, min(26, int(scale_base * 0.032)))\n        line_width = max(2, min(4, int(scale_base * 0.005)))\n        pad = 3 if scale_base < 450 else 5\n        font = _load_font(str(self.font_path), font_size)\n        for detection in result.detections:\n            color = COLORS_RGB[detection.class_id]\n            x1, y1, x2, y2 = (\n                min(width - 1, round(detection.bbox[0])),\n                min(height - 1, round(detection.bbox[1])),\n                min(width - 1, round(detection.bbox[2])),\n                min(height - 1, round(detection.bbox[3])),\n            )\n            draw.rectangle([(x1, y1), (x2, y2)], outline=color, width=line_width)\n            caption = f\"{detection.label_zh} {detection.confidence * 100:.1f}%\"\n            text_bbox = draw.textbbox((0, 0), caption, font=font)\n            label_width = min(width, text_bbox[2] - text_bbox[0] + pad * 2)\n            label_height = min(height, text_bbox[3] - text_bbox[1] + pad * 2)\n            left = min(x1, width - label_width)\n            top = max(0, y1 - label_height)\n            draw.rectangle(\n                [(left, top), (left + label_width - 1, top + label_height - 1)], fill=color\n            )\n            draw.text(\n                (left + pad - text_bbox[0], top + pad - text_bbox[1]),\n                caption,\n                fill=(255, 255, 255),\n                font=font,\n            )\n>       return cv2.cvtColor(np.asarray(pil_image), cv2.COLOR_RGB2BGR)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       cv2.error: OpenCV(5.1.0) D:\\a\\opencv-python\\opencv-python\\opencv\\modules\\core\\src\\alloc.cpp:73: error: (-4:Insufficient memory) Failed to allocate 6220800 bytes in function 'OutOfMemoryError'\n\nmask_detection\\annotation_renderer.py:102: error"
+    },
+    {
+      "name": "test_existing_image_full_pipeline[demo_nomask_man.jpg]",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "error",
+      "duration_seconds": 0.0,
+      "detail": "primary_manager = <mask_detection.model_manager.ModelManager object at 0x000001FF23AE9100>\nartifact_dir = WindowsPath('F:/YOLO/reports/phase1/20261222T124939Z_1f1f90')\n\n    @pytest.fixture(scope=\"session\")\n    def real_runs(primary_manager, artifact_dir):\n        model = primary_manager.load()\n        service = InferenceService(primary_manager)\n        codec = ImageCodec()\n        renderer = AnnotationRenderer()\n        records = {}\n        for name in DEMO_NAMES:\n            source = APP_DIR / \"test_images\" / name\n            image = codec.read(source)\n            original = image.copy()\n            first = service.predict_image(image, conf=0.40, iou=0.45)\n            second = service.predict_image(image, conf=0.40, iou=0.45)\n            started = time.perf_counter()\n>           annotated = renderer.render(image, first)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\conftest.py:74: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <mask_detection.annotation_renderer.AnnotationRenderer object at 0x000001FF2BE35A00>\nimage_bgr = array([[[ 70,  77,  97],\n        [ 82,  89, 109],\n        [102, 109, 129],\n        ...,\n        [237, 239, 239],\n     ...  ...,\n        [ 97, 193, 223],\n        [ 97, 193, 223],\n        [ 96, 194, 224]]], shape=(1080, 1920, 3), dtype=uint8)\nresult = DetectionResult(image_width=1920, image_height=1080, detections=(Detection(class_id=1, class_name='without_mask', labe...4100000502076, inference=8.411499999056105, postprocess=1.7263000045204535, total=29.975900004501455), device='cuda:0')\n\n    def render(self, image_bgr: np.ndarray, result: DetectionResult) -> np.ndarray:\n        ImageCodec.validate_bgr(image_bgr)\n        height, width = image_bgr.shape[:2]\n        if (width, height) != (result.image_width, result.image_height):\n            raise DetectionValidationError(\"绘制输入图片尺寸与检测结果的原图尺寸不一致。\")\n        if not result.detections:\n            return image_bgr.copy()\n        pil_image = Image.fromarray(cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB))\n        draw = ImageDraw.Draw(pil_image)\n        scale_base = min(width, height)\n        font_size = max(11, min(26, int(scale_base * 0.032)))\n        line_width = max(2, min(4, int(scale_base * 0.005)))\n        pad = 3 if scale_base < 450 else 5\n        font = _load_font(str(self.font_path), font_size)\n        for detection in result.detections:\n            color = COLORS_RGB[detection.class_id]\n            x1, y1, x2, y2 = (\n                min(width - 1, round(detection.bbox[0])),\n                min(height - 1, round(detection.bbox[1])),\n                min(width - 1, round(detection.bbox[2])),\n                min(height - 1, round(detection.bbox[3])),\n            )\n            draw.rectangle([(x1, y1), (x2, y2)], outline=color, width=line_width)\n            caption = f\"{detection.label_zh} {detection.confidence * 100:.1f}%\"\n            text_bbox = draw.textbbox((0, 0), caption, font=font)\n            label_width = min(width, text_bbox[2] - text_bbox[0] + pad * 2)\n            label_height = min(height, text_bbox[3] - text_bbox[1] + pad * 2)\n            left = min(x1, width - label_width)\n            top = max(0, y1 - label_height)\n            draw.rectangle(\n                [(left, top), (left + label_width - 1, top + label_height - 1)], fill=color\n            )\n            draw.text(\n                (left + pad - text_bbox[0], top + pad - text_bbox[1]),\n                caption,\n                fill=(255, 255, 255),\n                font=font,\n            )\n>       return cv2.cvtColor(np.asarray(pil_image), cv2.COLOR_RGB2BGR)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       cv2.error: OpenCV(5.1.0) D:\\a\\opencv-python\\opencv-python\\opencv\\modules\\core\\src\\alloc.cpp:73: error: (-4:Insufficient memory) Failed to allocate 6220800 bytes in function 'OutOfMemoryError'\n\nmask_detection\\annotation_renderer.py:102: error"
+    },
+    {
+      "name": "test_existing_image_full_pipeline[demo_nomask_woman.jpg]",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "error",
+      "duration_seconds": 0.001,
+      "detail": "primary_manager = <mask_detection.model_manager.ModelManager object at 0x000001FF23AE9100>\nartifact_dir = WindowsPath('F:/YOLO/reports/phase1/20261222T124939Z_1f1f90')\n\n    @pytest.fixture(scope=\"session\")\n    def real_runs(primary_manager, artifact_dir):\n        model = primary_manager.load()\n        service = InferenceService(primary_manager)\n        codec = ImageCodec()\n        renderer = AnnotationRenderer()\n        records = {}\n        for name in DEMO_NAMES:\n            source = APP_DIR / \"test_images\" / name\n            image = codec.read(source)\n            original = image.copy()\n            first = service.predict_image(image, conf=0.40, iou=0.45)\n            second = service.predict_image(image, conf=0.40, iou=0.45)\n            started = time.perf_counter()\n>           annotated = renderer.render(image, first)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\conftest.py:74: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <mask_detection.annotation_renderer.AnnotationRenderer object at 0x000001FF2BE35A00>\nimage_bgr = array([[[ 70,  77,  97],\n        [ 82,  89, 109],\n        [102, 109, 129],\n        ...,\n        [237, 239, 239],\n     ...  ...,\n        [ 97, 193, 223],\n        [ 97, 193, 223],\n        [ 96, 194, 224]]], shape=(1080, 1920, 3), dtype=uint8)\nresult = DetectionResult(image_width=1920, image_height=1080, detections=(Detection(class_id=1, class_name='without_mask', labe...4100000502076, inference=8.411499999056105, postprocess=1.7263000045204535, total=29.975900004501455), device='cuda:0')\n\n    def render(self, image_bgr: np.ndarray, result: DetectionResult) -> np.ndarray:\n        ImageCodec.validate_bgr(image_bgr)\n        height, width = image_bgr.shape[:2]\n        if (width, height) != (result.image_width, result.image_height):\n            raise DetectionValidationError(\"绘制输入图片尺寸与检测结果的原图尺寸不一致。\")\n        if not result.detections:\n            return image_bgr.copy()\n        pil_image = Image.fromarray(cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB))\n        draw = ImageDraw.Draw(pil_image)\n        scale_base = min(width, height)\n        font_size = max(11, min(26, int(scale_base * 0.032)))\n        line_width = max(2, min(4, int(scale_base * 0.005)))\n        pad = 3 if scale_base < 450 else 5\n        font = _load_font(str(self.font_path), font_size)\n        for detection in result.detections:\n            color = COLORS_RGB[detection.class_id]\n            x1, y1, x2, y2 = (\n                min(width - 1, round(detection.bbox[0])),\n                min(height - 1, round(detection.bbox[1])),\n                min(width - 1, round(detection.bbox[2])),\n                min(height - 1, round(detection.bbox[3])),\n            )\n            draw.rectangle([(x1, y1), (x2, y2)], outline=color, width=line_width)\n            caption = f\"{detection.label_zh} {detection.confidence * 100:.1f}%\"\n            text_bbox = draw.textbbox((0, 0), caption, font=font)\n            label_width = min(width, text_bbox[2] - text_bbox[0] + pad * 2)\n            label_height = min(height, text_bbox[3] - text_bbox[1] + pad * 2)\n            left = min(x1, width - label_width)\n            top = max(0, y1 - label_height)\n            draw.rectangle(\n                [(left, top), (left + label_width - 1, top + label_height - 1)], fill=color\n            )\n            draw.text(\n                (left + pad - text_bbox[0], top + pad - text_bbox[1]),\n                caption,\n                fill=(255, 255, 255),\n                font=font,\n            )\n>       return cv2.cvtColor(np.asarray(pil_image), cv2.COLOR_RGB2BGR)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       cv2.error: OpenCV(5.1.0) D:\\a\\opencv-python\\opencv-python\\opencv\\modules\\core\\src\\alloc.cpp:73: error: (-4:Insufficient memory) Failed to allocate 6220800 bytes in function 'OutOfMemoryError'\n\nmask_detection\\annotation_renderer.py:102: error"
+    },
+    {
+      "name": "test_six_examples_cover_all_three_actual_classes",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "error",
+      "duration_seconds": 0.001,
+      "detail": "primary_manager = <mask_detection.model_manager.ModelManager object at 0x000001FF23AE9100>\nartifact_dir = WindowsPath('F:/YOLO/reports/phase1/20261222T124939Z_1f1f90')\n\n    @pytest.fixture(scope=\"session\")\n    def real_runs(primary_manager, artifact_dir):\n        model = primary_manager.load()\n        service = InferenceService(primary_manager)\n        codec = ImageCodec()\n        renderer = AnnotationRenderer()\n        records = {}\n        for name in DEMO_NAMES:\n            source = APP_DIR / \"test_images\" / name\n            image = codec.read(source)\n            original = image.copy()\n            first = service.predict_image(image, conf=0.40, iou=0.45)\n            second = service.predict_image(image, conf=0.40, iou=0.45)\n            started = time.perf_counter()\n>           annotated = renderer.render(image, first)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\conftest.py:74: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <mask_detection.annotation_renderer.AnnotationRenderer object at 0x000001FF2BE35A00>\nimage_bgr = array([[[ 70,  77,  97],\n        [ 82,  89, 109],\n        [102, 109, 129],\n        ...,\n        [237, 239, 239],\n     ...  ...,\n        [ 97, 193, 223],\n        [ 97, 193, 223],\n        [ 96, 194, 224]]], shape=(1080, 1920, 3), dtype=uint8)\nresult = DetectionResult(image_width=1920, image_height=1080, detections=(Detection(class_id=1, class_name='without_mask', labe...4100000502076, inference=8.411499999056105, postprocess=1.7263000045204535, total=29.975900004501455), device='cuda:0')\n\n    def render(self, image_bgr: np.ndarray, result: DetectionResult) -> np.ndarray:\n        ImageCodec.validate_bgr(image_bgr)\n        height, width = image_bgr.shape[:2]\n        if (width, height) != (result.image_width, result.image_height):\n            raise DetectionValidationError(\"绘制输入图片尺寸与检测结果的原图尺寸不一致。\")\n        if not result.detections:\n            return image_bgr.copy()\n        pil_image = Image.fromarray(cv2.cvtColor(image_bgr, cv2.COLOR_BGR2RGB))\n        draw = ImageDraw.Draw(pil_image)\n        scale_base = min(width, height)\n        font_size = max(11, min(26, int(scale_base * 0.032)))\n        line_width = max(2, min(4, int(scale_base * 0.005)))\n        pad = 3 if scale_base < 450 else 5\n        font = _load_font(str(self.font_path), font_size)\n        for detection in result.detections:\n            color = COLORS_RGB[detection.class_id]\n            x1, y1, x2, y2 = (\n                min(width - 1, round(detection.bbox[0])),\n                min(height - 1, round(detection.bbox[1])),\n                min(width - 1, round(detection.bbox[2])),\n                min(height - 1, round(detection.bbox[3])),\n            )\n            draw.rectangle([(x1, y1), (x2, y2)], outline=color, width=line_width)\n            caption = f\"{detection.label_zh} {detection.confidence * 100:.1f}%\"\n            text_bbox = draw.textbbox((0, 0), caption, font=font)\n            label_width = min(width, text_bbox[2] - text_bbox[0] + pad * 2)\n            label_height = min(height, text_bbox[3] - text_bbox[1] + pad * 2)\n            left = min(x1, width - label_width)\n            top = max(0, y1 - label_height)\n            draw.rectangle(\n                [(left, top), (left + label_width - 1, top + label_height - 1)], fill=color\n            )\n            draw.text(\n                (left + pad - text_bbox[0], top + pad - text_bbox[1]),\n                caption,\n                fill=(255, 255, 255),\n                font=font,\n            )\n>       return cv2.cvtColor(np.asarray(pil_image), cv2.COLOR_RGB2BGR)\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE       cv2.error: OpenCV(5.1.0) D:\\a\\opencv-python\\opencv-python\\opencv\\modules\\core\\src\\alloc.cpp:73: error: (-4:Insufficient memory) Failed to allocate 6220800 bytes in function 'OutOfMemoryError'\n\nmask_detection\\annotation_renderer.py:102: error"
+    },
+    {
+      "name": "test_explicit_cpu_reports_actual_cpu",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "failure",
+      "duration_seconds": 0.065,
+      "detail": "self = <mask_detection.model_manager.ModelManager object at 0x000001FF23AEA690>\n\n    def load(self) -> Any:\n        \"\"\"Verify the complete SHA-256 on every call; cache only the loaded model.\"\"\"\n        with self.prediction_lock:\n            digest = self.contract.verify_weights()\n            if self._model is not None:\n                return self._model\n            self._device = self._resolve_device()\n            try:\n>               model = _create_yolo_model(self.contract.weights_path)\n                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nmask_detection\\model_manager.py:146: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nmask_detection\\model_manager.py:27: in _create_yolo_model\n    return YOLO(str(weights_path))\n           ^^^^^^^^^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\ultralytics\\models\\yolo\\model.py:84: in __init__\n    super().__init__(model=model, task=task, verbose=verbose)\n.venv\\Lib\\site-packages\\ultralytics\\engine\\model.py:146: in __init__\n    self._load(model, task=task)\n.venv\\Lib\\site-packages\\ultralytics\\engine\\model.py:261: in _load\n    self.model, self.ckpt = load_checkpoint(weights)\n                            ^^^^^^^^^^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\ultralytics\\nn\\tasks.py:2050: in load_checkpoint\n    model = candidate.float()  # FP32 model\n            ^^^^^^^^^^^^^^^^^\nC:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\torch\\nn\\modules\\module.py:1191: in float\n    return self._apply(lambda t: t.float() if t.is_floating_point() else t)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\ultralytics\\nn\\tasks.py:314: in _apply\n    super()._apply(fn)\nC:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\torch\\nn\\modules\\module.py:933: in _apply\n    module._apply(fn)\nC:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\torch\\nn\\modules\\module.py:933: in _apply\n    module._apply(fn)\nC:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\torch\\nn\\modules\\module.py:933: in _apply\n    module._apply(fn)\nC:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\torch\\nn\\modules\\module.py:966: in _apply\n    param_applied = fn(param)\n                    ^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nt = Parameter containing:\ntensor([[[[ 2.1378e-02,  3.3661e-02, -1.4014e-01],\n          [ 9.5520e-02,  9.7168e-02, -9.4604e...    [ 6.8359e-02,  7.1838e-02, -1.5906e-01],\n          [-1.0767e-01,  8.7585e-02,  2.2522e-02]]]], dtype=torch.float16)\n\n>   return self._apply(lambda t: t.float() if t.is_floating_point() else t)\n                                 ^^^^^^^^^\nE   RuntimeError: [enforce fail at alloc_cpu.cpp:117] data. DefaultCPUAllocator: not enough memory: you tried to allocate 3456 bytes.\n\nC:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\torch\\nn\\modules\\module.py:1191: RuntimeError\n\nThe above exception was the direct cause of the following exception:\n\nartifact_dir = WindowsPath('F:/YOLO/reports/phase1/20261222T124939Z_1f1f90')\n\n    def test_explicit_cpu_reports_actual_cpu(artifact_dir):\n        manager = ModelManager(device=\"cpu\")\n        image = ImageCodec().read(APP_DIR / \"test_images\" / \"demo_mask_man.jpg\")\n>       result = InferenceService(manager).predict_image(image, 0.40, 0.45)\n                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\test_real_inference.py:38: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\nmask_detection\\inference_service.py:44: in predict_image\n    model = self.model_manager.load()\n            ^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <mask_detection.model_manager.ModelManager object at 0x000001FF23AEA690>\n\n    def load(self) -> Any:\n        \"\"\"Verify the complete SHA-256 on every call; cache only the loaded model.\"\"\"\n        with self.prediction_lock:\n            digest = self.contract.verify_weights()\n            if self._model is not None:\n                return self._model\n            self._device = self._resolve_device()\n            try:\n                model = _create_yolo_model(self.contract.weights_path)\n                self.contract.validate_model(model)\n                if not isinstance(model.model, torch.nn.Module):\n                    raise ModelContractError(\"实际模型不是 PyTorch 模块。\")\n                self._predictor_type = _fixed_size_predictor()\n                model.to(self._device)\n                model.predict(\n                    source=np.zeros((640, 640, 3), dtype=np.uint8),\n                    **self.prediction_kwargs(0.40, 0.45),\n                )\n                actual_device, actual_format, shape = self.validate_runtime(model)\n                # Catch replacement during model initialization as well.\n                self.contract.verify_weights()\n                from ultralytics import __version__ as ultralytics_version\n    \n                self._info = ModelInfo(\n                    contract_id=self.contract.contract_id,\n                    weights_path=str(self.contract.weights_path),\n                    sha256=digest,\n                    size_bytes=self.contract.weights_path.stat().st_size,\n                    task=model.task,\n                    model_format=actual_format,\n                    input_shape=shape,\n                    device=actual_device,\n                    device_name=(\n                        torch.cuda.get_device_name(torch.device(actual_device))\n                        if actual_device.startswith(\"cuda:\") else platform.processor() or \"CPU\"\n                    ),\n                    checkpoint_ultralytics_version=model.ckpt[\"version\"],\n                    runtime_ultralytics_version=ultralytics_version,\n                    runtime_torch_version=str(torch.__version__),\n                    runtime_python_version=platform.python_version(),\n                    architecture=type(model.model).__name__,\n                )\n            except MaskDetectionError:\n                raise\n            except Exception as exc:\n>               raise ModelLoadError(\n                    f\"模型加载/初始化失败：{self.contract.weights_path}；设备={self._device}；{exc}\"\n                ) from exc\nE               mask_detection.errors.ModelLoadError: 模型加载/初始化失败：F:\\YOLO\\Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit\\model\\yolov8s_unified_3cls_best.pt；设备=cpu；[enforce fail at alloc_cpu.cpp:117] data. DefaultCPUAllocator: not enough memory: you tried to allocate 3456 bytes.\n\nmask_detection\\model_manager.py:183: ModelLoadError"
+    },
+    {
+      "name": "test_concurrent_parameter_settings_are_serialized",
+      "classname": "tests.test_real_inference",
+      "execution_type": "real_weights_real_images",
+      "status": "failure",
+      "duration_seconds": 0.022,
+      "detail": "self = <mask_detection.inference_service.InferenceService object at 0x000001FF2BCA6030>\nimage_bgr = array([[[105, 114, 148],\n        [ 94, 103, 137],\n        [ 70,  78, 115],\n        ...,\n        [  2,   0,   0],\n     ...    ...,\n        [195, 163, 182],\n        [205, 171, 188],\n        [216, 180, 197]]], shape=(287, 510, 3), dtype=uint8)\nconf = 0.4, iou = 0.45\n\n    def predict_image(self, image_bgr: np.ndarray, conf: float = 0.40, iou: float = 0.45) -> DetectionResult:\n        \"\"\"Return xyxy float boxes in the supplied BGR image's original pixel space.\n    \n        timing_ms.total includes validation, lock waiting, integrity checks, model\n        prediction and result conversion. First-call loading/warmup is included if\n        the caller has not loaded the model. Decode and rendering are separate.\n        \"\"\"\n        started = time.perf_counter()\n        ImageCodec.validate_bgr(image_bgr)\n        conf = self._threshold(conf, \"conf\")\n        iou = self._threshold(iou, \"iou\")\n        height, width = image_bgr.shape[:2]\n        with self.model_manager.prediction_lock:\n            model = self.model_manager.load()\n            try:\n>               raw_results = model.predict(\n                    source=np.ascontiguousarray(image_bgr),\n                    **self.model_manager.prediction_kwargs(conf, iou),\n                )\n\nmask_detection\\inference_service.py:46: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n.venv\\Lib\\site-packages\\ultralytics\\engine\\model.py:573: in predict\n    return current.predict_cli(source, cfg=cfg) if is_cli else current(source=source, stream=stream, cfg=cfg)\n                                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\ultralytics\\engine\\predictor.py:319: in __call__\n    return list(self.stream_inference(source, model, *args, **kwargs))  # merge list of Results into one\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nC:\\Users\\Administrator\\AppData\\Local\\Programs\\Python\\Python312\\Lib\\site-packages\\torch\\utils\\_contextlib.py:40: in generator_context\n    response = gen.send(None)\n               ^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\ultralytics\\engine\\predictor.py:480: in stream_inference\n    im = self._preprocess_tiles(im0s, *tile_context) if tile_context else self.preprocess(im0s)\n                                                                          ^^^^^^^^^^^^^^^^^^^^^\nmask_detection\\model_manager.py:35: in preprocess\n    tensor = super().preprocess(images)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\ultralytics\\engine\\predictor.py:229: in preprocess\n    im = self.pre_transform(im)\n         ^^^^^^^^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\ultralytics\\engine\\predictor.py:295: in pre_transform\n    return [x if x.shape[:2] == size and min(x.strides) >= 0 else letterbox(image=x) for x in im]\n                                                                  ^^^^^^^^^^^^^^^^^^\n.venv\\Lib\\site-packages\\ultralytics\\data\\augment.py:1773: in __call__\n    labels = self.apply_image(labels, params)\n             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <ultralytics.data.augment.LetterBox object at 0x000001FF2BCA67E0>\nlabels = {'img': array([[[105, 114, 148],\n        [ 94, 103, 137],\n        [ 70,  78, 115],\n        ...,\n        [  2,   0,   0...   ...,\n        [195, 163, 182],\n        [205, 171, 188],\n        [216, 180, 197]]], shape=(287, 510, 3), dtype=uint8)}\nparams = {'bottom': 140, 'left': 0, 'new_shape': [640, 640], 'new_unpad': (640, 360), ...}\n\n    def apply_image(self, labels: dict[str, Any], params: dict[str, Any]) -> dict[str, Any]:\n        \"\"\"Resize and pad the image.\n    \n        Args:\n            labels (dict[str, Any]): Dictionary containing 'img'.\n            params (dict): Parameters from get_params.\n    \n        Returns:\n            (dict): Updated labels with resized and padded image.\n        \"\"\"\n        img = labels[\"img\"]\n        shape = img.shape[:2]\n        new_unpad = params[\"new_unpad\"]\n    \n        if shape[::-1] != new_unpad:  # resize\n            img = cv2.resize(img, new_unpad, interpolation=self.interpolation)\n        if img.ndim == 2:  # single-channel input (e.g. SAM mask prompts), needs a channel dim for unpack and pad below\n            img = img[..., None]\n    \n        h, w, c = img.shape\n        top, bottom = params[\"top\"], params[\"bottom\"]\n        left, right = params[\"left\"], params[\"right\"]\n        if c == 3:\n>           img = cv2.copyMakeBorder(\n                img, top, bottom, left, right, cv2.BORDER_CONSTANT, value=(self.padding_value,) * 3\n            )\nE           cv2.error: OpenCV(5.1.0) D:\\a\\opencv-python\\opencv-python\\opencv\\modules\\core\\src\\alloc.cpp:73: error: (-4:Insufficient memory) Failed to allocate 1228800 bytes in function 'OutOfMemoryError'\n\n.venv\\Lib\\site-packages\\ultralytics\\data\\augment.py:1853: error\n\nThe above exception was the direct cause of the following exception:\n\nprimary_manager = <mask_detection.model_manager.ModelManager object at 0x000001FF23AE9100>\nartifact_dir = WindowsPath('F:/YOLO/reports/phase1/20261222T124939Z_1f1f90')\n\n    def test_concurrent_parameter_settings_are_serialized(primary_manager, artifact_dir):\n        service = InferenceService(primary_manager)\n        image = ImageCodec().read(APP_DIR / \"test_images\" / \"demo_incorrect_wear.png\")\n        settings = (0.40, 0.90)\n>       baseline = {conf: service.predict_image(image, conf, 0.45) for conf in settings}\n                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\ntests\\test_real_inference.py:48: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nself = <mask_detection.inference_service.InferenceService object at 0x000001FF2BCA6030>\nimage_bgr = array([[[105, 114, 148],\n        [ 94, 103, 137],\n        [ 70,  78, 115],\n        ...,\n        [  2,   0,   0],\n     ...    ...,\n        [195, 163, 182],\n        [205, 171, 188],\n        [216, 180, 197]]], shape=(287, 510, 3), dtype=uint8)\nconf = 0.4, iou = 0.45\n\n    def predict_image(self, image_bgr: np.ndarray, conf: float = 0.40, iou: float = 0.45) -> DetectionResult:\n        \"\"\"Return xyxy float boxes in the supplied BGR image's original pixel space.\n    \n        timing_ms.total includes validation, lock waiting, integrity checks, model\n        prediction and result conversion. First-call loading/warmup is included if\n        the caller has not loaded the model. Decode and rendering are separate.\n        \"\"\"\n        started = time.perf_counter()\n        ImageCodec.validate_bgr(image_bgr)\n        conf = self._threshold(conf, \"conf\")\n        iou = self._threshold(iou, \"iou\")\n        height, width = image_bgr.shape[:2]\n        with self.model_manager.prediction_lock:\n            model = self.model_manager.load()\n            try:\n                raw_results = model.predict(\n                    source=np.ascontiguousarray(image_bgr),\n                    **self.model_manager.prediction_kwargs(conf, iou),\n                )\n            except MaskDetectionError:\n                raise\n            except Exception as exc:\n>               raise InferenceError(f\"图片推理失败：{exc}\") from exc\nE               mask_detection.errors.InferenceError: 图片推理失败：OpenCV(5.1.0) D:\\a\\opencv-python\\opencv-python\\opencv\\modules\\core\\src\\alloc.cpp:73: error: (-4:Insufficient memory) Failed to allocate 1228800 bytes in function 'OutOfMemoryError'\n\nmask_detection\\inference_service.py:53: InferenceError"
+    },
+    {
+      "name": "test_unchanged_streamlit_modes_without_real_camera",
+      "classname": "tests.test_streamlit_smoke",
+      "execution_type": "real_streamlit_apptest_no_real_camera",
+      "status": "failure",
+      "duration_seconds": 2.129,
+      "detail": "artifact_dir = WindowsPath('F:/YOLO/reports/phase1/20261222T124939Z_1f1f90')\n\n    @pytest.mark.streamlit_smoke\n    def test_unchanged_streamlit_modes_without_real_camera(artifact_dir):\n        from streamlit.testing.v1 import AppTest\n    \n        app_path = APP_DIR / \"app.py\"\n        before = hashlib.sha256(app_path.read_bytes()).hexdigest()\n        app = AppTest.from_file(str(app_path), default_timeout=60).run()\n        evidence = {\"app_sha256_before\": before, \"modes\": {}, \"real_camera_tested\": False}\n    \n        def record(mode):\n            evidence[\"modes\"][mode] = {\n                \"exceptions\": [exception.message for exception in app.exception],\n                \"metrics\": [{\"label\": metric.label, \"value\": metric.value} for metric in app.metric],\n            }\n            write_json(artifact_dir / \"streamlit_smoke.json\", evidence)\n            assert len(app.exception) == 0\n    \n>       record(\"image_default_real_inference\")\n\ntests\\test_streamlit_smoke.py:25: \n_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _\n\nmode = 'image_default_real_inference'\n\n    def record(mode):\n        evidence[\"modes\"][mode] = {\n            \"exceptions\": [exception.message for exception in app.exception],\n            \"metrics\": [{\"label\": metric.label, \"value\": metric.value} for metric in app.metric],\n        }\n        write_json(artifact_dir / \"streamlit_smoke.json\", evidence)\n>       assert len(app.exception) == 0\nE       assert 1 == 0\nE        +  where 1 = len(ElementList(_list=[Exception(message='[enforce fail at alloc_cpu.cpp:117] data. DefaultCPUAllocator: not enough memory: you tried to allocate 2359296 bytes.', stack_trace=['File \"F:\\\\YOLO\\\\Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit\\\\app.py\", line 244, in <module>\\n    model = load_yolo_model(str(model_path))\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^', 'File \"F:\\\\YOLO\\\\Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit\\\\app.py\", line 102, in load_yolo_model\\n    loaded.predict(np.zeros((640, 640, 3), dtype=np.uint8), device=warm_device, verbose=False)', 'File \"F:\\\\YOLO\\\\.venv\\\\Lib\\\\site-packages\\\\ultralytics\\\\engine\\\\model.py\", line 560, in predict\\n    current.setup_model(model=self.model, verbose=is_cli and current.args.verbose)', 'File \"F:\\\\YOLO\\\\.venv\\\\Lib\\\\site-packages\\\\ultralytics\\\\utils\\\\torch_utils.py\", line 92, in disable\\n    return fn(*args, **kwargs)\\n           ^^^^^^^^^^^^^^^^^^^', 'File \"F:\\\\YOLO\\\\.venv\\\\Lib\\\\site-packages\\\\ultralytics\\\\engine\\\\predictor.py\", line 590, in setup_model\\n    model = deepcopy(model)\\n            ^^^^^^^^^^^^^^^', 'File \"C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\Lib\\\\copy.py\", line 162, in de...a\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\Lib\\\\copy.py\", line 136, in deepcopy\\n    y = copier(x, memo)\\n        ^^^^^^^^^^^^^^^', 'File \"C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\Lib\\\\copy.py\", line 221, in _deepcopy_dict\\n    y[deepcopy(key, memo)] = deepcopy(value, memo)\\n                             ^^^^^^^^^^^^^^^^^^^^^', 'File \"C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\Lib\\\\copy.py\", line 136, in deepcopy\\n    y = copier(x, memo)\\n        ^^^^^^^^^^^^^^^', 'File \"C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\Lib\\\\copy.py\", line 221, in _deepcopy_dict\\n    y[deepcopy(key, memo)] = deepcopy(value, memo)\\n                             ^^^^^^^^^^^^^^^^^^^^^', 'File \"C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\Lib\\\\copy.py\", line 143, in deepcopy\\n    y = copier(memo)\\n        ^^^^^^^^^^^^', 'File \"C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\Lib\\\\site-packages\\\\torch\\\\nn\\\\parameter.py\", line 79, in __deepcopy__\\n    self.data.clone(memory_format=torch.preserve_format), self.requires_grad\\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^'])]))\nE        +    where ElementList(_list=[Exception(message='[enforce fail at alloc_cpu.cpp:117] data. DefaultCPUAllocator: not enough memory: you tried to allocate 2359296 bytes.', stack_trace=['File \"F:\\\\YOLO\\\\Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit\\\\app.py\", line 244, in <module>\\n    model = load_yolo_model(str(model_path))\\n            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^', 'File \"F:\\\\YOLO\\\\Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit\\\\app.py\", line 102, in load_yolo_model\\n    loaded.predict(np.zeros((640, 640, 3), dtype=np.uint8), device=warm_device, verbose=False)', 'File \"F:\\\\YOLO\\\\.venv\\\\Lib\\\\site-packages\\\\ultralytics\\\\engine\\\\model.py\", line 560, in predict\\n    current.setup_model(model=self.model, verbose=is_cli and current.args.verbose)', 'File \"F:\\\\YOLO\\\\.venv\\\\Lib\\\\site-packages\\\\ultralytics\\\\utils\\\\torch_utils.py\", line 92, in disable\\n    return fn(*args, **kwargs)\\n           ^^^^^^^^^^^^^^^^^^^', 'File \"F:\\\\YOLO\\\\.venv\\\\Lib\\\\site-packages\\\\ultralytics\\\\engine\\\\predictor.py\", line 590, in setup_model\\n    model = deepcopy(model)\\n            ^^^^^^^^^^^^^^^', 'File \"C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\Lib\\\\copy.py\", line 162, in de...a\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\Lib\\\\copy.py\", line 136, in deepcopy\\n    y = copier(x, memo)\\n        ^^^^^^^^^^^^^^^', 'File \"C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\Lib\\\\copy.py\", line 221, in _deepcopy_dict\\n    y[deepcopy(key, memo)] = deepcopy(value, memo)\\n                             ^^^^^^^^^^^^^^^^^^^^^', 'File \"C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\Lib\\\\copy.py\", line 136, in deepcopy\\n    y = copier(x, memo)\\n        ^^^^^^^^^^^^^^^', 'File \"C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\Lib\\\\copy.py\", line 221, in _deepcopy_dict\\n    y[deepcopy(key, memo)] = deepcopy(value, memo)\\n                             ^^^^^^^^^^^^^^^^^^^^^', 'File \"C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\Lib\\\\copy.py\", line 143, in deepcopy\\n    y = copier(memo)\\n        ^^^^^^^^^^^^', 'File \"C:\\\\Users\\\\Administrator\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python312\\\\Lib\\\\site-packages\\\\torch\\\\nn\\\\parameter.py\", line 79, in __deepcopy__\\n    self.data.clone(memory_format=torch.preserve_format), self.requires_grad\\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^'])]) = AppTest(\\n    _script_path='F:\\\\YOLO\\\\Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit\\\\app.py',\\n    default_timeout=60,\\n    _session_state={$$STREAMLIT_INTERNAL_KEY_SCRIPT_RUN_WITHOUT_ERRORS: False, $$ID-62f182542f1627dfbc11acdd7e7d2e80-None: 0.4, $$ID-4624cbbe69c98af05789623db5db0369-None: 'YOLOv8s 自训三分类 PyTorch GPU（推荐·高精度 .pt）', $$STREAMLIT_INTERNAL_KEY_TESTING: {'$$ID-4624cbbe69c98af05789623db5db0369-None': <class 'str'>, '$$ID-1ea0d11de25712f9f225936d2abe38c5-None': <class 'str'>}, $$ID-1ea0d11de25712f9f225936d2abe38c5-None: '#x1F5BC️ 图片检测', $$ID-eab3c233fdde122ad9fe15fc8d2b7f53-None: 0.45},\\n    session_state={},\\n    user={\\n        email: 'test@example.com'\\n    },\\n    _finished_page_script_hash='0491a61f25961bc0a5af9c6fdba2acc4',\\n    _bidi_component_manager=<streamlit.components.v2.component_manager.BidiComponentManager object at 0x000001FF68475BB0>,\\n    _fragment_storage=<streamlit.runtime.fragment.MemoryFragmentStorage object at 0x000001FF6B0558E0>,\\n    _last_run_msgs=[hash: \"d451d03c2608213c3f21967deeb06ee4\"\\n    metadata {\\n      active_script_hash: \"0491a61f25961bc0a5af9c6fdba2acc4\"\\n    }\\n    page_config_changed {\\n      title: \"基于 YOLOv8 的口罩佩戴检测系统（GPU 加速版）\"\\n      favicon: \"e...ograms\\\\Python\\\\Python312\\\\Lib\\\\site-packages\\\\torch\\\\nn\\\\parameter.py\", line 79, in __deepcopy__\\n    self.data.clone(memory_format=torch.preserve_format), self.requires_grad\\n    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^'])\\n            }\\n        ),\\n        1: SpecialBlock(\\n            type='sidebar',\\n            children={\\n                0: Header(tag='h2'),\\n                1: Success(),\\n                2: Selectbox(_value=InitialValue(), label='选择推理模型 / 部署格式', options=['YOLOv8s 自训三分类 PyTorch GPU（推荐·高精度 .pt）', 'YOLOv8s 自训三分类 ONNX GPU（轻量化部署 .onnx）', '基线对比：开源 YOLOv8s 权重（重训前 .pt）', '基线对比：原仓库 YOLOv8n 权重（对比参考 .pt）']),\\n                3: Caption(),\\n                4: Divider(),\\n                5: Radio(_value=InitialValue(), label='选择演示功能', options=['#x1F5BC️ 图片检测', '#x1F4F7 拍照检测', '#x1F3A5 视频 / 摄像头实时检测', '#x1F4CA 模型训练与部署评估']),\\n                6: Divider(),\\n                7: Slider(label='置信度阈值 (Confidence)', data_type=1, min=0.1, max=0.95, step=0.05),\\n                8: Slider(label='NMS 交并比阈值 (IoU)', data_type=1, min=0.1, max=0.9, step=0.05)\\n            }\\n        ),\\n        2: SpecialBlock(\\n            type='event'\\n        ),\\n        3: SpecialBlock(\\n            type='bottom'\\n        )\\n    }\\n).exception\n\ntests\\test_streamlit_smoke.py:23: AssertionError"
+    }
+  ],
+  "runner_error": "The original runner raised UnicodeEncodeError on GBK stdout while forwarding pytest output. Its parent traceback was returned by exec_command, not written into pytest.log. The pytest exit code was not recorded by that interrupted runner.",
+  "limitations": "The original run did not finish environment-after, static/protected comparison, or aggregate six-image report generation. This recovered report does not claim those checks passed."
+}

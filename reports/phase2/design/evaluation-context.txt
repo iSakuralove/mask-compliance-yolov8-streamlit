@@ -1,0 +1,317 @@
+const assetPathPrefix = "<temporary-asset-url-redacted>";
+const imgBrandDivider = `${assetPathPrefix}/4f4edce9d12eaa02.svg`;
+const imgNavDot = `${assetPathPrefix}/6e9b320e2410331c.svg`;
+const imgNavDot1 = `${assetPathPrefix}/7c70abcb82e45df4.svg`;
+const imgStatusDot = `${assetPathPrefix}/303952c45350e1ff.svg`;
+const imgTableHeadLine = `${assetPathPrefix}/aed7d68292897aec.svg`;
+const imgMetricCardDot = `${assetPathPrefix}/7820dac283b4721a.svg`;
+const imgMetricCardDot1 = `${assetPathPrefix}/74e476c67212b2ff.svg`;
+const imgMetricCardDot2 = `${assetPathPrefix}/311a63bb878f9850.svg`;
+const imgMetricCardDot3 = `${assetPathPrefix}/f2cadd16e70743f7.svg`;
+
+export default function Screen() {
+  return (
+    <div className="bg-[#f6f8fa] relative size-full" data-node-id="6:290" data-name="Screen / 04｜模型评估">
+      <div className="absolute bg-[#0e192c] h-[1080px] left-0 top-0 w-[264px]" data-node-id="6:291" data-name="Sidebar" />
+      <p className="[word-break:break-word] absolute font-['Inter:Black'] font-black h-[28px] leading-[35px] left-[32px] not-italic text-[26px] text-white top-[30px] w-[120px]" data-node-id="6:292">
+        MASK
+      </p>
+      <p className="[word-break:break-word] absolute font-['Inter:Bold'] font-bold h-[16px] leading-[14px] left-[34px] not-italic text-[#8ca6c2] text-[10px] top-[63px] w-[170px]" data-node-id="6:293">
+        COMPLIANCE / 03
+      </p>
+      <div className="absolute h-0 left-[32px] top-[98px] w-[200px]" data-node-id="6:294" data-name="Brand divider">
+        <div className="absolute inset-[-1px_0_0_0]">
+          <img alt="" className="block max-w-none size-full" src={imgBrandDivider} />
+        </div>
+      </div>
+      <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[20px] leading-[16px] left-[32px] text-[#8ca6c2] text-[12px] top-[130px] w-[160px]" data-node-id="6:295">
+        检测工作台
+      </p>
+      <div className="absolute h-[48px] left-[20px] overflow-clip rounded-[10px] top-[166px] w-[224px]" data-node-id="6:296" data-name="Nav / 图片检测">
+        <div className="absolute left-[20px] size-[10px] top-[18px]" data-node-id="6:297" data-name="Nav dot">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgNavDot} />
+        </div>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[22px] leading-[19px] left-[44px] text-[#dee3eb] text-[14px] top-[14px] w-[160px]" data-node-id="6:298">
+          图片检测
+        </p>
+      </div>
+      <div className="absolute h-[48px] left-[20px] overflow-clip rounded-[10px] top-[222px] w-[224px]" data-node-id="6:299" data-name="Nav / 拍照检测">
+        <div className="absolute left-[20px] size-[10px] top-[18px]" data-node-id="6:300" data-name="Nav dot">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgNavDot} />
+        </div>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[22px] leading-[19px] left-[44px] text-[#dee3eb] text-[14px] top-[14px] w-[160px]" data-node-id="6:301">
+          拍照检测
+        </p>
+      </div>
+      <div className="absolute h-[48px] left-[20px] overflow-clip rounded-[10px] top-[278px] w-[224px]" data-node-id="6:302" data-name="Nav / 实时媒体">
+        <div className="absolute left-[20px] size-[10px] top-[18px]" data-node-id="6:303" data-name="Nav dot">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgNavDot} />
+        </div>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[22px] leading-[19px] left-[44px] text-[#dee3eb] text-[14px] top-[14px] w-[160px]" data-node-id="6:304">
+          实时媒体
+        </p>
+      </div>
+      <div className="absolute bg-[#1c6bdb] h-[48px] left-[20px] overflow-clip rounded-[10px] top-[334px] w-[224px]" data-node-id="6:305" data-name="Nav / 模型评估">
+        <div className="absolute bg-[#1c6bdb] h-[48px] left-0 top-0 w-[4px]" data-node-id="6:306" data-name="Active indicator" />
+        <div className="absolute left-[20px] size-[10px] top-[18px]" data-node-id="6:307" data-name="Nav dot">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgNavDot1} />
+        </div>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[22px] leading-[19px] left-[44px] text-[14px] text-white top-[14px] w-[160px]" data-node-id="6:308">
+          模型评估
+        </p>
+      </div>
+      <div className="absolute h-0 left-[32px] top-[410px] w-[200px]" data-node-id="6:309" data-name="Sidebar divider">
+        <div className="absolute inset-[-1px_0_0_0]">
+          <img alt="" className="block max-w-none size-full" src={imgBrandDivider} />
+        </div>
+      </div>
+      <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[18px] leading-[15px] left-[32px] text-[#8ca6c2] text-[11px] top-[446px] w-[160px]" data-node-id="6:310">
+        本地运行状态
+      </p>
+      <div className="absolute bg-[#14243d] h-[78px] left-[32px] overflow-clip rounded-[10px] top-[476px] w-[200px]" data-node-id="6:311" data-name="GPU status">
+        <div className="absolute left-[16px] size-[10px] top-[18px]" data-node-id="6:312" data-name="Status dot">
+          <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgStatusDot} />
+        </div>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[20px] leading-[19px] left-[36px] text-[14px] text-white top-[13px] w-[148px]" data-node-id="6:313">
+          GPU 已启用
+        </p>
+        <p className="[word-break:break-word] absolute font-['Inter:Regular'] font-normal h-[17px] leading-[15px] left-[36px] not-italic text-[#abbfd6] text-[11px] top-[39px] w-[148px]" data-node-id="6:314">
+          NVIDIA RTX 3060
+        </p>
+      </div>
+      <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[18px] leading-[15px] left-[32px] text-[#8ca6c2] text-[11px] top-[1018px] w-[190px]" data-node-id="6:315">
+        离线模式 · 无外网依赖
+      </p>
+      <div className="absolute bg-white h-[92px] left-[264px] top-0 w-[1656px]" data-node-id="6:316" data-name="Header" />
+      <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[30px] leading-[30px] left-[312px] text-[#171f2b] text-[22px] top-[27px] w-[260px]" data-node-id="6:317">
+        模型评估
+      </p>
+      <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[18px] leading-[16px] left-[312px] text-[#616e7d] text-[12px] top-[59px] w-[520px]" data-node-id="6:318">
+        真实评测数据 / 训练曲线 / 部署对比
+      </p>
+      <div className="absolute bg-[#e0f7ed] h-[28px] left-[1600px] overflow-clip rounded-[14px] top-[28px] w-[92px]" data-node-id="6:319" data-name="Offline badge">
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[18px] leading-[16px] left-[12px] text-[#1aa36e] text-[12px] top-[5px] w-[68px]" data-node-id="6:320">
+          离线运行
+        </p>
+      </div>
+      <div className="absolute bg-[#e8f2ff] h-[28px] left-[1702px] overflow-clip rounded-[14px] top-[28px] w-[124px]" data-node-id="6:321" data-name="Engine badge">
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[18px] leading-[16px] left-[12px] text-[#1c6bdb] text-[12px] top-[5px] w-[100px]" data-node-id="6:322">
+          PyTorch CUDA
+        </p>
+      </div>
+      <div className="absolute bg-white border border-[#dee3eb] border-solid h-[76px] left-[312px] overflow-clip rounded-[12px] top-[120px] w-[1560px]" data-node-id="6:323" data-name="Evaluation intro">
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[26px] leading-[24px] left-[19px] text-[#171f2b] text-[18px] top-[15px] w-[330px]" data-node-id="6:324">
+          模型训练与部署评估
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[17px] leading-[16px] left-[19px] text-[#616e7d] text-[12px] top-[47px] w-[580px]" data-node-id="6:325">
+          重训前后跨数据集量化对比 · 当前数据来自本地真实评测报告
+        </p>
+        <div className="absolute bg-[#e0f7ed] h-[28px] left-[1279px] overflow-clip rounded-[14px] top-[22px] w-[204px]" data-node-id="6:326" data-name="Evaluation gpu">
+          <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[18px] leading-[16px] left-[12px] text-[#1aa36e] text-[12px] top-[5px] w-[180px]" data-node-id="6:327">
+            RTX 3060 · CUDA 12.6
+          </p>
+        </div>
+      </div>
+      <div className="absolute bg-white border border-[#dee3eb] border-solid h-[254px] left-[312px] overflow-clip rounded-[12px] top-[220px] w-[1560px]" data-node-id="6:328" data-name="Benchmark table">
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[24px] leading-[22px] left-[19px] text-[#171f2b] text-[16px] top-[17px] w-[360px]" data-node-id="6:329">
+          重训前后跨数据集量化评测
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[18px] leading-[15px] left-[19px] text-[#616e7d] text-[11px] top-[57px] w-[250px]" data-node-id="6:330">
+          模型版本
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[18px] leading-[15px] left-[269px] text-[#616e7d] text-[11px] top-[57px] w-[210px]" data-node-id="6:331">
+          推理引擎
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[18px] leading-[15px] left-[479px] text-[#616e7d] text-[11px] top-[57px] w-[150px]" data-node-id="6:332">
+          类别数
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[18px] leading-[15px] left-[629px] text-[#616e7d] text-[11px] top-[57px] w-[220px]" data-node-id="6:333">
+          街拍 mAP@0.5
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[18px] leading-[15px] left-[849px] text-[#616e7d] text-[11px] top-[57px] w-[230px]" data-node-id="6:334">
+          独立人像 mAP@0.5
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[18px] leading-[15px] left-[1079px] text-[#616e7d] text-[11px] top-[57px] w-[160px]" data-node-id="6:335">
+          单帧 GPU
+        </p>
+        <div className="absolute h-0 left-[19px] top-[85px] w-[1520px]" data-node-id="6:336" data-name="Table head line">
+          <div className="absolute inset-[-1px_0_0_0]">
+            <img alt="" className="block max-w-none size-full" src={imgTableHeadLine} />
+          </div>
+        </div>
+        <div className="absolute bg-[#e0f7ed] h-[34px] left-[11px] rounded-[6px] top-[99px] w-[1536px]" data-node-id="6:337" data-name="Recommended row" />
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[18px] leading-[15px] left-[19px] text-[#171f2b] text-[11px] top-[103px] w-[250px]" data-node-id="6:338">
+          自训高精度 YOLOv8s (.pt)
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[18px] leading-[15px] left-[269px] text-[#616e7d] text-[11px] top-[103px] w-[210px]" data-node-id="6:339">
+          PyTorch CUDA
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[18px] leading-[15px] left-[479px] text-[#616e7d] text-[11px] top-[103px] w-[150px]" data-node-id="6:340">
+          3 类
+        </p>
+        <p className="[word-break:break-word] absolute font-['Inter:Regular'] font-normal h-[18px] leading-[16px] left-[629px] not-italic text-[#616e7d] text-[12px] top-[103px] w-[220px]" data-node-id="6:341">
+          86.82%
+        </p>
+        <p className="[word-break:break-word] absolute font-['Inter:Regular'] font-normal h-[18px] leading-[16px] left-[849px] not-italic text-[#616e7d] text-[12px] top-[103px] w-[230px]" data-node-id="6:342">
+          100.0%
+        </p>
+        <p className="[word-break:break-word] absolute font-['Inter:Regular'] font-normal h-[18px] leading-[16px] left-[1079px] not-italic text-[#616e7d] text-[12px] top-[103px] w-[160px]" data-node-id="6:343">
+          4.8 ms
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[18px] leading-[15px] left-[19px] text-[#171f2b] text-[11px] top-[139px] w-[250px]" data-node-id="6:344">
+          自训导出部署 (.onnx)
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[18px] leading-[15px] left-[269px] text-[#616e7d] text-[11px] top-[139px] w-[210px]" data-node-id="6:345">
+          ONNX Runtime CUDA
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[18px] leading-[15px] left-[479px] text-[#616e7d] text-[11px] top-[139px] w-[150px]" data-node-id="6:346">
+          3 类
+        </p>
+        <p className="[word-break:break-word] absolute font-['Inter:Regular'] font-normal h-[18px] leading-[16px] left-[629px] not-italic text-[#616e7d] text-[12px] top-[139px] w-[220px]" data-node-id="6:347">
+          86.45%
+        </p>
+        <p className="[word-break:break-word] absolute font-['Inter:Regular'] font-normal h-[18px] leading-[16px] left-[849px] not-italic text-[#616e7d] text-[12px] top-[139px] w-[230px]" data-node-id="6:348">
+          100.0%
+        </p>
+        <p className="[word-break:break-word] absolute font-['Inter:Regular'] font-normal h-[18px] leading-[16px] left-[1079px] not-italic text-[#616e7d] text-[12px] top-[139px] w-[160px]" data-node-id="6:349">
+          7.6 ms
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[18px] leading-[15px] left-[19px] text-[#171f2b] text-[11px] top-[175px] w-[250px]" data-node-id="6:350">
+          基线：开源 YOLOv8s (.pt)
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[18px] leading-[15px] left-[269px] text-[#616e7d] text-[11px] top-[175px] w-[210px]" data-node-id="6:351">
+          PyTorch CUDA
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[18px] leading-[15px] left-[479px] text-[#616e7d] text-[11px] top-[175px] w-[150px]" data-node-id="6:352">
+          2 类
+        </p>
+        <p className="[word-break:break-word] absolute font-['Inter:Regular'] font-normal h-[18px] leading-[16px] left-[629px] not-italic text-[#616e7d] text-[12px] top-[175px] w-[220px]" data-node-id="6:353">
+          6.24%
+        </p>
+        <p className="[word-break:break-word] absolute font-['Inter:Regular'] font-normal h-[18px] leading-[16px] left-[849px] not-italic text-[#616e7d] text-[12px] top-[175px] w-[230px]" data-node-id="6:354">
+          0.07%
+        </p>
+        <p className="[word-break:break-word] absolute font-['Inter:Regular'] font-normal h-[18px] leading-[16px] left-[1079px] not-italic text-[#616e7d] text-[12px] top-[175px] w-[160px]" data-node-id="6:355">
+          4.7 ms
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[18px] leading-[15px] left-[19px] text-[#171f2b] text-[11px] top-[211px] w-[250px]" data-node-id="6:356">
+          基线：原仓库 YOLOv8n (.pt)
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[18px] leading-[15px] left-[269px] text-[#616e7d] text-[11px] top-[211px] w-[210px]" data-node-id="6:357">
+          PyTorch CUDA
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[18px] leading-[15px] left-[479px] text-[#616e7d] text-[11px] top-[211px] w-[150px]" data-node-id="6:358">
+          7 类
+        </p>
+        <p className="[word-break:break-word] absolute font-['Inter:Regular'] font-normal h-[18px] leading-[16px] left-[629px] not-italic text-[#616e7d] text-[12px] top-[211px] w-[220px]" data-node-id="6:359">
+          F1 3.34%
+        </p>
+        <p className="[word-break:break-word] absolute font-['Inter:Regular'] font-normal h-[18px] leading-[16px] left-[849px] not-italic text-[#616e7d] text-[12px] top-[211px] w-[230px]" data-node-id="6:360">
+          F1 18.09%
+        </p>
+        <p className="[word-break:break-word] absolute font-['Inter:Regular'] font-normal h-[18px] leading-[16px] left-[1079px] not-italic text-[#616e7d] text-[12px] top-[211px] w-[160px]" data-node-id="6:361">
+          4.2 ms
+        </p>
+      </div>
+      <div className="absolute bg-white border border-[#dee3eb] border-solid h-[430px] left-[312px] overflow-clip rounded-[12px] top-[509px] w-[760px]" data-node-id="6:362" data-name="Evaluation chart panel">
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[24px] leading-[22px] left-[19px] text-[#171f2b] text-[16px] top-[17px] w-[240px]" data-node-id="6:363">
+          三分类 mAP@0.5
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[17px] leading-[15px] left-[19px] text-[#616e7d] text-[11px] top-[46px] w-[240px]" data-node-id="6:364">
+          val_kaggle · 170 张 / 825 框
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[20px] leading-[18px] left-[19px] text-[#171f2b] text-[13px] top-[111px] w-[160px]" data-node-id="6:365">
+          已佩戴口罩
+        </p>
+        <p className="-translate-x-full [word-break:break-word] absolute font-['Inter:Bold'] font-bold h-[20px] leading-[18px] left-[717px] not-italic text-[#171f2b] text-[13px] text-right top-[111px] w-[80px]" data-node-id="6:366">
+          96.77%
+        </p>
+        <div className="absolute bg-[#f6f8fa] h-[12px] left-[19px] rounded-[6px] top-[144px] w-[640px]" data-node-id="6:367" data-name="Bar base 已佩戴口罩" />
+        <div className="absolute bg-[#1aa36e] h-[12px] left-[19px] rounded-[6px] top-[144px] w-[619.328px]" data-node-id="6:368" data-name="Bar fill 已佩戴口罩" />
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[20px] leading-[18px] left-[19px] text-[#171f2b] text-[13px] top-[193px] w-[160px]" data-node-id="6:369">
+          未佩戴口罩
+        </p>
+        <p className="-translate-x-full [word-break:break-word] absolute font-['Inter:Bold'] font-bold h-[20px] leading-[18px] left-[717px] not-italic text-[#171f2b] text-[13px] text-right top-[193px] w-[80px]" data-node-id="6:370">
+          86.33%
+        </p>
+        <div className="absolute bg-[#f6f8fa] h-[12px] left-[19px] rounded-[6px] top-[226px] w-[640px]" data-node-id="6:371" data-name="Bar base 未佩戴口罩" />
+        <div className="absolute bg-[#e53045] h-[12px] left-[19px] rounded-[6px] top-[226px] w-[552.512px]" data-node-id="6:372" data-name="Bar fill 未佩戴口罩" />
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Medium'] font-medium h-[20px] leading-[18px] left-[19px] text-[#171f2b] text-[13px] top-[275px] w-[160px]" data-node-id="6:373">
+          佩戴不规范
+        </p>
+        <p className="-translate-x-full [word-break:break-word] absolute font-['Inter:Bold'] font-bold h-[20px] leading-[18px] left-[717px] not-italic text-[#171f2b] text-[13px] text-right top-[275px] w-[80px]" data-node-id="6:374">
+          77.36%
+        </p>
+        <div className="absolute bg-[#f6f8fa] h-[12px] left-[19px] rounded-[6px] top-[308px] w-[640px]" data-node-id="6:375" data-name="Bar base 佩戴不规范" />
+        <div className="absolute bg-[#f09114] h-[12px] left-[19px] rounded-[6px] top-[308px] w-[495.104px]" data-node-id="6:376" data-name="Bar fill 佩戴不规范" />
+      </div>
+      <div className="absolute bg-white border border-[#dee3eb] border-solid h-[430px] left-[1096px] overflow-clip rounded-[12px] top-[498px] w-[776px]" data-node-id="6:377" data-name="Metrics panel">
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Bold'] font-bold h-[24px] leading-[22px] left-[19px] text-[#171f2b] text-[16px] top-[17px] w-[260px]" data-node-id="6:378">
+          自训模型关键指标
+        </p>
+        <p className="[word-break:break-word] absolute font-['Noto_Sans_SC:Regular'] font-normal h-[17px] leading-[15px] left-[19px] text-[#616e7d] text-[11px] top-[46px] w-[240px]" data-node-id="6:379">
+          val_kaggle 真实评测
+        </p>
+        <div className="absolute bg-[#f6f8fa] h-[80px] left-[19px] overflow-clip rounded-[10px] top-[95px] w-[336px]" data-node-id="6:380" data-name="Metric card Precision">
+          <div className="absolute left-[16px] size-[9px] top-[18px]" data-node-id="6:381" data-name="Metric card dot">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgMetricCardDot} />
+          </div>
+          <p className="[word-break:break-word] absolute font-['Inter:Medium'] font-medium h-[18px] leading-[16px] left-[36px] not-italic text-[#616e7d] text-[12px] top-[12px] w-[180px]" data-node-id="6:382">
+            Precision
+          </p>
+          <p className="[word-break:break-word] absolute font-['Inter:Bold'] font-bold h-[30px] leading-[31px] left-[16px] not-italic text-[#171f2b] text-[23px] top-[36px] w-[240px]" data-node-id="6:383">
+            84.86%
+          </p>
+        </div>
+        <div className="absolute bg-[#f6f8fa] h-[80px] left-[379px] overflow-clip rounded-[10px] top-[95px] w-[336px]" data-node-id="6:384" data-name="Metric card Recall">
+          <div className="absolute left-[16px] size-[9px] top-[18px]" data-node-id="6:385" data-name="Metric card dot">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgMetricCardDot1} />
+          </div>
+          <p className="[word-break:break-word] absolute font-['Inter:Medium'] font-medium h-[18px] leading-[16px] left-[36px] not-italic text-[#616e7d] text-[12px] top-[12px] w-[180px]" data-node-id="6:386">
+            Recall
+          </p>
+          <p className="[word-break:break-word] absolute font-['Inter:Bold'] font-bold h-[30px] leading-[31px] left-[16px] not-italic text-[#171f2b] text-[23px] top-[36px] w-[240px]" data-node-id="6:387">
+            83.46%
+          </p>
+        </div>
+        <div className="absolute bg-[#f6f8fa] h-[80px] left-[19px] overflow-clip rounded-[10px] top-[199px] w-[336px]" data-node-id="6:388" data-name="Metric card mAP@0.5">
+          <div className="absolute left-[16px] size-[9px] top-[18px]" data-node-id="6:389" data-name="Metric card dot">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgMetricCardDot2} />
+          </div>
+          <p className="[word-break:break-word] absolute font-['Inter:Medium'] font-medium h-[18px] leading-[16px] left-[36px] not-italic text-[#616e7d] text-[12px] top-[12px] w-[180px]" data-node-id="6:390">
+            mAP@0.5
+          </p>
+          <p className="[word-break:break-word] absolute font-['Inter:Bold'] font-bold h-[30px] leading-[31px] left-[16px] not-italic text-[#171f2b] text-[23px] top-[36px] w-[240px]" data-node-id="6:391">
+            86.82%
+          </p>
+        </div>
+        <div className="absolute bg-[#f6f8fa] h-[80px] left-[379px] overflow-clip rounded-[10px] top-[199px] w-[336px]" data-node-id="6:392" data-name="Metric card mAP@0.5:0.95">
+          <div className="absolute left-[16px] size-[9px] top-[18px]" data-node-id="6:393" data-name="Metric card dot">
+            <img alt="" className="absolute block inset-0 max-w-none size-full" src={imgMetricCardDot3} />
+          </div>
+          <p className="[word-break:break-word] absolute font-['Inter:Medium'] font-medium h-[18px] leading-[16px] left-[36px] not-italic text-[#616e7d] text-[12px] top-[12px] w-[180px]" data-node-id="6:394">
+            mAP@0.5:0.95
+          </p>
+          <p className="[word-break:break-word] absolute font-['Inter:Bold'] font-bold h-[30px] leading-[31px] left-[16px] not-italic text-[#171f2b] text-[23px] top-[36px] w-[240px]" data-node-id="6:395">
+            59.07%
+          </p>
+        </div>
+        <p className="[word-break:break-word] absolute font-['Inter:Regular'] font-normal h-[17px] leading-[15px] left-[19px] not-italic text-[#616e7d] text-[11px] top-[329px] w-[420px]" data-node-id="6:396">
+          真实指标来自 runs_retrain/retrain_eval_report.json
+        </p>
+      </div>
+    </div>
+  );
+}
+
+SUPER CRITICAL: The generated React+Tailwind code MUST be converted to match the target project's technology stack and styling system.
+1. Analyze the target codebase to identify: technology stack, styling approach, component patterns, and design tokens
+2. Convert React syntax to the target framework/library
+3. Transform all Tailwind classes to the target styling system while preserving exact visual design
+4. Follow the project's existing patterns and conventions
+DO NOT install any Tailwind as a dependency unless the user instructs you to do so.
+
+
+Node ids have been added to the code as data attributes, e.g. `data-node-id="1:2"`.
+
+The generated code contains image and SVG URL constants, e.g. const image = `${assetPathPrefix}/<asset file name>`, where assetPathPrefix is declared once at the top of the code and every asset URL interpolates it. These URLs are temporary download sources and expire after 7 days. Download each asset into the project with curl -L, then replace its URL in the generated code with a reference to the downloaded asset. Never use the temporary URLs as runtime image sources.

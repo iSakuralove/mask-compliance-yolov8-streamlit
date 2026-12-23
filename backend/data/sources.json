@@ -1,0 +1,29 @@
+{
+  "copied_at_utc": "2026-12-22T13:37:47.619468+00:00",
+  "sources": {
+    "retrain_eval_report.json": {
+      "original_path": "runs_retrain/retrain_eval_report.json",
+      "sha256": "ca3d83b55fa1d8d2a7ca92e862616679b3ef93f7064562afb563a5d201e79526",
+      "size_bytes": 2543,
+      "original_file_modified_at_utc": "2026-12-22T03:30:30.332639+00:00"
+    },
+    "benchmark_report.json": {
+      "original_path": "datasets/benchmark_report.json",
+      "sha256": "e58d7dbf94b39d1ec53e5ee3e2e943e4ac693e1bec08d1a14c693ea136dceeaa",
+      "size_bytes": 4533,
+      "original_file_modified_at_utc": "2026-12-22T02:47:02.518765+00:00"
+    },
+    "dataset_summary.json": {
+      "original_path": "datasets/unified_mask_3cls/dataset_summary.json",
+      "sha256": "f4f80f139985ad5175172c4f90f3a5f0501b283a47d88f88929259bbd089fb97",
+      "size_bytes": 712,
+      "original_file_modified_at_utc": "2026-12-22T02:59:20.127430+00:00"
+    },
+    "training_results.csv": {
+      "original_path": "runs_retrain/yolov8s_unified_3cls/results.csv",
+      "sha256": "6b795b00cf38323aee94d9e4c69a130e1a87efedb6afb4e78462abf7cfea23f4",
+      "size_bytes": 5201,
+      "original_file_modified_at_utc": "2026-12-22T03:30:13.345363+00:00"
+    }
+  }
+}

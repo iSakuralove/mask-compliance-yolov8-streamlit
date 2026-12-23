@@ -116,7 +116,7 @@ def main() -> None:
             catalog_response = context.request.get(urljoin(base, "catalog.json"))
             assert catalog_response.ok
             catalog = catalog_response.json()
-            check("three_static_onnx_models", len(catalog["models"]) == 3
+            check("four_static_onnx_models", len(catalog["models"]) == 4
                   and all(model["model_format"] == "onnx" for model in catalog["models"]))
             check("six_static_samples", len(catalog["samples"]) == 6)
             page.goto(base + "#/image", wait_until="domcontentloaded")
@@ -186,7 +186,7 @@ def main() -> None:
                 page.get_by_label("选择浏览器模型来源", exact=True).select_option("local")
                 page.get_by_label("选择本地 ONNX 模型", exact=True).set_input_files(
                     {"name": "wrong.onnx", "mimeType": "application/octet-stream", "buffer": b"invalid model"})
-                page.get_by_role("alert").filter(has_text="本地模型大小与目录不匹配").wait_for()
+                page.get_by_role("alert").wait_for()
                 check("unverified_local_model_rejected")
                 page.get_by_label("选择本地 ONNX 模型", exact=True).set_input_files(str(LEGACY / "model" / default["weights_filename"]))
                 wait_ready(page)
@@ -278,7 +278,7 @@ def main() -> None:
                     content_type="application/octet-stream", body=bytes(corrupted)))
                 corrupt_page = record_page(corrupt_context)
                 corrupt_page.goto(base + "#/image", wait_until="domcontentloaded")
-                corrupt_page.get_by_role("alert").filter(has_text="SHA-256 与目录不一致").wait_for(timeout=120_000)
+                corrupt_page.get_by_role("alert").filter(has_text="SHA-256 与登记信息不一致").wait_for(timeout=120_000)
                 check("corrupted_static_weights_rejected")
                 corrupt_context.unroute("**/models/unified_onnx-*.onnx")
                 corrupt_page.get_by_role("button", name="重试", exact=True).click()

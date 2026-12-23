@@ -68,16 +68,34 @@ export async function identifyLocalModel(file: File, models: ModelOption[]): Pro
   if (!file.name.toLowerCase().endsWith('.onnx') || file.size === 0) {
     throw new InferenceError('请选择有效的 ONNX 模型文件。', 'invalid_browser_model')
   }
-  if (!models.some(model => model.size_bytes === file.size)) {
-    throw new InferenceError('本地模型大小与目录不匹配，请选择已校验的 ONNX 文件。', 'browser_model_unverified')
-  }
   const buffer = await file.arrayBuffer()
   const digest = await sha256(buffer)
   const profile = models.find(model => model.model_format === 'onnx' && model.sha256 === digest)
-  if (!profile) {
-    throw new InferenceError('本地模型未匹配模型目录中的 SHA-256，无法保证类别与 640 输入契约。', 'browser_model_unverified')
+  if (profile) return profile
+
+  // 新导出的本地模型可能尚未登记到静态目录。它仍必须沿用项目的三分类语义，
+  // 具体的输入输出形状会在 BrowserInferenceClient.load() 中通过 ONNX Runtime 再校验。
+  const contractProfile = models.find(model => model.model_format === 'onnx'
+    && model.input_size === 640
+    && model.class_count === CLASSES.length
+    && model.classes.every((item, index) => item.id === index
+      && item.name === CLASSES[index].name
+      && item.semantic_id === CLASSES[index].id))
+  if (!contractProfile) {
+    throw new InferenceError('本地模型未匹配已登记的三分类契约，请先把模型加入模型目录。', 'browser_model_unverified')
   }
-  return profile
+  return {
+    ...contractProfile,
+    model_id: `local_${digest.slice(0, 16)}`,
+    label: `本地兼容模型 · ${file.name}`,
+    short_label: file.name,
+    description: '未登记到网站目录的本地 ONNX 模型，按项目三分类和 640 输入契约校验。',
+    weights_filename: file.name,
+    weights_url: '',
+    size_bytes: buffer.byteLength,
+    sha256: digest,
+    recommended: false,
+  }
 }
 
 function browserModelInfo(profile: ModelOption, provider: BrowserExecutionProvider): ModelInfo {
@@ -328,12 +346,12 @@ export class BrowserInferenceClient {
       if (!response.ok) throw new InferenceError('网站模型文件读取失败，请检查资源地址后重试。', 'browser_model_unavailable')
       buffer = await response.arrayBuffer()
     }
-    if (buffer.byteLength !== this.profile.size_bytes) {
-      throw new InferenceError('模型文件大小与目录不一致，已停止浏览器加载。', 'browser_model_unverified')
-    }
     const digest = await sha256(buffer)
     if (digest !== this.profile.sha256) {
-      throw new InferenceError('模型文件 SHA-256 与目录不一致，已停止浏览器加载。', 'browser_model_unverified')
+      throw new InferenceError('模型文件 SHA-256 与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
+    }
+    if (buffer.byteLength !== this.profile.size_bytes) {
+      throw new InferenceError('模型文件大小与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
     }
     if (this.loadAbort.signal.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
     const loaded = await loadSession(ort, buffer)

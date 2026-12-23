@@ -40,6 +40,44 @@
       ]
     },
     {
+      "id": "hardcase_v3_pt",
+      "label": "难例专项 v3 PT",
+      "short_label": "难例 v3 PT",
+      "description": "加入非口罩遮挡难例后的 YOLOv8s 三分类 PyTorch 权重，保持旧生产模型为默认模型。",
+      "weights_path": "../Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/model/yolov8s_hardcase_v3_best.pt",
+      "sha256": "3fec1899f804f38a9566f96444d22d857722abe2876002d0f1db0d8476453bb4",
+      "task": "detect",
+      "format": "pt",
+      "engine": "PyTorch",
+      "input_size": 640,
+      "checkpoint_ultralytics_version": "8.4.253",
+      "recommended": false,
+      "classes": [
+        {"id": 0, "name": "with_mask", "label_zh": "已佩戴口罩", "semantic_id": 0},
+        {"id": 1, "name": "without_mask", "label_zh": "未佩戴口罩", "semantic_id": 1},
+        {"id": 2, "name": "mask_weared_incorrect", "label_zh": "佩戴不规范", "semantic_id": 2}
+      ]
+    },
+    {
+      "id": "hardcase_v3_onnx",
+      "label": "难例专项 v3 ONNX",
+      "short_label": "难例 v3 ONNX",
+      "description": "难例专项 v3 的 ONNX Runtime 部署模型，加入非口罩遮挡样本并保持三分类输出。",
+      "weights_path": "../Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/model/yolov8s_hardcase_v3_best.onnx",
+      "sha256": "54c461f2ee5a9293cf82c0ec11c64dba4743a40cf0dd7973a716cd34f087bba6",
+      "task": "detect",
+      "format": "onnx",
+      "engine": "ONNX Runtime",
+      "input_size": 640,
+      "checkpoint_ultralytics_version": null,
+      "recommended": false,
+      "classes": [
+        {"id": 0, "name": "with_mask", "label_zh": "已佩戴口罩", "semantic_id": 0},
+        {"id": 1, "name": "without_mask", "label_zh": "未佩戴口罩", "semantic_id": 1},
+        {"id": 2, "name": "mask_weared_incorrect", "label_zh": "佩戴不规范", "semantic_id": 2}
+      ]
+    },
+    {
       "id": "baseline_onnx",
       "label": "开源二分类基线 ONNX",
       "short_label": "开源 ONNX",

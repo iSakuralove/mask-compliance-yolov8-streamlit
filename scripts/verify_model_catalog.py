@@ -52,7 +52,7 @@ def main() -> None:
 
     expected_ids = {profile.model_id for profile in catalog.profiles}
     checks = {
-        "six_catalog_profiles": len(records) == 6 and {item["model_id"] for item in records} == expected_ids,
+        "eight_catalog_profiles": len(records) == 8 and {item["model_id"] for item in records} == expected_ids,
         "all_weights_loaded": all(item["input_shape"] == [1, 3, 640, 640] for item in records),
         "all_results_use_three_semantics": all(
             set(item["summary"]) == {"total", "with_mask", "without_mask", "mask_weared_incorrect"}

@@ -131,10 +131,17 @@ svg { flex-shrink: 0; }
 .app-header { height: 92px; background: var(--background); padding: var(--space-6) var(--workspace-gutter); display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); }
 .app-header p { font-size: var(--text-label); color: var(--muted); margin-top: 2px; }
 .header-status { display: flex; align-items: center; gap: var(--space-3); }
+.runtime-switcher, .browser-model-source { display: inline-flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; white-space: nowrap; }
+.runtime-switcher select, .browser-model-source select { height: 30px; color: var(--ink); padding: 5px 26px 5px 9px; }
 .model-switcher { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; white-space: nowrap; }
 .model-switcher select { min-width: 184px; height: 30px; color: var(--ink); padding: 5px 28px 5px 10px; }
 .model-switch-spinner { color: var(--blue); animation: spin .8s linear infinite; }
 .header-retry { background: var(--surface); padding: 8px; border-radius: 6px; color: var(--blue); }
+.browser-model-source { gap: 6px; }
+.browser-model-source label { display: inline-flex; align-items: center; gap: 6px; }
+.browser-file-button { display: inline-flex; align-items: center; gap: 5px; height: 30px; padding: 0 9px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--blue-text); font-size: 11px; }
+.browser-file-button:hover { background: var(--blue-soft); }
+.browser-model-source small { max-width: 120px; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
 main { padding: var(--space-7) var(--workspace-gutter) var(--workspace-gutter); outline: 0; }
 .panel { border: 1px solid var(--line); background: var(--background); border-radius: 13px; }
 .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
@@ -412,6 +419,8 @@ select { background: #fff; border: 1px solid var(--line); border-radius: 7px; co
   .app-header { padding-left: 24px; padding-right: 24px; }
   main { padding-left: 24px; padding-right: 24px; }
   .source-toolbar { gap: 12px; }
+  .header-status { flex-wrap: wrap; justify-content: flex-end; }
+  .runtime-switcher, .model-switcher, .browser-model-source { font-size: 10px; }
   .source-name { min-width: 0; max-width: 35%; }
   .source-toolbar > .tone-neutral { display: none; }
   .image-grid, .media-grid { grid-template-columns: minmax(0, 1fr); }
@@ -451,6 +460,8 @@ select { background: #fff; border: 1px solid var(--line); border-radius: 7px; co
   h1 { font-size: 20px; }
   .app-header p { font-size: 10px; max-width: 210px; }
   .header-status { flex-direction: column; gap: 4px; }
+  .runtime-switcher, .model-switcher, .browser-model-source { width: 100%; justify-content: flex-end; }
+  .runtime-switcher select, .browser-model-source select { min-width: 0; max-width: 168px; }
   .model-switcher { width: 100%; justify-content: flex-end; }
   .model-switcher select { min-width: 0; max-width: 168px; }
   .header-status .status-badge { font-size: 9px; padding: 3px 8px; min-height: 22px; }

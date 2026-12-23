@@ -31,7 +31,10 @@ FILES = {
     "demo_nomask_man": "demo_nomask_man.jpg",
     "demo_nomask_woman": "demo_nomask_woman.jpg",
 }
-MODEL_IDS = {"unified_pt", "unified_onnx", "baseline_pt", "original_7cls_pt"}
+MODEL_IDS = {
+    "unified_pt", "unified_onnx", "baseline_onnx", "original_7cls_onnx",
+    "baseline_pt", "original_7cls_pt",
+}
 
 
 def response_summary(response: httpx.Response) -> dict:
@@ -73,7 +76,7 @@ def main() -> None:
             "model_ids": [item.get("model_id") for item in model_options.get("models", [])],
             "class_counts": {item.get("model_id"): item.get("class_count") for item in model_options.get("models", [])},
         }
-        records["checks"]["four_verified_models_listed"] = (
+        records["checks"]["six_verified_models_listed"] = (
             set(records["model_catalog"]["model_ids"]) == MODEL_IDS
             and all(item.get("available") for item in model_options.get("models", []))
         )

@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Camera, Check, Image, Power, RotateCcw, ShieldCheck } from 'lucide-react'
 import { useCamera } from '@/hooks/useCamera'
 import { captureFrame } from '@/lib/media'
-import { api, errorMessage } from '@/lib/api'
-import type { ModelInfo, Prediction, Thresholds } from '@/lib/types'
+import { errorMessage } from '@/lib/api'
+import type { InferenceClient, ModelInfo, Prediction, Thresholds } from '@/lib/types'
 import { Badge, CompleteBadge, ErrorBanner, Loading } from '@/components/Status'
 import { ClassCounts, DetectionDetails, ModelCard, ResultDownloads, ResultTiming } from '@/components/DetectionSummary'
 import { DetectionImage } from '@/components/DetectionImage'
@@ -15,9 +15,10 @@ interface Props {
   thresholds: Thresholds
   onThresholds: (value: Thresholds) => void
   ready: boolean
+  client: InferenceClient
 }
 
-export default function CameraPage({ model, thresholds, onThresholds, ready }: Props) {
+export default function CameraPage({ model, thresholds, onThresholds, ready, client }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const camera = useCamera(videoRef)
   const controllerRef = useRef<AbortController | null>(null)
@@ -34,7 +35,7 @@ export default function CameraPage({ model, thresholds, onThresholds, ready }: P
     setResult(null)
     setViewOriginal(false)
     setError('')
-  }, [model?.model_id])
+  }, [client, model?.model_id])
 
   const capture = async () => {
     if (!videoRef.current || camera.status !== 'ready' || busy) return
@@ -47,7 +48,7 @@ export default function CameraPage({ model, thresholds, onThresholds, ready }: P
     setResult(null)
     try {
       const frame = await captureFrame(videoRef.current)
-      const detected = await api.predictFile(frame, thresholds, controller.signal)
+      const detected = await client.predictFile(frame, thresholds, controller.signal, 'camera')
       if (!controller.signal.aborted) setResult(detected)
     } catch (error) {
       if (!controller.signal.aborted) setError(errorMessage(error))

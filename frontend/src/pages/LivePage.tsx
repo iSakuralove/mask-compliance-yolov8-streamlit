@@ -5,7 +5,7 @@ import { useFrameStream } from '@/hooks/useFrameStream'
 import { mediaTime } from '@/lib/media'
 import { errorMessage } from '@/lib/api'
 import { milliseconds } from '@/lib/classes'
-import type { ModelInfo, Thresholds } from '@/lib/types'
+import type { InferenceClient, ModelInfo, Thresholds } from '@/lib/types'
 import { Badge, ErrorBanner, Loading } from '@/components/Status'
 import { ClassCounts, DetectionDetails, ResultDownloads } from '@/components/DetectionSummary'
 import { ThresholdControls } from '@/components/ThresholdControls'
@@ -16,13 +16,14 @@ interface Props {
   thresholds: Thresholds
   onThresholds: (value: Thresholds) => void
   ready: boolean
+  client: InferenceClient
 }
 
-export default function LivePage({ model, thresholds, onThresholds, ready }: Props) {
+export default function LivePage({ model, thresholds, onThresholds, ready, client }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const camera = useCamera(videoRef)
-  const stream = useFrameStream(videoRef, thresholds)
+  const stream = useFrameStream(videoRef, thresholds, client)
   const [source, setSource] = useState<'none' | 'video' | 'camera'>('none')
   const [videoFile, setVideoFile] = useState<File | null>(null)
   const [videoUrl, setVideoUrl] = useState('')
@@ -49,7 +50,7 @@ export default function LivePage({ model, thresholds, onThresholds, ready }: Pro
       }
     }, 0)
     return () => window.clearTimeout(timer)
-  }, [model?.model_id])
+  }, [client, model?.model_id])
 
   useEffect(() => {
     if (!videoFile) { setVideoUrl(''); return }

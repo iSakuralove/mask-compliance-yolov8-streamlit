@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ImagePlus, RefreshCw, Upload } from 'lucide-react'
 import { api, errorMessage } from '@/lib/api'
-import type { ModelInfo, Prediction, Sample, Thresholds } from '@/lib/types'
+import type { InferenceClient, ModelInfo, Prediction, Sample, Thresholds } from '@/lib/types'
 import { Badge, CompleteBadge, ErrorBanner, Loading } from '@/components/Status'
 import { ClassCounts, DetectionDetails, ModelCard, ResultDownloads, ResultTiming, SummaryMetrics } from '@/components/DetectionSummary'
 import { ThresholdControls } from '@/components/ThresholdControls'
@@ -16,9 +16,10 @@ interface Props {
   thresholds: Thresholds
   onThresholds: (value: Thresholds) => void
   ready: boolean
+  client: InferenceClient
 }
 
-export default function ImagePage({ model, thresholds, onThresholds, ready }: Props) {
+export default function ImagePage({ model, thresholds, onThresholds, ready, client }: Props) {
   const [samples, setSamples] = useState<Sample[]>([])
   const [source, setSource] = useState<Source | null>(null)
   const [preview, setPreview] = useState('')
@@ -53,21 +54,27 @@ export default function ImagePage({ model, thresholds, onThresholds, ready }: Pr
   }, [source])
 
   useEffect(() => {
-    if (!ready || !source) return
+    if (!source) return
+    if (!ready) {
+      setBusy(false)
+      setError('')
+      setResult(null)
+      return
+    }
     const controller = new AbortController()
     setBusy(true)
     setError('')
     setResult(null)
     const timer = setTimeout(() => {
       const task = source.type === 'sample'
-        ? api.predictSample(source.sample.id, thresholds, controller.signal)
-        : api.predictFile(source.file, thresholds, controller.signal)
+        ? client.predictSample(source.sample.id, thresholds, controller.signal)
+        : client.predictFile(source.file, thresholds, controller.signal, 'image')
       task.then(result => { if (!controller.signal.aborted) setResult(result) })
         .catch(error => { if (!controller.signal.aborted) setError(errorMessage(error)) })
         .finally(() => { if (!controller.signal.aborted) setBusy(false) })
     }, 350)
     return () => { clearTimeout(timer); controller.abort() }
-  }, [source, thresholds.conf, thresholds.iou, ready, retry, model?.model_id])
+  }, [client, source, thresholds.conf, thresholds.iou, ready, retry, model?.model_id])
 
   const chooseFile = (file?: File) => {
     if (!file) return

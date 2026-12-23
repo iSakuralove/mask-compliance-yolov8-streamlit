@@ -1,5 +1,5 @@
 import { CLASSES } from './classes'
-import type { EvaluationData, ModelInfo, ModelOption, Prediction, Sample, Thresholds } from './types'
+import type { EvaluationData, InferenceSource, ModelInfo, ModelOption, Prediction, Sample, Thresholds } from './types'
 
 export class ApiError extends Error {
   constructor(message: string, public code: string, public requestId?: string) {
@@ -57,6 +57,7 @@ async function prediction(path: string, options: RequestInit): Promise<Predictio
 }
 
 export const api = {
+  kind: 'server' as const,
   health: (signal?: AbortSignal) => request<{ status: 'ready'; model: ModelInfo }>('/health', { signal }),
   models: (signal?: AbortSignal) => request<{ active_model_id: string; models: ModelOption[] }>('/models', { signal }),
   selectModel: (modelId: string, signal?: AbortSignal) => request<{ active_model_id: string; model: ModelInfo; models: ModelOption[] }>('/model/select', {
@@ -67,7 +68,7 @@ export const api = {
   predictSample: (id: string, thresholds: Thresholds, signal?: AbortSignal) => prediction(`/samples/${encodeURIComponent(id)}/predict`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(thresholds), signal,
   }),
-  predictFile: (file: Blob, thresholds: Thresholds, signal?: AbortSignal) => {
+  predictFile: (file: Blob, thresholds: Thresholds, signal?: AbortSignal, _source?: InferenceSource) => {
     const form = new FormData()
     form.append('file', file, file instanceof File ? file.name : 'capture.jpg')
     form.append('conf', String(thresholds.conf))
@@ -75,6 +76,19 @@ export const api = {
     form.append('include_original', 'true')
     return prediction('/predict/file', { method: 'POST', body: form, signal })
   },
+  browserTelemetry: (payload: {
+    model_id: string
+    source: InferenceSource
+    execution_provider: 'webgpu' | 'wasm'
+    success: boolean
+    inference_ms: number
+    total_ms: number
+    image_width: number
+    image_height: number
+    error_code?: string
+  }) => request<{ accepted: boolean; request_id: string }>('/telemetry/browser-inference', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+  }),
 }
 
 export function errorMessage(error: unknown): string {

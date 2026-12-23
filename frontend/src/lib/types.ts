@@ -1,5 +1,8 @@
 export type ClassName = 'with_mask' | 'without_mask' | 'mask_weared_incorrect'
 export type PageId = 'image' | 'camera' | 'live' | 'evaluation'
+export type InferenceMode = 'server' | 'browser'
+export type BrowserExecutionProvider = 'webgpu' | 'wasm'
+export type InferenceSource = 'image' | 'camera' | 'video'
 
 export interface Thresholds {
   conf: number
@@ -33,7 +36,10 @@ export interface ModelOption {
   short_label: string
   description: string
   weights_filename: string
+  weights_url: string
+  sha256: string
   model_format: 'pt' | 'onnx'
+  browser_supported: boolean
   engine: string
   input_size: number
   class_count: number
@@ -44,12 +50,20 @@ export interface ModelOption {
   active?: boolean
 }
 
+export interface InferenceClient {
+  kind: InferenceMode
+  predictFile: (file: Blob, thresholds: Thresholds, signal?: AbortSignal, source?: InferenceSource) => Promise<Prediction>
+  predictSample: (id: string, thresholds: Thresholds, signal?: AbortSignal) => Promise<Prediction>
+}
+
 export interface Detection {
   class_id: 0 | 1 | 2
   class_name: ClassName
   label_zh: string
   confidence: number
   bbox: [number, number, number, number]
+  raw_class_id?: number
+  raw_class_name?: string
 }
 
 export interface Summary extends Record<ClassName, number> {

@@ -40,6 +40,47 @@
       ]
     },
     {
+      "id": "baseline_onnx",
+      "label": "开源二分类基线 ONNX",
+      "short_label": "开源 ONNX",
+      "description": "重训前的 YOLOv8s 二分类 ONNX 权重，未包含佩戴不规范类别。",
+      "weights_path": "../Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/model/yolov8s_mask_best.onnx",
+      "sha256": "920ad0ad03a3b323906669298db5e09413a1c46dead2144a439fe9c2f015d03c",
+      "task": "detect",
+      "format": "onnx",
+      "engine": "ONNX Runtime",
+      "input_size": 640,
+      "checkpoint_ultralytics_version": null,
+      "recommended": false,
+      "classes": [
+        {"id": 0, "name": "Mask", "label_zh": "口罩", "semantic_id": 0},
+        {"id": 1, "name": "No Mask", "label_zh": "未戴口罩", "semantic_id": 1}
+      ]
+    },
+    {
+      "id": "original_7cls_onnx",
+      "label": "原仓库七分类基线 ONNX",
+      "short_label": "原仓库 ONNX",
+      "description": "原仓库 YOLOv8n 七分类 ONNX 权重，原始口罩类型映射到三种合规语义。",
+      "weights_path": "../Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/model/face_mask_model.onnx",
+      "sha256": "edce7ad4cbc16b82a462eb7f2cc29f610449185c854a92794827715faaee306c",
+      "task": "detect",
+      "format": "onnx",
+      "engine": "ONNX Runtime",
+      "input_size": 640,
+      "checkpoint_ultralytics_version": null,
+      "recommended": false,
+      "classes": [
+        {"id": 0, "name": "cloth", "label_zh": "布口罩", "semantic_id": 0},
+        {"id": 1, "name": "kn95", "label_zh": "KN95", "semantic_id": 0},
+        {"id": 2, "name": "mask_weared_incorrect", "label_zh": "佩戴不规范", "semantic_id": 2},
+        {"id": 3, "name": "n95", "label_zh": "N95", "semantic_id": 0},
+        {"id": 4, "name": "surgical", "label_zh": "医用外科口罩", "semantic_id": 0},
+        {"id": 5, "name": "with_mask", "label_zh": "已佩戴口罩", "semantic_id": 0},
+        {"id": 6, "name": "without_mask", "label_zh": "未佩戴口罩", "semantic_id": 1}
+      ]
+    },
+    {
       "id": "baseline_pt",
       "label": "开源二分类基线",
       "short_label": "开源基线",

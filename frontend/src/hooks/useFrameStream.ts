@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { captureFrame, blobBase64 } from '@/lib/media'
 import { errorMessage, validatePrediction } from '@/lib/api'
-import type { Prediction, Thresholds } from '@/lib/types'
+import type { InferenceClient, Prediction, Thresholds } from '@/lib/types'
 
 type StreamStatus = 'idle' | 'connecting' | 'running' | 'paused' | 'error'
 
-export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thresholds: Thresholds) {
+export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thresholds: Thresholds, client: InferenceClient) {
   const [status, setStatus] = useState<StreamStatus>('idle')
   const [result, setResult] = useState<Prediction | null>(null)
   const [error, setError] = useState('')
@@ -15,6 +15,7 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
   const epoch = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const inferenceAbort = useRef<AbortController | null>(null)
   const thresholdsRef = useRef(thresholds)
   thresholdsRef.current = thresholds
 
@@ -22,6 +23,8 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
     epoch.current += 1
     if (timer.current) clearTimeout(timer.current)
     if (timeout.current) clearTimeout(timeout.current)
+    inferenceAbort.current?.abort()
+    inferenceAbort.current = null
     timer.current = null
     timeout.current = null
     const socket = socketRef.current
@@ -56,8 +59,6 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
     setFps(null)
     setFrames(0)
     setStatus('connecting')
-    const socket = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/api/v1/stream`)
-    socketRef.current = socket
     let frameId = 0
     let pendingId = -1
     let completed = 0
@@ -72,6 +73,42 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
       setFps(null)
       setError(message)
     }
+
+    if (client.kind === 'browser') {
+      setStatus('running')
+      started = performance.now()
+      const sendLocalFrame = async () => {
+        const video = videoRef.current
+        if (current !== epoch.current || !video || video.paused || video.ended) {
+          if (current === epoch.current) stop('paused')
+          return
+        }
+        const controller = new AbortController()
+        inferenceAbort.current = controller
+        try {
+          const frame = await captureFrame(video)
+          if (current !== epoch.current) return
+          sentAt = performance.now()
+          const detected = await client.predictFile(frame, thresholdsRef.current, controller.signal, 'video')
+          if (current !== epoch.current) return
+          const now = performance.now()
+          completed += 1
+          setResult({ ...detected, client_elapsed_ms: now - sentAt })
+          setFrames(completed)
+          setFps(completed * 1000 / Math.max(1, now - started))
+          timer.current = setTimeout(() => { void sendLocalFrame() }, Math.max(0, 100 - (now - sentAt)))
+        } catch (error) {
+          if (current === epoch.current && !(error instanceof DOMException && error.name === 'AbortError')) fail(errorMessage(error))
+        } finally {
+          if (inferenceAbort.current === controller) inferenceAbort.current = null
+        }
+      }
+      void sendLocalFrame()
+      return
+    }
+
+    const socket = new WebSocket(`${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/api/v1/stream`)
+    socketRef.current = socket
 
     const sendFrame = async () => {
       const video = videoRef.current
@@ -127,7 +164,7 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
     }
     socket.onerror = () => fail('实时服务连接失败，请检查后端运行状态后重试。')
     socket.onclose = () => fail('实时连接已断开，请重新开始检测。')
-  }, [release, stop, videoRef])
+  }, [client, release, stop, videoRef])
 
   useEffect(() => release, [release])
   return { status, result, error, fps, frames, start, stop, reset }

@@ -26,7 +26,7 @@ from mask_detection.errors import (
 
 from .errors import APIError, error_body
 from .evaluation import EvaluationRepository
-from .schemas import FrameMessage, ModelSelection, PredictParameters, PredictionDTO
+from .schemas import BrowserInferenceTelemetry, FrameMessage, ModelSelection, PredictParameters, PredictionDTO
 from .settings import LEGACY_APP, Settings
 
 LOGGER = logging.getLogger(__name__)
@@ -133,6 +133,23 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "models": await anyio.to_thread.run_sync(gateway.model_options),
         }
 
+    @application.get("/api/v1/models/{model_id}/weights")
+    async def model_weights(model_id: str, request: Request):
+        gateway = request.app.state.gateway
+        try:
+            profile = gateway.catalog.get(model_id)
+        except ModelContractError as exc:
+            raise APIError("model_not_found", f"没有找到模型 {model_id!r}。", 404) from exc
+        if profile.model_format != "onnx":
+            raise APIError("browser_model_unsupported", "浏览器本地推理只支持 ONNX 模型。", 409)
+        profile.verify_weights()
+        return FileResponse(
+            profile.weights_path,
+            media_type="application/octet-stream",
+            filename=profile.weights_path.name,
+            headers={"Cache-Control": "public, max-age=3600"},
+        )
+
     @application.post("/api/v1/model/select")
     async def select_model(selection: ModelSelection, request: Request):
         gateway = request.app.state.gateway
@@ -149,6 +166,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "model": {**info.to_dict(), "classes": gateway.active_profile.to_dict()["classes"]},
             "models": await anyio.to_thread.run_sync(gateway.model_options),
         }
+
+    @application.post("/api/v1/telemetry/browser-inference", status_code=202)
+    async def browser_inference_telemetry(event: BrowserInferenceTelemetry, request: Request):
+        LOGGER.info(
+            "browser_inference telemetry request_id=%s payload=%s",
+            request.state.request_id,
+            event.model_dump_json(exclude_none=True),
+        )
+        return {"accepted": True, "request_id": request.state.request_id}
 
     @application.get("/api/v1/samples")
     async def samples():

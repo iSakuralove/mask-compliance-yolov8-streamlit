@@ -131,7 +131,7 @@ def check_controls(page: Page, base_url: str, checks: dict) -> None:
     checks["keyboard_threshold_reaches_inference"] = True
 
     model_selector = page.get_by_label("选择推理模型")
-    expect(model_selector.locator("option")).to_have_count(4)
+    expect(model_selector.locator("option")).to_have_count(6)
     with page.expect_response(lambda response: response.url.endswith("/api/v1/model/select"), timeout=TIMEOUT) as selected:
         model_selector.select_option("unified_onnx")
     assert selected.value.ok

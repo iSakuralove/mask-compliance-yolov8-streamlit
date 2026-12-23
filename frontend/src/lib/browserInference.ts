@@ -1,0 +1,468 @@
+import { api, ApiError, validatePrediction } from './api'
+import { CLASSES } from './classes'
+import type {
+  BrowserExecutionProvider,
+  Detection,
+  EncodedImage,
+  InferenceSource,
+  ModelInfo,
+  ModelOption,
+  Prediction,
+  Thresholds,
+} from './types'
+
+const MAX_IMAGE_PIXELS = 25_000_000
+const MAX_DETECTIONS = 300
+
+type ModelSource =
+  | { kind: 'server'; url: string }
+  | { kind: 'local'; file: File }
+
+type OrtModule = typeof import('onnxruntime-web')
+
+interface Candidate {
+  rawClassId: number
+  confidence: number
+  bbox: [number, number, number, number]
+}
+
+interface BrowserRuntime {
+  provider: BrowserExecutionProvider
+  model: ModelInfo
+}
+
+function requestId(): string {
+  return globalThis.crypto?.randomUUID?.() ?? `browser-${Date.now()}-${Math.random().toString(16).slice(2)}`
+}
+
+function errorCode(error: unknown): string {
+  return error instanceof ApiError ? error.code : 'browser_inference_failed'
+}
+
+function errorText(error: unknown): string {
+  if (error instanceof ApiError) return error.message
+  if (error instanceof Error) return error.message
+  return '浏览器本地推理失败，请重试。'
+}
+
+async function sha256(buffer: ArrayBuffer): Promise<string> {
+  if (!globalThis.crypto?.subtle) {
+    throw new ApiError('浏览器本地模型校验需要 HTTPS 或 localhost。', 'browser_secure_context_required')
+  }
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', buffer)
+  return Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, '0')).join('')
+}
+
+export async function identifyLocalModel(file: File, models: ModelOption[]): Promise<ModelOption> {
+  if (!file.name.toLowerCase().endsWith('.onnx') || file.size === 0) {
+    throw new ApiError('请选择有效的 ONNX 模型文件。', 'invalid_browser_model')
+  }
+  const buffer = await file.arrayBuffer()
+  const digest = await sha256(buffer)
+  const profile = models.find(model => model.model_format === 'onnx' && model.sha256 === digest)
+  if (!profile) {
+    throw new ApiError('本地模型未匹配模型目录中的 SHA-256，无法保证类别与 640 输入契约。', 'browser_model_unverified')
+  }
+  return profile
+}
+
+function browserModelInfo(profile: ModelOption, provider: BrowserExecutionProvider): ModelInfo {
+  const rawClassNames = Object.fromEntries(profile.classes.map(item => [String(item.id), item.name]))
+  const semanticNames = Object.fromEntries(CLASSES.map(item => [String(item.id), item.name]))
+  return {
+    model_id: profile.model_id,
+    display_name: profile.label,
+    engine: 'ONNX Runtime Web',
+    class_count: profile.class_count,
+    contract_id: profile.model_id,
+    weights_path: profile.weights_filename,
+    sha256: profile.sha256,
+    task: 'detect',
+    model_format: 'onnx',
+    input_shape: [1, 3, profile.input_size, profile.input_size],
+    device: provider,
+    device_name: provider === 'webgpu' ? '浏览器 WebGPU' : '浏览器 WASM CPU',
+    checkpoint_ultralytics_version: null,
+    runtime_ultralytics_version: 'n/a',
+    runtime_torch_version: 'n/a',
+    runtime_python_version: 'n/a',
+    class_names: semanticNames,
+    raw_class_names: rawClassNames,
+  }
+}
+
+function supportsWebGpu(): boolean {
+  if (!globalThis.isSecureContext) return false
+  const navigatorWithGpu = globalThis.navigator as Navigator & { gpu?: unknown }
+  return Boolean(navigatorWithGpu.gpu)
+}
+
+async function loadOrt(): Promise<OrtModule> {
+  return import('onnxruntime-web/webgpu')
+}
+
+function configureOrt(ort: OrtModule): void {
+  const runtimePath = new URL('/ort-runtime/', window.location.href).toString()
+  ort.env.wasm.wasmPaths = runtimePath
+  ort.env.wasm.numThreads = globalThis.crossOriginIsolated
+    ? Math.min(4, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2)))
+    : 1
+}
+
+async function loadSession(
+  ort: OrtModule,
+  modelBuffer: ArrayBuffer,
+): Promise<{ session: import('onnxruntime-web').InferenceSession; provider: BrowserExecutionProvider }> {
+  if (supportsWebGpu()) {
+    try {
+      const navigatorWithGpu = globalThis.navigator as Navigator & {
+        gpu?: { requestAdapter: () => Promise<unknown> }
+      }
+      if (await navigatorWithGpu.gpu?.requestAdapter()) {
+        const session = await ort.InferenceSession.create(modelBuffer, {
+          executionProviders: ['webgpu'],
+          graphOptimizationLevel: 'all',
+        })
+        return { session, provider: 'webgpu' }
+      }
+    } catch {
+      // A browser can expose WebGPU while the adapter or one of the model
+      // operators is unavailable. The WASM CPU path remains the valid fallback.
+    }
+  }
+  const session = await ort.InferenceSession.create(modelBuffer, {
+    executionProviders: ['wasm'],
+    graphOptimizationLevel: 'all',
+  })
+  return { session, provider: 'wasm' }
+}
+
+function validateSession(
+  session: import('onnxruntime-web').InferenceSession,
+  profile: ModelOption,
+): void {
+  const input = session.inputMetadata[0]
+  const output = session.outputMetadata[0]
+  if (!input?.isTensor || !output?.isTensor) {
+    throw new ApiError('浏览器模型输入输出必须是张量。', 'browser_model_contract_error')
+  }
+  const inputShape = input.shape
+  if (session.inputNames.length !== 1 || !inputShape || inputShape.length !== 4 ||
+      inputShape.some((value, index) => index === 0 ? value !== 1 : index === 1 ? value !== 3 : value !== profile.input_size)) {
+    throw new ApiError('浏览器模型输入不符合固定的 1×3×640×640 契约。', 'browser_model_contract_error')
+  }
+  const outputShape = output.shape
+  if (outputShape.length !== 3 || outputShape[0] !== 1 ||
+      outputShape[1] !== 4 + profile.classes.length || outputShape[2] !== 8400) {
+    throw new ApiError('浏览器模型输出不符合 YOLOv8 检测契约。', 'browser_model_contract_error')
+  }
+}
+
+function decodeOutput(
+  data: ArrayLike<number>,
+  dims: readonly (number | string)[],
+  profile: ModelOption,
+  imageWidth: number,
+  imageHeight: number,
+  scale: number,
+  padX: number,
+  padY: number,
+  confThreshold: number,
+  iouThreshold: number,
+): Detection[] {
+  const channels = Number(dims[1])
+  const candidates = Number(dims[2])
+  const expectedChannels = 4 + profile.classes.length
+  if (dims.length !== 3 || Number(dims[0]) !== 1 || channels !== expectedChannels || candidates !== 8400) {
+    throw new ApiError('浏览器模型输出张量与模型目录不一致。', 'browser_model_contract_error')
+  }
+  const rawCandidates: Candidate[] = []
+  const read = (channel: number, index: number) => Number(data[channel * candidates + index])
+  for (let index = 0; index < candidates; index += 1) {
+    let rawClassId = 0
+    let confidence = read(4, index)
+    for (let classId = 1; classId < profile.classes.length; classId += 1) {
+      const score = read(4 + classId, index)
+      if (score > confidence) {
+        confidence = score
+        rawClassId = classId
+      }
+    }
+    if (!Number.isFinite(confidence) || confidence < confThreshold) continue
+    const centerX = read(0, index)
+    const centerY = read(1, index)
+    const boxWidth = read(2, index)
+    const boxHeight = read(3, index)
+    const x1 = Math.max(0, Math.min(imageWidth, (centerX - boxWidth / 2 - padX) / scale))
+    const y1 = Math.max(0, Math.min(imageHeight, (centerY - boxHeight / 2 - padY) / scale))
+    const x2 = Math.max(0, Math.min(imageWidth, (centerX + boxWidth / 2 - padX) / scale))
+    const y2 = Math.max(0, Math.min(imageHeight, (centerY + boxHeight / 2 - padY) / scale))
+    if (x1 >= x2 || y1 >= y2) continue
+    rawCandidates.push({ rawClassId, confidence, bbox: [x1, y1, x2, y2] })
+  }
+  rawCandidates.sort((left, right) => right.confidence - left.confidence)
+
+  const selected: Candidate[] = []
+  for (const candidate of rawCandidates) {
+    const [x1, y1, x2, y2] = candidate.bbox
+    const area = (x2 - x1) * (y2 - y1)
+    const overlaps = selected.some(existing => {
+      if (existing.rawClassId !== candidate.rawClassId) return false
+      const [ex1, ey1, ex2, ey2] = existing.bbox
+      const intersection = Math.max(0, Math.min(x2, ex2) - Math.max(x1, ex1)) * Math.max(0, Math.min(y2, ey2) - Math.max(y1, ey1))
+      const union = area + (ex2 - ex1) * (ey2 - ey1) - intersection
+      return union > 0 && intersection / union > iouThreshold
+    })
+    if (!overlaps) selected.push(candidate)
+    if (selected.length >= MAX_DETECTIONS) break
+  }
+
+  return selected.map(candidate => {
+    const profileClass = profile.classes[candidate.rawClassId]
+    const semantic = CLASSES[profileClass.semantic_id]
+    return {
+      class_id: semantic.id,
+      class_name: semantic.name,
+      label_zh: semantic.label,
+      confidence: candidate.confidence,
+      bbox: candidate.bbox,
+      raw_class_id: candidate.rawClassId,
+      raw_class_name: profileClass.name,
+    }
+  })
+}
+
+function drawImages(
+  bitmap: ImageBitmap,
+  detections: Detection[],
+  width: number,
+  height: number,
+): { annotation: EncodedImage; original: EncodedImage } {
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext('2d')
+  if (!context) throw new ApiError('浏览器无法创建标注画布。', 'browser_canvas_unavailable')
+  context.drawImage(bitmap, 0, 0, width, height)
+  context.lineWidth = Math.max(2, Math.min(6, Math.round(Math.max(width, height) / 400)))
+  context.font = `${Math.max(12, Math.round(Math.max(width, height) / 55))}px sans-serif`
+  context.textBaseline = 'top'
+  for (const detection of detections) {
+    const [x1, y1, x2, y2] = detection.bbox
+    const color = CLASSES[detection.class_id].color
+    const resolvedColor = color.startsWith('var(') ? ({
+      'var(--green)': '#1aa36e', 'var(--red)': '#e53045', 'var(--amber)': '#f09114',
+    } as Record<string, string>)[color] ?? '#1c6bdb' : color
+    const label = `${detection.label_zh} ${(detection.confidence * 100).toFixed(1)}%`
+    context.strokeStyle = resolvedColor
+    context.fillStyle = resolvedColor
+    context.strokeRect(x1, y1, x2 - x1, y2 - y1)
+    const textWidth = context.measureText(label).width
+    const textHeight = Math.max(18, Math.round(Math.max(width, height) / 45))
+    context.fillRect(x1, Math.max(0, y1 - textHeight), textWidth + 10, textHeight)
+    context.fillStyle = '#ffffff'
+    context.fillText(label, x1 + 5, Math.max(0, y1 - textHeight + 2))
+  }
+  return {
+    annotation: { mime_type: 'image/png', data_url: canvas.toDataURL('image/png'), filename: 'mask_detection_browser.png' },
+    original: { mime_type: 'image/png', data_url: (() => {
+      context.clearRect(0, 0, width, height)
+      context.drawImage(bitmap, 0, 0, width, height)
+      return canvas.toDataURL('image/png')
+    })(), filename: 'original_browser.png' },
+  }
+}
+
+function summary(detections: Detection[]) {
+  const counts = { with_mask: 0, without_mask: 0, mask_weared_incorrect: 0 }
+  for (const detection of detections) counts[detection.class_name] += 1
+  return { total: detections.length, ...counts }
+}
+
+export class BrowserInferenceClient {
+  readonly kind = 'browser' as const
+  private session: import('onnxruntime-web').InferenceSession | null = null
+  private ort: OrtModule | null = null
+  private provider: BrowserExecutionProvider | null = null
+  private readonly profile: ModelOption
+  private readonly source: ModelSource
+  private runtime: BrowserRuntime | null = null
+
+  constructor(profile: ModelOption, source: ModelSource) {
+    this.profile = profile
+    this.source = source
+  }
+
+  async load(): Promise<BrowserRuntime> {
+    if (this.runtime && this.session) return this.runtime
+    const ort = await loadOrt()
+    configureOrt(ort)
+    let buffer: ArrayBuffer
+    if (this.source.kind === 'local') {
+      buffer = await this.source.file.arrayBuffer()
+    } else {
+      const response = await fetch(this.source.url)
+      if (!response.ok) throw new ApiError('服务端模型文件读取失败，请检查模型目录和后端状态。', 'browser_model_unavailable')
+      buffer = await response.arrayBuffer()
+    }
+    const digest = await sha256(buffer)
+    if (digest !== this.profile.sha256) {
+      throw new ApiError('模型文件 SHA-256 与目录不一致，已停止浏览器加载。', 'browser_model_unverified')
+    }
+    const loaded = await loadSession(ort, buffer)
+    validateSession(loaded.session, this.profile)
+    this.ort = ort
+    this.session = loaded.session
+    this.provider = loaded.provider
+    this.runtime = { provider: loaded.provider, model: browserModelInfo(this.profile, loaded.provider) }
+    return this.runtime
+  }
+
+  get runtimeInfo(): BrowserRuntime | null {
+    return this.runtime
+  }
+
+  async dispose(): Promise<void> {
+    const session = this.session
+    this.session = null
+    this.runtime = null
+    this.provider = null
+    this.ort = null
+    if (session) await session.release()
+  }
+
+  private async predictBlob(
+    file: Blob,
+    thresholds: Thresholds,
+    signal: AbortSignal | undefined,
+    source: InferenceSource,
+  ): Promise<Prediction> {
+    if (!this.session || !this.ort || !this.provider || !this.runtime) await this.load()
+    if (!this.session || !this.ort || !this.provider || !this.runtime) {
+      throw new ApiError('浏览器模型尚未准备好。', 'browser_model_not_ready')
+    }
+    if (signal?.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
+    const started = performance.now()
+    let bitmap: ImageBitmap | null = null
+    let width = 0
+    let height = 0
+    try {
+      bitmap = await createImageBitmap(file)
+      width = bitmap.width
+      height = bitmap.height
+      if (!width || !height || width * height > MAX_IMAGE_PIXELS) {
+        throw new ApiError('图片像素数超过 2500 万限制。', 'image_too_large')
+      }
+      const inputSize = this.profile.input_size
+      const scale = Math.min(inputSize / width, inputSize / height)
+      const resizedWidth = Math.max(1, Math.round(width * scale))
+      const resizedHeight = Math.max(1, Math.round(height * scale))
+      const padX = Math.floor((inputSize - resizedWidth) / 2)
+      const padY = Math.floor((inputSize - resizedHeight) / 2)
+      const canvas = document.createElement('canvas')
+      canvas.width = inputSize
+      canvas.height = inputSize
+      const context = canvas.getContext('2d', { willReadFrequently: true })
+      if (!context) throw new ApiError('浏览器无法创建预处理画布。', 'browser_canvas_unavailable')
+      context.fillStyle = 'rgb(114, 114, 114)'
+      context.fillRect(0, 0, inputSize, inputSize)
+      context.drawImage(bitmap, padX, padY, resizedWidth, resizedHeight)
+      const pixels = context.getImageData(0, 0, inputSize, inputSize).data
+      const input = new Float32Array(3 * inputSize * inputSize)
+      const plane = inputSize * inputSize
+      for (let index = 0; index < plane; index += 1) {
+        const pixel = index * 4
+        input[index] = pixels[pixel] / 255
+        input[plane + index] = pixels[pixel + 1] / 255
+        input[plane * 2 + index] = pixels[pixel + 2] / 255
+      }
+      const preprocessed = performance.now()
+      if (signal?.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
+      const inputName = this.session.inputNames[0]
+      const outputName = this.session.outputNames[0]
+      const tensor = new this.ort.Tensor('float32', input, [1, 3, inputSize, inputSize])
+      const outputs = await this.session.run({ [inputName]: tensor })
+      const inferred = performance.now()
+      if (signal?.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
+      const output = outputs[outputName]
+      const outputData = output && 'getData' in output && output.location !== 'cpu'
+        ? await output.getData()
+        : output?.data
+      if (!output || !outputData) throw new ApiError('浏览器模型未返回检测结果。', 'browser_invalid_output')
+      const detections = decodeOutput(
+        outputData as ArrayLike<number>, output.dims, this.profile, width, height,
+        scale, padX, padY, thresholds.conf, thresholds.iou,
+      )
+      const postprocessed = performance.now()
+      const images = drawImages(bitmap, detections, width, height)
+      const total = performance.now() - started
+      const inference = inferred - preprocessed
+      const result: Prediction = {
+        request_id: requestId(),
+        model_id: this.profile.model_id,
+        model_label: this.profile.label,
+        engine: 'ONNX Runtime Web',
+        image_width: width,
+        image_height: height,
+        bbox_format: 'xyxy',
+        bbox_coordinate_space: 'original_image_pixels',
+        detections,
+        summary: summary(detections),
+        timing_ms: { preprocess: preprocessed - started, inference, postprocess: postprocessed - inferred, total },
+        device: this.provider,
+        counting_unit: 'detection_boxes',
+        contract_id: this.profile.model_id,
+        parameters: { conf: thresholds.conf, iou: thresholds.iou, input_size: inputSize },
+        processing_ms: {
+          preprocess: preprocessed - started,
+          predict: inference,
+          postprocess: postprocessed - inferred,
+          total,
+          request_total: total,
+        },
+        annotation: images.annotation,
+        original: images.original,
+        client_elapsed_ms: total,
+      }
+      const validated = validatePrediction(result)
+      void api.browserTelemetry({
+        model_id: this.profile.model_id,
+        source,
+        execution_provider: this.provider,
+        success: true,
+        inference_ms: inference,
+        total_ms: total,
+        image_width: width,
+        image_height: height,
+      }).catch(() => undefined)
+      return validated
+    } catch (error) {
+      const elapsed = performance.now() - started
+      void api.browserTelemetry({
+        model_id: this.profile.model_id,
+        source,
+        execution_provider: this.provider ?? (supportsWebGpu() ? 'webgpu' : 'wasm'),
+        success: false,
+        inference_ms: 0,
+        total_ms: elapsed,
+        image_width: width || 1,
+        image_height: height || 1,
+        error_code: errorCode(error),
+      }).catch(() => undefined)
+      if (error instanceof DOMException && error.name === 'AbortError') throw error
+      throw new ApiError(errorText(error), errorCode(error))
+    } finally {
+      bitmap?.close()
+    }
+  }
+
+  async predictFile(file: Blob, thresholds: Thresholds, signal?: AbortSignal, source: InferenceSource = 'image'): Promise<Prediction> {
+    return this.predictBlob(file, thresholds, signal, source)
+  }
+
+  async predictSample(id: string, thresholds: Thresholds, signal?: AbortSignal): Promise<Prediction> {
+    const response = await fetch(`/api/v1/samples/${encodeURIComponent(id)}/image`, { signal })
+    if (!response.ok) throw new ApiError('内置示例图片读取失败，请重试。', 'sample_unavailable')
+    return this.predictBlob(await response.blob(), thresholds, signal, 'image')
+  }
+}

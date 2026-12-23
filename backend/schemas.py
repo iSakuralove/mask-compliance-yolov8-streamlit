@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 
 Threshold = Annotated[StrictFloat, Field(ge=0, le=1, allow_inf_nan=False)]
 
@@ -16,6 +16,19 @@ class PredictParameters(BaseModel):
 class ModelSelection(BaseModel):
     model_config = ConfigDict(extra="forbid")
     model_id: StrictStr = Field(min_length=1, max_length=80)
+
+
+class BrowserInferenceTelemetry(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    model_id: StrictStr = Field(min_length=1, max_length=120)
+    source: Literal["image", "camera", "video"]
+    execution_provider: Literal["webgpu", "wasm"]
+    success: StrictBool
+    inference_ms: StrictFloat = Field(ge=0, allow_inf_nan=False)
+    total_ms: StrictFloat = Field(ge=0, allow_inf_nan=False)
+    image_width: StrictInt = Field(ge=1, le=20_000)
+    image_height: StrictInt = Field(ge=1, le=20_000)
+    error_code: StrictStr | None = Field(default=None, max_length=120)
 
 
 class FrameMessage(PredictParameters):

@@ -1,6 +1,6 @@
 # YOLOv8s 三分类口罩合规检测系统
 
-React + FastAPI 控制台提供图片检测、拍照检测、实时媒体和模型评估。默认使用冻结的三分类 PyTorch 权重，也支持在运行时切换到已校验的 ONNX、二分类和七分类本地权重。所有模型结果都统一统计**已佩戴口罩、未佩戴口罩、佩戴不规范**，并保留原始模型类别。原 Streamlit 应用仍可单独启动，支持其既有的 PyTorch 和 ONNX 推理模式。
+React + FastAPI 控制台提供图片检测、拍照检测、实时媒体和模型评估。默认使用冻结的三分类 PyTorch 权重，也支持在运行时切换到已校验的 PT/ONNX 本地权重。浏览器本地模式使用 ONNX Runtime Web，优先 WebGPU，失败时回退 WASM CPU。所有模型结果都统一统计**已佩戴口罩、未佩戴口罩、佩戴不规范**，并保留原始模型类别。原 Streamlit 应用仍可单独启动，支持其既有的 PyTorch 和 ONNX 推理模式。
 
 ## 本地 Web 控制台
 
@@ -42,7 +42,7 @@ npm.cmd --prefix frontend run build
 ├── train_and_eval_yolov8s.py      # YOLOv8s 重训与 ONNX 导出脚本
 ├── benchmark_eval.py              # 模型量化基准评测脚本
 ├── verify_app_ui.py               # Streamlit 界面校验脚本
-├── config/model_catalog.json      # 四套可运行模型及 SHA-256 / 类别映射
+├── config/model_catalog.json      # 六套可运行模型及 SHA-256 / 类别映射
 ├── mask_detection/                # 独立推理核心与模型切换支持
 ├── backend/                       # FastAPI / WebSocket 适配层
 ├── frontend/                      # React 控制台
@@ -97,6 +97,32 @@ streamlit run Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/app.py
 
 > 根目录下的 `start_mask_demo.ps1` / `start_mask_demo.bat` 为本机 `F:\YOLO` 路径的快捷启动脚本，其他电脑请使用上面的 `streamlit run` 命令。
 
+### 4. React 控制台的执行位置
+
+本机需要服务端 PyTorch CUDA 推理时，使用 `unified_pt` 并显式指定 CUDA 设备：
+
+```powershell
+$env:MASK_DEVICE = "cuda:0"
+$env:MASK_MODEL_ID = "unified_pt"
+.\.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```
+
+控制台顶部的执行位置可以切换为“浏览器本地推理”。该模式只允许模型目录中已校验的 ONNX 文件。模型来源选择“服务端目录”时由当前 FastAPI 提供权重，选择“本地 ONNX 文件”时可以从队员电脑读取匹配 SHA-256 的模型文件。图片、摄像头和视频帧在浏览器完成推理，页面会显示实际使用的 WebGPU 或 WASM CPU。
+
+服务端只接收浏览器推理的模型 ID、执行提供程序、耗时、输入尺寸和成功状态埋点，不接收浏览器本地推理的图片内容。后端暂时使用当前本地模型目录提供权重，远程模型仓库拉取留到部署阶段。
+
+### 5. 局域网真实测试
+
+在 Windows 主机上先构建控制台，再启动带本机自签名证书的局域网地址：
+
+```powershell
+.\start_mask_console_lan.ps1 -Device cuda:0
+```
+
+脚本会绑定 `0.0.0.0:8000`，打印当前局域网地址，并从 `frontend/dist` 提供 React 控制台。队员首次访问 HTTPS 地址时需要接受本机自签名证书。浏览器 WebGPU 和摄像头使用安全上下文，局域网测试应优先使用该 HTTPS 入口。若只验证服务端推理，可以使用 `-HttpOnly`，该模式不作为 WebGPU 验收地址。
+
+若 Windows 防火墙拦截访问，需要放行 TCP 8000。队员打开页面后先选择“服务端推理”记录服务端 GPU/CPU，再选择“浏览器本地推理”记录浏览器侧的 WebGPU/WASM CPU，后端日志会记录浏览器埋点。
+
 ## 四、线上部署说明（给负责部署的同学）
 
 ### 方式 A：Linux 云服务器部署（阿里云 / 腾讯云 / AutoDL 等）
@@ -138,7 +164,7 @@ streamlit run Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/app.py
 
 ## 六、Phase 1 独立推理核心
 
-新增 `mask_detection/`，提供 `ModelContract`、`ModelCatalog`、`ModelManager`、`InferenceService`、`DetectionResult`、`AnnotationRenderer` 和 `ImageCodec`。Phase 1 冻结的正式候选仍是 `yolov8s_unified_3cls_best.pt`。Phase 2 的 `config/model_catalog.json` 记录四套已核验本地权重的 SHA-256、格式、类别和三语义映射。加载和每次推理前核对权重指纹、模型类别及 640 输入，返回原图像素 `xyxy` 坐标、三种合规语义统计和原始类别字段。
+新增 `mask_detection/`，提供 `ModelContract`、`ModelCatalog`、`ModelManager`、`InferenceService`、`DetectionResult`、`AnnotationRenderer` 和 `ImageCodec`。Phase 1 冻结的正式候选仍是 `yolov8s_unified_3cls_best.pt`。Phase 2 的 `config/model_catalog.json` 记录六套已核验本地权重的 SHA-256、格式、类别和三语义映射。加载和每次推理前核对权重指纹、模型类别及 640 输入，返回原图像素 `xyxy` 坐标、三种合规语义统计和原始类别字段。
 
 Phase 1 将推理核心整理为可独立调用的 Python 包。Phase 2 的 Web 控制台通过独立适配器复用该接口。原 Streamlit 入口与检查范围见 [Phase 1 交付说明](docs/phase1.md)。
 

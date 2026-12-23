@@ -7,7 +7,9 @@ import { Badge } from './Status'
 
 export function ModelCard({ model }: { model: ModelInfo | null }) {
   const filename = model?.weights_path.replaceAll(String.fromCharCode(92), '/').split('/').pop() ?? '等待模型文件'
-  const runtime = model ? model.engine + ' · ' + (model.device.startsWith('cuda') ? 'CUDA' : 'CPU') : '等待服务'
+  const runtime = model
+    ? model.engine + ' · ' + (model.device === 'webgpu' ? 'WebGPU' : model.device === 'wasm' ? 'WASM CPU' : model.device.startsWith('cuda') ? 'CUDA' : 'CPU')
+    : '等待服务'
   const rawClasses = model ? Object.values(model.raw_class_names).join(' / ') : ''
   return <div className="model-card"><Cpu size={20} /><div><strong>{model?.display_name ?? '等待模型'}</strong><span>{filename}</span>{model && <><small title={rawClasses}>原始 {model.class_count} 类 · {rawClasses}</small><small className="model-semantic">统一语义：已佩戴 / 未佩戴 / 不规范</small></>}</div>
     <Badge tone="blue">{runtime}</Badge>

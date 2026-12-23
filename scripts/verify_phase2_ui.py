@@ -18,10 +18,10 @@ from playwright.sync_api import Browser, Page, Route, expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 CROWD = ROOT / "Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit" / "test_images" / "demo_crowd_mixed.png"
-PAGES = (("image", "图片检测"), ("evaluation", "模型评估"), ("camera", "拍照检测"), ("live", "实时媒体"))
+PAGES = (("image", "图片检测"), ("camera", "拍照检测"), ("live", "实时媒体"))
 VIEWPORTS = ((1920, 1080), (1440, 900), (760, 900))
 TIMEOUT = 60_000
-PANEL_SELECTORS = ".source-toolbar, .image-grid > .evidence-stage, .image-viewport, .detection-summary, .sample-strip, .evaluation-intro, .comparison-panel, .class-evaluation, .key-metrics, .media-stage, .media-controls"
+PANEL_SELECTORS = ".image-grid > .evidence-stage, .image-viewport, .detection-summary, .sample-strip, .media-stage, .media-controls"
 MULTIPLE_FRAMES = re.compile(r"已完成 (?:[2-9]|\d{2,}) 帧")
 
 
@@ -51,9 +51,6 @@ def capture_pages(page: Page, base_url: str, output: Path, viewports: list) -> N
                 expect(page.get_by_text("已完成", exact=True)).to_be_visible(timeout=TIMEOUT)
                 expect(page.locator(".sample-button img")).to_have_count(6)
                 page.wait_for_function("[...document.querySelectorAll('.detection-image img, .sample-button img')].every(img => img.complete && img.naturalWidth > 0)")
-            elif name == "evaluation":
-                expect(page.get_by_text("96.77%", exact=True)).to_be_visible(timeout=TIMEOUT)
-                expect(page.locator(".comparison-table tbody tr")).to_have_count(4)
             page.evaluate("document.fonts.ready.then(() => true)")
             geometry = page.evaluate("""selector => ({
                 viewport: [innerWidth, innerHeight], documentWidth: document.documentElement.scrollWidth,
@@ -83,19 +80,17 @@ def capture_pages(page: Page, base_url: str, output: Path, viewports: list) -> N
 def check_controls(page: Page, base_url: str, checks: dict) -> None:
     page.set_viewport_size({"width": 1920, "height": 1080})
     open_page(page, base_url, "image", "图片检测")
-    page.get_by_role("button", name="收起侧栏").press("Enter")
-    expect(page.get_by_role("button", name="展开侧栏")).to_have_attribute("aria-expanded", "false")
-    page.get_by_role("link", name="模型评估", exact=True).press("Enter")
-    expect(page.get_by_role("heading", level=1, name="模型评估")).to_be_visible()
-    page.get_by_role("button", name="展开侧栏").press("Enter")
-    checks["keyboard_navigation_with_collapsed_sidebar"] = True
+    expect(page.get_by_role("link", name="图片检测", exact=True)).to_have_attribute("aria-current", "page")
+    expect(page.get_by_role("link", name="拍照检测", exact=True)).to_be_visible()
+    expect(page.get_by_role("link", name="实时媒体", exact=True)).to_be_visible()
+    expect(page.get_by_role("link", name="模型评估", exact=True)).to_have_count(0)
+    checks["three_core_navigation"] = True
 
-    page.get_by_label("选择评估数据集").select_option("test_naj")
-    expect(page.get_by_text("未评估", exact=True)).to_be_visible()
-    page.get_by_label("选择评估数据集").select_option("val_kaggle")
-    page.get_by_role("tab", name="ONNX", exact=True).click()
-    expect(page.locator(".key-metrics").get_by_text("86.45%", exact=True)).to_be_visible()
-    checks["historical_evaluation_filters"] = True
+    page.get_by_label("选择推理执行位置").select_option("browser")
+    expect(page.get_by_text(re.compile("WebGPU 已启用|WASM CPU 已启用"))).to_be_visible(timeout=TIMEOUT)
+    checks["browser_local_execution_mode"] = True
+    page.get_by_label("选择推理执行位置").select_option("server")
+    expect(page.locator(".engine-status").get_by_text(re.compile("PyTorch · CUDA|PyTorch · CPU|ONNX Runtime · CUDA"))).to_be_visible(timeout=TIMEOUT)
 
     open_page(page, base_url, "image", "图片检测")
     page.get_by_role("button", name="佩戴不规范场景", exact=True).click()
@@ -132,15 +127,17 @@ def check_controls(page: Page, base_url: str, checks: dict) -> None:
 
     model_selector = page.get_by_label("选择推理模型")
     expect(model_selector.locator("option")).to_have_count(6)
-    with page.expect_response(lambda response: response.url.endswith("/api/v1/model/select"), timeout=TIMEOUT) as selected:
-        model_selector.select_option("unified_onnx")
-    assert selected.value.ok
+    if model_selector.input_value() != "unified_onnx":
+        with page.expect_response(lambda response: response.url.endswith("/api/v1/model/select"), timeout=TIMEOUT) as selected:
+            model_selector.select_option("unified_onnx")
+        assert selected.value.ok
     expect(model_selector).to_have_value("unified_onnx")
     expect(page.locator(".stage-footer")).to_contain_text("自训三分类 ONNX", timeout=TIMEOUT)
-    expect(page.get_by_text("10 个目标", exact=True)).to_be_visible(timeout=TIMEOUT)
-    with page.expect_response(lambda response: response.url.endswith("/api/v1/model/select"), timeout=TIMEOUT) as restored:
-        model_selector.select_option("unified_pt")
-    assert restored.value.ok
+    expect(page.locator(".detection-summary").get_by_text(re.compile("^10 个目标"))).to_be_visible(timeout=TIMEOUT)
+    if model_selector.input_value() != "unified_pt":
+        with page.expect_response(lambda response: response.url.endswith("/api/v1/model/select"), timeout=TIMEOUT) as restored:
+            model_selector.select_option("unified_pt")
+        assert restored.value.ok
     expect(model_selector).to_have_value("unified_pt")
     checks["model_selector_switches_onnx_and_restores_pt"] = True
 
@@ -150,7 +147,8 @@ def check_controls(page: Page, base_url: str, checks: dict) -> None:
     checks["camera_unavailable_is_explicit"] = True
     open_page(page, base_url, "live", "实时媒体")
     expect(page.get_by_text("选择视频或开启摄像头", exact=True)).to_be_visible()
-    expect(page.locator(".live-metrics strong")).to_have_text(["—FPS", "—ms"])
+    expect(page.get_by_text(re.compile("当前帧检测框 · 已完成 0 帧"))).to_be_visible()
+    expect(page.get_by_text("推理波形", exact=True)).to_be_visible()
     checks["live_empty_state"] = True
 
 
@@ -200,7 +198,7 @@ def check_media(page: Page, base_url: str, video: Path, output: Path, record: di
     page.get_by_role("button", name="打开摄像头", exact=True).click()
     expect(page.get_by_text("相机已就绪", exact=True)).to_be_visible()
     page.get_by_role("button", name="开始检测", exact=True).click()
-    frame_count = page.locator(".live-controls .counting-note")
+    frame_count = page.locator(".live-controls .counting-note").first
     expect(frame_count).to_contain_text(MULTIPLE_FRAMES, timeout=TIMEOUT)
     expect(page.get_by_alt_text("最近完成帧的三分类检测标注")).to_be_visible()
     check_media_controls(page)

@@ -1,4 +1,4 @@
-"""Capture the four surfaces at the primary and smaller desktop widths."""
+"""Capture the three detection surfaces at the primary and smaller desktop widths."""
 from __future__ import annotations
 
 import json
@@ -20,7 +20,7 @@ def main() -> None:
             page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
             page_errors: list[str] = []
             page.on("pageerror", lambda error: page_errors.append(str(error)))
-            for name, title in (("image", "图片检测"), ("evaluation", "模型评估"), ("camera", "拍照检测"), ("live", "实时媒体")):
+            for name, title in (("image", "图片检测"), ("camera", "拍照检测"), ("live", "实时媒体")):
                 page.goto(f"http://127.0.0.1:5180/#/{name}")
                 page.get_by_role("heading", level=1, name=title, exact=True).wait_for()
                 page.wait_for_function("document.fonts.status === 'loaded'")

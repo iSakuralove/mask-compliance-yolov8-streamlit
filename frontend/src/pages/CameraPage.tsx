@@ -1,38 +1,40 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera, Check, Image, Power, RotateCcw, ShieldCheck } from 'lucide-react'
+import { Camera, Cpu, Image, Power, RotateCcw } from 'lucide-react'
 import { useCamera } from '@/hooks/useCamera'
 import { captureFrame } from '@/lib/media'
 import { errorMessage } from '@/lib/api'
-import type { InferenceClient, ModelInfo, Prediction, Thresholds } from '@/lib/types'
+import type { Prediction } from '@/lib/types'
 import { Badge, CompleteBadge, ErrorBanner, Loading } from '@/components/Status'
-import { ClassCounts, DetectionDetails, ModelCard, ResultDownloads, ResultTiming } from '@/components/DetectionSummary'
+import { ComplianceBreakdown, CurrentAlerts, DetectionDetails, DetectionMetrics, ModelCard, ResultDownloads, ResultTiming } from '@/components/DetectionSummary'
 import { DetectionImage } from '@/components/DetectionImage'
-import { ThresholdControls } from '@/components/ThresholdControls'
+import { ControlDock, OpticalHud, type DetectionPageProps } from '@/components/VisionStage'
 import { Button } from '@/components/ui/button'
 
-interface Props {
-  model: ModelInfo | null
-  thresholds: Thresholds
-  onThresholds: (value: Thresholds) => void
-  ready: boolean
-  client: InferenceClient
-}
-
-export default function CameraPage({ model, thresholds, onThresholds, ready, client }: Props) {
+export default function CameraPage({ model, ready, client, thresholds, onThresholds, layers, onLayers }: DetectionPageProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const camera = useCamera(videoRef)
   const controllerRef = useRef<AbortController | null>(null)
   const [result, setResult] = useState<Prediction | null>(null)
   const [viewOriginal, setViewOriginal] = useState(false)
+  const [snapshot, setSnapshot] = useState<Blob | null>(null)
+  const [snapshotUrl, setSnapshotUrl] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
   useEffect(() => () => controllerRef.current?.abort(), [])
 
   useEffect(() => {
+    if (!snapshot) { setSnapshotUrl(''); return }
+    const url = URL.createObjectURL(snapshot)
+    setSnapshotUrl(url)
+    return () => URL.revokeObjectURL(url)
+  }, [snapshot])
+
+  useEffect(() => {
     controllerRef.current?.abort()
     setBusy(false)
     setResult(null)
+    setSnapshot(null)
     setViewOriginal(false)
     setError('')
   }, [client, model?.model_id])
@@ -46,48 +48,71 @@ export default function CameraPage({ model, thresholds, onThresholds, ready, cli
     setError('')
     setViewOriginal(false)
     setResult(null)
+    setSnapshot(null)
     try {
       const frame = await captureFrame(videoRef.current)
+      if (controller.signal.aborted) return
+      setSnapshot(frame)
       const detected = await client.predictFile(frame, thresholds, controller.signal, 'camera')
       if (!controller.signal.aborted) setResult(detected)
     } catch (error) {
       if (!controller.signal.aborted) setError(errorMessage(error))
     } finally {
-      if (!controller.signal.aborted) setBusy(false)
+      if (!controller.signal.aborted) { setBusy(false); setSnapshot(null) }
     }
   }
 
   const enable = () => { setResult(null); setError(''); camera.start() }
-  const stop = () => { controllerRef.current?.abort(); setBusy(false); camera.stop() }
+  const stop = () => { controllerRef.current?.abort(); setBusy(false); setSnapshot(null); camera.stop() }
+  const summary = result?.summary ?? null
+  const hasCamera = camera.status === 'ready'
 
   return <div className="media-page">
     {(camera.error || error) && <ErrorBanner message={camera.error || error} onRetry={camera.error ? enable : capture} />}
     <div className="media-grid">
-      <section className="evidence-stage media-stage camera-stage" aria-label="拍照检测画面">
-        <div className="stage-heading"><h2><Camera size={18} />拍照检测</h2>{result ? <CompleteBadge /> : <Badge tone={camera.status === 'ready' ? 'green' : 'amber'}><Camera size={13} />{camera.status === 'ready' ? '相机已就绪' : camera.status === 'requesting' ? '等待摄像头授权' : '摄像头未开启'}</Badge>}</div>
+      <section className="panel evidence-stage media-stage camera-stage" aria-label="拍照检测画面">
+        <div className="stage-heading"><div className="stage-source"><span className="stage-icon"><Camera size={19} strokeWidth={1.6} /></span><div><h2>相机取景</h2><p>浏览器摄像头</p></div></div>
+          <Badge tone={hasCamera ? 'green' : 'neutral'}>{hasCamera ? '相机已就绪' : camera.status === 'requesting' ? '等待摄像头授权' : '摄像头未开启'}</Badge></div>
         <div className="media-viewport">
-          <video ref={videoRef} autoPlay muted playsInline className="camera-preview" hidden={!!result || camera.status !== 'ready'} />
+          <video ref={videoRef} autoPlay muted playsInline className="camera-preview" hidden={!!result || !!snapshotUrl || !hasCamera} />
+          {snapshotUrl && !result && <img src={snapshotUrl} alt="已定格的照片" />}
           {result && (viewOriginal && result.original
             ? <img src={result.original.data_url} alt="拍照原图" />
-            : <DetectionImage result={result} alt="拍照三分类检测结果" />)}
-          {camera.status !== 'ready' && !result && <div className="stage-empty"><Camera size={48} /><h3>{camera.status === 'requesting' ? '等待浏览器摄像头权限' : '开启摄像头，拍摄一张照片'}</h3><p>允许浏览器访问后，画面会显示在这里</p>
-            <Button className="pill-button shadow-none" disabled={camera.status === 'requesting'} onClick={enable}><Camera />开启摄像头</Button></div>}
+            : <DetectionImage result={result} labels={layers.labels} alt="拍照三分类检测结果" />)}
+          {!hasCamera && !result && <div className="stage-empty"><Camera size={46} strokeWidth={1.25} /><h3>{camera.status === 'requesting' ? '等待浏览器摄像头权限' : '摄像头待命'}</h3><p>开启摄像头后即可取景拍照</p></div>}
+          <OpticalHud layers={layers} scanning={busy || (!!result && !viewOriginal)} />
+          {result && <span className="viewport-resolution">{result.image_width} × {result.image_height} px</span>}
           {busy && <div className="stage-loading"><Loading text="正在检测拍摄照片" /></div>}
+          {snapshot && !result && <div className="shutter-flash" aria-hidden="true" />}
         </div>
-        <div className="capture-actions"><div>{result ? <ResultTiming result={result} /> : <span>拍摄一张照片，返回三分类结果</span>}</div><div>
-          {result && <Button size="sm" variant="ghost" className="stage-ghost" onClick={() => { setResult(null); setViewOriginal(false) }}><RotateCcw />返回预览</Button>}
-          <Button className="pill-button shadow-none" disabled={camera.status !== 'ready' || busy || !ready} onClick={capture}><Camera />拍照并检测</Button></div></div>
+        <ControlDock {...{ thresholds, onThresholds, layers, onLayers }} disabled={busy}>
+          {hasCamera ? <Button className="pill-button" disabled={busy || !ready} onClick={capture}><Camera />拍照并检测</Button>
+            : <Button className="pill-button" disabled={camera.status === 'requesting'} onClick={enable}><Power />开启摄像头</Button>}
+        </ControlDock>
+        <div className="stage-footer">
+          {result ? <ResultTiming result={result} /> : <span>阈值用于下一次拍照</span>}
+          <div className="capture-actions">
+            {result && <button className="text-action" onClick={() => setViewOriginal(value => !value)}><Image size={14} />{viewOriginal ? '查看标注图' : '查看原始照片'}</button>}
+            {result && hasCamera && <button className="text-action" onClick={() => { setResult(null); setViewOriginal(false) }}><RotateCcw size={14} />返回预览</button>}
+          </div>
+        </div>
       </section>
-      <aside className="panel media-controls"><div className="panel-heading"><div><h2>拍照控制</h2><p>浏览器摄像头拍照 · 结果即时返回</p></div></div>
-        <section><h3 className="section-label">输入设备</h3><div className="camera-device"><Badge tone="blue"><Camera size={14} />浏览器摄像头</Badge>
-          {camera.status === 'ready' ? <button className="text-action" onClick={stop}><Power size={14} />关闭</button> : <button className="text-action" disabled={camera.status === 'requesting'} onClick={enable}>开启</button>}</div>
-          {camera.devices.length > 0 && <select aria-label="选择拍照摄像头" value={camera.deviceId} disabled={busy} onChange={event => { setResult(null); camera.start(event.target.value) }}>{camera.devices.map((device, index) => <option value={device.deviceId} key={device.deviceId}>{device.label || `摄像头 ${index + 1}`}</option>)}</select>}
+      <aside className="panel detection-summary media-controls">
+        <div className="panel-heading"><div><h2>检测摘要</h2><p>单次拍照 · 按检测框统计</p></div>{result ? <CompleteBadge /> : <Badge tone="neutral">{busy ? '检测中' : '待检测'}</Badge>}</div>
+        <DetectionMetrics result={result} summary={summary} />
+        <ComplianceBreakdown summary={summary} />
+        <CurrentAlerts result={result} />
+        {camera.devices.length > 0 && <section className="summary-section">
+          <div className="section-heading"><h3 className="section-label">输入设备</h3>{hasCamera && <button className="text-action" onClick={stop}><Power size={14} />关闭</button>}</div>
+          <select className="device-select" aria-label="选择拍照摄像头" value={camera.deviceId} disabled={busy} onChange={event => { setResult(null); camera.start(event.target.value) }}>
+            {camera.devices.map((device, index) => <option value={device.deviceId} key={device.deviceId}>{device.label || `摄像头 ${index + 1}`}</option>)}
+          </select>
+        </section>}
+        {hasCamera && camera.devices.length === 0 && <section className="summary-section camera-device"><span>浏览器摄像头</span><button className="text-action" onClick={stop}><Power size={14} />关闭</button>
         </section>
-        <section><h3 className="section-label">检测模型</h3><ModelCard model={model} /></section>
-        {result ? <section><h3 className="section-label">拍照结果</h3><ClassCounts result={result} /><Button variant="ghost" size="sm" className="text-action" onClick={() => setViewOriginal(value => !value)}><Image />{viewOriginal ? '查看标注图' : '查看原始照片'}</Button></section>
-          : <section><h3 className="section-label">拍照后显示</h3><ul className="capture-features">{['原始照片', '三分类标注框', '检测明细', '实际推理耗时'].map(label => <li key={label}><Check size={15} />{label}</li>)}</ul></section>}
-        <ThresholdControls value={thresholds} onChange={onThresholds} disabled={busy} />
-        <div className="media-controls-bottom">{result && <ResultDownloads result={result} />}<p>建议保持人脸清晰、光线均匀</p><Badge tone={camera.status === 'ready' ? 'green' : 'amber'}><ShieldCheck size={14} />{camera.status === 'ready' ? '浏览器摄像头已授权' : '需要浏览器摄像头权限'}</Badge><p>阈值用于下一次拍照检测</p></div>
+        }
+        <details className="model-disclosure"><summary><Cpu size={15} />模型信息</summary><ModelCard model={model} /></details>
+        <div className="summary-bottom"><ResultDownloads result={result} /></div>
       </aside>
     </div>
     {result && <DetectionDetails result={result} />}

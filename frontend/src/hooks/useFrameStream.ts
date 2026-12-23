@@ -5,12 +5,22 @@ import type { InferenceClient, Prediction, Thresholds } from '@/lib/types'
 
 type StreamStatus = 'idle' | 'connecting' | 'running' | 'paused' | 'error'
 
+export interface FrameTiming {
+  inference: number
+  fps: number
+}
+
+interface CompletedFrame {
+  result: Prediction
+  frameUrl: string
+  frames: number
+  timings: FrameTiming[]
+}
+
 export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thresholds: Thresholds, client: InferenceClient) {
   const [status, setStatus] = useState<StreamStatus>('idle')
-  const [result, setResult] = useState<Prediction | null>(null)
+  const [frame, setFrame] = useState<CompletedFrame | null>(null)
   const [error, setError] = useState('')
-  const [fps, setFps] = useState<number | null>(null)
-  const [frames, setFrames] = useState(0)
   const socketRef = useRef<WebSocket | null>(null)
   const epoch = useRef(0)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -41,13 +51,11 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
   const stop = useCallback((nextStatus: StreamStatus = 'idle') => {
     release()
     setStatus(nextStatus)
-    setFps(null)
   }, [release])
 
   const reset = useCallback(() => {
     stop()
-    setResult(null)
-    setFrames(0)
+    setFrame(null)
     setError('')
   }, [stop])
 
@@ -55,22 +63,20 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
     release()
     const current = epoch.current
     setError('')
-    setResult(null)
-    setFps(null)
-    setFrames(0)
+    setFrame(null)
     setStatus('connecting')
     let frameId = 0
     let pendingId = -1
     let completed = 0
     let started = 0
     let sentAt = 0
+    let pendingImage = ''
 
     const fail = (message: string) => {
       if (current !== epoch.current) return
       release()
       videoRef.current?.pause()
       setStatus('error')
-      setFps(null)
       setError(message)
     }
 
@@ -93,9 +99,10 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
           if (current !== epoch.current) return
           const now = performance.now()
           completed += 1
-          setResult({ ...detected, client_elapsed_ms: now - sentAt })
-          setFrames(completed)
-          setFps(completed * 1000 / Math.max(1, now - started))
+          const fps = completed * 1000 / Math.max(1, now - started)
+          const result = { ...detected, client_elapsed_ms: now - sentAt }
+          const frameUrl = detected.original?.data_url ?? detected.annotation.data_url
+          setFrame(previous => ({ result, frameUrl, frames: completed, timings: [...(previous?.timings.slice(-29) ?? []), { inference: detected.timing_ms.inference, fps }] }))
           timer.current = setTimeout(() => { void sendLocalFrame() }, Math.max(0, 100 - (now - sentAt)))
         } catch (error) {
           if (current === epoch.current && !(error instanceof DOMException && error.name === 'AbortError')) fail(errorMessage(error))
@@ -121,6 +128,7 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
         const data = await blobBase64(frame)
         if (current !== epoch.current || socket.readyState !== WebSocket.OPEN) return
         pendingId = frameId++
+        pendingImage = 'data:image/jpeg;base64,' + data
         sentAt = performance.now()
         socket.send(JSON.stringify({ type: 'frame', frame_id: pendingId, image_base64: data, ...thresholdsRef.current }))
         timeout.current = setTimeout(() => fail('视频帧响应超时，请检查后端后重新开始检测。'), 45_000)
@@ -152,11 +160,10 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
         if (timeout.current) clearTimeout(timeout.current)
         const detected = validatePrediction(message.result)
         const now = performance.now()
-        completed += 1
-        setResult({ ...detected, client_elapsed_ms: now - sentAt })
-        setFrames(completed)
-        setFps(completed * 1000 / Math.max(1, now - started))
-        // At most one frame is in flight. Pace frames to bound browser/server work.
+        const frames = ++completed
+        const fps = frames * 1000 / Math.max(1, now - started)
+        const result = { ...detected, client_elapsed_ms: now - sentAt }
+        setFrame(previous => ({ result, frameUrl: pendingImage, frames, timings: [...(previous?.timings.slice(-29) ?? []), { inference: detected.timing_ms.inference, fps }] }))
         timer.current = setTimeout(sendFrame, Math.max(0, 100 - (now - sentAt)))
       } catch (error) {
         fail(errorMessage(error))
@@ -167,5 +174,5 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
   }, [client, release, stop, videoRef])
 
   useEffect(() => release, [release])
-  return { status, result, error, fps, frames, start, stop, reset }
+  return { status, frame, error, start, stop, reset }
 }

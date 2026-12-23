@@ -1,5 +1,5 @@
 export type ClassName = 'with_mask' | 'without_mask' | 'mask_weared_incorrect'
-export type PageId = 'image' | 'camera' | 'live' | 'evaluation'
+export type PageId = 'image' | 'camera' | 'live'
 export type InferenceMode = 'server' | 'browser'
 export type BrowserExecutionProvider = 'webgpu' | 'wasm'
 export type InferenceSource = 'image' | 'camera' | 'video'

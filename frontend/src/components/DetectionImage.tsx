@@ -21,16 +21,27 @@ function positionCaptions(layer: HTMLDivElement, captions: HTMLDivElement[]) {
   }
 }
 
-export function DetectionImage({ result, alt }: { result: Prediction; alt: string }) {
+interface Props {
+  result: Prediction
+  alt: string
+  frameUrl?: string
+  labels: boolean
+  confidence?: number
+}
+
+export function DetectionImage({ result, alt, frameUrl, labels, confidence = 0 }: Props) {
   const container = useRef<HTMLDivElement>(null)
   const overlay = useRef<HTMLDivElement>(null)
   const [size, setSize] = useState({ width: 0, height: 0 })
+  const image = result.original?.data_url ?? frameUrl
+  const hasImage = Boolean(image)
+
   useEffect(() => {
-    if (!container.current) return
+    if (!container.current || !hasImage) return
     const observer = new ResizeObserver(([entry]) => setSize({ width: entry.contentRect.width, height: entry.contentRect.height }))
     observer.observe(container.current)
     return () => observer.disconnect()
-  }, [result.original])
+  }, [hasImage])
   const scale = Math.min(size.width / result.image_width, size.height / result.image_height)
   const width = result.image_width * scale
   const height = result.image_height * scale
@@ -38,28 +49,37 @@ export function DetectionImage({ result, alt }: { result: Prediction; alt: strin
   useLayoutEffect(() => {
     const layer = overlay.current
     if (!layer || !width || !height) return
-    const captions = Array.from(layer.querySelectorAll<HTMLDivElement>('.display-detection-caption'))
+    const captions = Array.from(layer.querySelectorAll<HTMLDivElement>('.display-detection-caption:not([data-filtered])'))
     const layout = () => positionCaptions(layer, captions)
     layout()
     const observer = new ResizeObserver(layout)
     for (const caption of captions) observer.observe(caption.firstElementChild!)
     return () => observer.disconnect()
-  }, [result.detections, width, height])
+  }, [result.detections, confidence, width, height])
 
-  if (!result.original) return <img src={result.annotation.data_url} alt={alt} />
-  return <div ref={container} className="detection-image"><img src={result.original.data_url} alt={alt} />
-    <div ref={overlay} className="detection-overlay" style={{ width, height, left: (size.width - width) / 2, top: (size.height - height) / 2 }} aria-hidden="true">
+  if (!image) return <img src={result.annotation.data_url} alt={alt} />
+  return <div ref={container} className="detection-image"><img src={image} alt={alt} />
+    <div ref={overlay} className="detection-overlay" data-labels={labels} style={{ width, height, left: (size.width - width) / 2, top: (size.height - height) / 2 }} aria-hidden="true">
       {result.detections.map((detection, index) => {
         const [x1, y1, x2, y2] = detection.bbox
         const { color } = CLASSES[detection.class_id]
-        return <div key={index} className="display-detection-box" style={{ left: x1 * scale, top: y1 * scale, width: (x2 - x1) * scale, height: (y2 - y1) * scale, borderColor: color }} />
+        const left = x1 * scale
+        return <div key={index} className="display-detection-box" data-filtered={detection.confidence < confidence || undefined}
+          style={{ left, top: y1 * scale, width: (x2 - x1) * scale, height: (y2 - y1) * scale, '--box-color': color } as CSSProperties}>
+          <span className="box-corners" />
+          <span className="box-tooltip" data-above={y2 * scale > height - 52}
+            style={{ left: Math.min(0, width - 158 - left) + Math.max(0, 158 - width), maxWidth: width }}>
+            <strong>检测框 #{String(index + 1).padStart(2, '0')}</strong>
+            <span>{detection.bbox.map(value => Math.round(value)).join(', ')} px</span>
+          </span>
+        </div>
       })}
       {result.detections.map((detection, index) => {
         const [x1, y1] = detection.bbox
         const left = x1 * scale
-        return <div key={index} className="display-detection-caption" data-tone={CLASSES[detection.class_id].tone}
-          data-box-top={y1 * scale} style={{ '--box-left': left + 'px' } as CSSProperties}>
-          <span>{detection.label_zh} {percent(detection.confidence, 1)}</span>
+        return <div key={index} className="display-detection-caption" data-filtered={detection.confidence < confidence || undefined}
+          data-box-top={y1 * scale} style={{ '--box-left': left + 'px', '--box-color': CLASSES[detection.class_id].color } as CSSProperties}>
+          <span>{detection.label_zh} <b>{percent(detection.confidence, 1)}</b></span>
         </div>
       })}
     </div>

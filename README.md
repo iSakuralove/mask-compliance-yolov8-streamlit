@@ -1,6 +1,6 @@
 # YOLOv8s 三分类口罩合规检测系统
 
-React + FastAPI 控制台提供图片检测、拍照检测、实时媒体和模型评估。默认使用冻结的三分类 PyTorch 权重，也支持在运行时切换到已校验的 PT/ONNX 本地权重。浏览器本地模式使用 ONNX Runtime Web，优先 WebGPU，失败时回退 WASM CPU。所有模型结果都统一统计**已佩戴口罩、未佩戴口罩、佩戴不规范**，并保留原始模型类别。原 Streamlit 应用仍可单独启动，支持其既有的 PyTorch 和 ONNX 推理模式。
+React + FastAPI 控制台提供图片检测、拍照检测和实时媒体。默认使用冻结的三分类 PyTorch 权重，也支持在运行时切换到已校验的 PT/ONNX 本地权重。浏览器本地模式使用 ONNX Runtime Web，优先 WebGPU，失败时回退 WASM CPU。所有模型结果都统一统计**已佩戴口罩、未佩戴口罩、佩戴不规范**，并保留原始模型类别。原 Streamlit 应用仍可单独启动，支持其既有的 PyTorch 和 ONNX 推理模式。
 
 ## 本地 Web 控制台
 

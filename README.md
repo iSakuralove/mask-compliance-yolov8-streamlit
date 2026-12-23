@@ -1,23 +1,29 @@
-# 口罩合规视觉巡检系统（YOLOv8 + OpenCV + ONNX + Streamlit）
+# 口罩合规视觉巡检系统（React + FastAPI + YOLOv8）
 
-基于 **YOLOv8s** 的三分类口罩佩戴合规检测系统，支持 **已佩戴口罩 / 未佩戴口罩 / 佩戴不规范** 实时识别，提供 **PyTorch (`.pt`)** 与 **ONNX Runtime (`.onnx`)** 双引擎推理及可视化 Web 控制台。
+基于 **YOLOv8s** 的三分类口罩佩戴合规检测系统，支持 **已佩戴口罩 / 未佩戴口罩 / 佩戴不规范** 检测，提供 **React + TypeScript + Vite** 独立前端与 **FastAPI** 推理 API，并继续复用 **PyTorch (`.pt`)** 和 **ONNX Runtime (`.onnx`)** 权重。未知模型类别单列，不计入合规人数。
 
 ## 一、核心功能
 
-主应用入口：`Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/app.py`
+当前新界面：`frontend/`；API 入口：`backend/app/main.py`。原 Streamlit 页面仍可独立运行，作为迁移期间的对照与回滚入口。
+新界面面向桌面浏览器；移动端布局不在本次改造范围内。
 
 - **图片检测**：内置 6 张多场景测试图，也支持上传本地 JPG / PNG 图片，输出检测框与明细统计。
-- **拍照检测**：通过浏览器 `st.camera_input` 拍照并即时检测（本地与云端部署均可用）。
-- **视频检测**：上传视频文件逐帧检测并统计结果。
-- **摄像头实时检测**：本地通过 OpenCV 调用本机摄像头实时推理（显示 FPS、推理耗时与合规人数）。
+- **拍照与实时摄像头**：由浏览器申请当前用户的摄像头，通过图片 API 或单帧在途 WebSocket 实时检测；服务停止/断线会释放摄像头。
+- **视频检测**：后端限额后逐帧解码，支持进度、最近帧预览与取消；人数统计表示最近帧目标数，不做跨帧去重。
 - **模型训练与部署评估**：内置重训前后跨数据集量化评测表、训练收敛曲线与街拍验证集预测图，支持在侧边栏一键切换对比 4 套模型权重。
 
 ## 二、仓库目录结构
 
 ```text
 .
+├── backend/app/                   # FastAPI、模型执行器、视频任务和错误契约
+├── frontend/src/                  # React 检测界面、浏览器摄像头和 API 客户端
+├── docs/api/                      # HTTP / WebSocket 接口契约
+├── docs/arch/                     # 前后端边界与关键架构决策
+├── docs/deploy/                   # 前后端分离部署步骤与验证
+├── docs/features/                 # 已完成改造的交付记录
 ├── Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/
-│   ├── app.py                     # Streamlit 主应用（相对路径，可直接跨机器运行）
+│   ├── app.py                     # 旧版 Streamlit 入口（可回滚）
 │   ├── utils.py                   # 工具函数
 │   ├── model/                     # 推理权重（.pt / .onnx，已随仓库提交）
 │   │   ├── yolov8s_unified_3cls_best.pt    # 推荐：自训三分类 PyTorch 权重（21.5 MB）
@@ -39,9 +45,37 @@
 
 > 注：`.venv/`、`.cache/`、`datasets/`、`runs_retrain/` 已在 `.gitignore` 中忽略；原始数据集、多人实拍视频与答辩 PPT 素材请通过团队网盘/群文件同步。
 
-## 三、队友本地快速启动
+## 三、前后端分离版本地启动
 
-推荐使用 **Python 3.12**（当前开发环境验证版本：`Python 3.12.3`）。
+需要 Python 3.11 或 3.12、Node.js 20.19+ 或 22.12+、pnpm 10+，视频检测另需 ffmpeg 和 ffprobe。先根据设备从官方 PyTorch 安装选择器安装匹配的 Torch/TorchVision，再执行：
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r backend/requirements-dev.txt
+cd frontend
+pnpm install
+cp .env.example .env.local
+```
+
+两个终端分别从仓库根目录启动 API 和 UI：
+
+```bash
+MASK_DEVICE=cpu .venv/bin/uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --ws-max-size 10485760
+```
+
+```bash
+cd frontend && pnpm dev --host 127.0.0.1
+```
+
+摄像头在 localhost 或 HTTPS 下使用。默认 ONNX Runtime 为 CPU 版本；安装 CUDA PyTorch 不代表 ONNX provider 也启用 CUDA，需按目标 CUDA/驱动选择 `onnxruntime-gpu` 并检查 `/api/v1/models` 的实际设备。视频任务只在单个 API 进程内存在；生产不得多 worker 扩容。完整限制、反向代理、验证与回滚步骤见[本地部署文档](docs/deploy/local.md)。
+
+开发验证命令（从仓库根目录执行）：`.venv/bin/ruff check backend`、`.venv/bin/python -m pytest backend/tests -q`；在 `frontend/` 执行 `pnpm run typecheck`、`pnpm test` 和 `pnpm run build`。架构边界见[架构说明](docs/arch/frontend-backend.md)，完整交付证据见[功能记录](docs/features/frontend-backend-separation.md)。
+
+## 四、原版 Streamlit 快速启动（回滚/对照）
+
+旧版原项目使用 **Python 3.12**（历史说明中的开发环境版本：`Python 3.12.3`）。此环境只用于独立启动旧 Streamlit 入口。
 
 ### 1. 克隆仓库并创建虚拟环境
 
@@ -49,9 +83,9 @@
 git clone https://github.com/iSakuralove/mask-compliance-yolov8-streamlit.git
 cd mask-compliance-yolov8-streamlit
 
-# Windows PowerShell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+# Linux / macOS
+python3.12 -m venv .venv-legacy
+source .venv-legacy/bin/activate
 ```
 
 ### 2. 安装依赖
@@ -81,11 +115,11 @@ streamlit run Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/app.py
 
 > 根目录下的 `start_mask_demo.ps1` / `start_mask_demo.bat` 为本机 `F:\YOLO` 路径的快捷启动脚本，其他电脑请使用上面的 `streamlit run` 命令。
 
-## 四、线上部署说明（给负责部署的同学）
+## 五、原版 Streamlit 部署说明（给负责部署的同学）
 
 ### 方式 A：Linux 云服务器部署（阿里云 / 腾讯云 / AutoDL 等）
 
-1. 服务器无图形界面时，建议把 `opencv-python` 替换为 `opencv-python-headless`（避免缺少 `libGL.so.1` 报错），无 GPU 服务器安装 `onnxruntime`（CPU 版）即可。
+1. 服务器无图形界面时可改用 `opencv-python-headless`（避免缺少 `libGL.so.1` 报错）；无 GPU 服务器安装 `onnxruntime`（CPU 版）即可。
 2. 开放安全组端口（如 `8501`）并后台启动：
    ```bash
    nohup streamlit run Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/app.py \
@@ -98,7 +132,7 @@ streamlit run Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/app.py
 - 直接绑定本 GitHub 仓库，Main file path 填写：`Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/app.py`。
 - 部署前需先整理根目录或应用目录的 `requirements.txt`（把 `pytorch` 改为 `torch`，`opencv-python` 改为 `opencv-python-headless`，并补上 `onnxruntime`）。
 
-## 五、团队 Git 协作规范
+## 六、团队 Git 协作规范
 
 1. **分支约定**：
    - `main`：始终保持可运行、可部署的稳定版本。
@@ -120,6 +154,6 @@ streamlit run Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/app.py
 3. 推送后在 GitHub 提 Pull Request 合并到 `main`，避免多人直接硬推 `main` 产生冲突。
 4. **切勿提交大体积临时文件**：数据集图片、训练中间权重（`runs_retrain/`）、虚拟环境（`.venv/`）不要提交进 Git。
 
-## 六、架构改造方案（待评审）
+## 七、前后端分离方案与当前契约
 
-[前后端分离改造方案](docs/prd/frontend-backend-separation.md)：建议采用 React + TypeScript + Vite 前端和 FastAPI 推理后端，覆盖现有检测与评测功能。方案尚未实施，当前运行方式仍以上文为准。
+[前后端分离改造方案](docs/prd/frontend-backend-separation.md)、[API v1 契约](docs/api/mask-detection-v1.md)和[本地部署说明](docs/deploy/local.md)。代码已在方案分支实施；原权重、训练/数据整理脚本和旧 Streamlit 入口保留。

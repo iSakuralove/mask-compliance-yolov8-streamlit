@@ -2,21 +2,23 @@
 
 ## 项目结构
 
-Streamlit 应用及推理辅助代码位于 `Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/`，模型、示例图片、预览图和评测图也保存在该目录。仓库根目录的 Python 脚本用于整理数据集、训练并导出 YOLOv8 模型、评测模型及辅助界面校验。环境配置和部署说明以根目录 `README.md` 为准；团队执行资料位于根目录的 Markdown 文件和 `阶段任务文档/`。
+新前端在 `frontend/`（React、TypeScript、Vite），推理 API 在 `backend/app/`（FastAPI、串行 YOLO 执行器、视频任务）；接口、架构、部署和功能记录分别见 `docs/api/`、`docs/arch/`、`docs/deploy/`、`docs/features/`。原 Streamlit 应用、权重、示例图及评测素材仍保存在 `Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/`，根目录训练与数据脚本继续用于离线工作。开发入口和依赖说明以根目录 `README.md` 为准。
 
 ## 开发与运行命令
 
-- `python -m venv .venv`：创建独立 Python 环境。依赖安装方式见根目录 `README.md` 的 CPU/GPU 说明；子目录的 `requirements.txt` 含有无效的旧包名 `pytorch`。
-- `streamlit run Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/app.py`：启动本地应用。修改后在浏览器检查图片上传和检测流程。
+- `python -m venv .venv` 后执行 `python -m pip install -r backend/requirements-dev.txt`：创建 API 开发环境；Torch/ONNX CUDA 依赖按目标设备另行选择。
+- `MASK_DEVICE=cpu .venv/bin/uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --ws-max-size 10485760`：启动 FastAPI。
+- 在 `frontend/` 执行 `pnpm install`、`pnpm dev --host 127.0.0.1`：启动 Vite 前端。视频检测还要求系统可执行 `ffmpeg` 与 `ffprobe`。
+- 旧版 Streamlit 可按 README 的回滚说明独立启动；其目录内遗留 `requirements.txt` 包含无效包名 `pytorch`。
 - 数据集整理、训练和评测脚本使用硬编码的 `F:\YOLO` 路径。运行前先核对并修改路径，确认本地数据集和所需 GPU 可用。
 
 ## 代码风格与命名
 
-Python 使用 4 个空格缩进；函数和变量使用 `snake_case`，类使用 `PascalCase`。类型标注和文档字符串沿用相邻代码的写法。目前没有配置统一的格式化或 lint 工具；修改应范围明确，并与现有代码保持一致。
+Python 使用 4 个空格缩进；函数和变量使用 `snake_case`，类使用 `PascalCase`。类型标注和文档字符串沿用相邻代码的写法。后端 Ruff 配置位于根目录 `pyproject.toml`；前端使用 TypeScript 类型检查、Vitest 和构建门禁，尚未配置统一格式化工具。修改应范围明确，并与现有代码保持一致。
 
 ## 测试与验证
 
-仓库没有统一的自动化测试套件。修改应用后，启动 Streamlit，手动检查改动涉及的交互，并用有代表性的图片或视频验证。修改数据或模型时，记录所用数据集、模型和评测命令。`verify_app_ui.py` 依赖 Windows 本机路径，且会重启已有应用进程，不适合作为通用冒烟测试。
+后端运行 `.venv/bin/ruff check backend` 与 `.venv/bin/python -m pytest backend/tests -q`；前端运行 `pnpm run typecheck`、`pnpm test`、`pnpm run build`。页面、Canvas 和摄像头交互变更还需在浏览器验证关键路径；模型评测要记录模型、设备和数据集。旧版 `verify_app_ui.py` 依赖本机路径且会重启已有进程，不作为新前端的通用冒烟测试。
 
 ## 提交与 Pull Request
 
@@ -44,4 +46,4 @@ Python 使用 4 个空格缩进；函数和变量使用 `snake_case`，类使用
 
 ## Agent 工作约定
 
-先用 `rg` 定位相关代码，只读取完成任务所需的文件；默认不要通读整份文件或整个目录。修改环境配置或部署说明前，先核对根目录 `README.md`。
+先用 `rg` 定位相关代码，只读取完成任务所需的章节；默认不要通读整份规则文件或整个目录。修改环境配置或部署说明前，先核对根目录 `README.md`。

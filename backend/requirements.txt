@@ -1,0 +1,8 @@
+# 先按部署主机选择并安装 Torch/TorchVision CPU 或 CUDA wheel。
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+python-multipart==0.0.37
+ultralytics==8.4.253
+opencv-python>=4.7,!=4.13.0.90
+onnxruntime==1.32.0
+Pillow==12.0.0

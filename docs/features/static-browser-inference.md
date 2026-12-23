@@ -45,7 +45,7 @@ VITE_ASSET_BASE_URL=https://assets.example.com/mask-assets/ npm --prefix fronten
 
 默认要求资源支持公共跨域响应 `Access-Control-Allow-Origin: *`。如已有固定站点域名和跨域白名单，可额外设置 `CLOUDFLARE_SITE_ORIGIN` Secret，按该真实来源核验。HTTP 测试域名会在上传前被拒绝，需要改用 HTTPS 资源地址。首次公网执行和凭据有效性仍需以 Actions 实际结果为准。
 
-本地验证上传清单可执行 `VITE_ASSET_BASE_URL=<构建时使用的 HTTPS 资源目录> node frontend/scripts/upload-qiniu.mjs --dry-run`，该模式不连接云服务。Actions 失败时查看对应步骤：缺少配置或 HTTP 地址会停在 Secrets 检查；七牛查询、上传、公开地址或响应头失败会停在资源核验；Cloudflare 权限或站点设置问题会停在发布步骤。修正 Secrets 或空间配置后，从 `main` 手动重跑工作流。部署成功的访问地址显示在运行摘要中。
+本地验证上传清单可执行 `VITE_ASSET_BASE_URL=<构建时使用的 HTTPS 资源目录> node frontend/scripts/upload-qiniu.mjs --dry-run`，该模式不连接云服务。Actions 失败时查看对应步骤：缺少配置或 HTTP 地址会停在 Secrets 检查；七牛查询、上传、公开地址或响应头失败会停在资源核验；Cloudflare 权限或站点设置问题会停在发布步骤。公开网络故障只输出预定义的 DNS、TLS 或超时类别，不输出原始网络错误或地址；重定向按实际 HTTP 状态报告。修正 Secrets 或空间配置后，从 `main` 手动重跑工作流。部署成功的访问地址显示在运行摘要中。
 
 验收门禁：默认与外链构建均通过资源测试和类型检查；外链页面目录没有 ONNX/WASM；上传清单逐项对应文件指纹；双端口静态服务下完成真实 WASM 推理和媒体流程。最终七牛云环境还需验证跨域响应、MIME、域名有效期和 HTTPS。
 

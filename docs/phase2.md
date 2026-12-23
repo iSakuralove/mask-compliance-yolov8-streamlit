@@ -46,7 +46,7 @@ npm.cmd --prefix frontend run build
 | 生产服务与浏览器 | 17 项通过。下载文件实际读回校验，模型下拉切换 ONNX 并恢复 PT，键盘调节阈值实际触发推理，模拟摄像头拍照和实时传帧经过真实后端，上传短 WebM 实测通过。[浏览器记录](../reports/phase2/ui/20261223T050847527406Z/ui-record.json) |
 | 六模型真实加载 | 六个目录项都在 `cuda:0` 上完成真实加载和一次街拍预测，PT / ONNX 都通过 `[1, 3, 640, 640]` 输入校验，二分类与七分类结果转换为三种语义。[模型目录记录](../reports/phase2/model-catalog/20261223T050542Z/model-catalog-record.json) |
 | 浏览器本地推理 | 当前 Chrome 生产页面从服务端目录加载三分类和二分类 ONNX，页面均显示 `WebGPU 已启用`，真实图片输出 10 个和 2 个检测框，三类统计与坐标契约正常。禁用 WebGPU 的 Edge 实测回退为 `WASM CPU 已启用`，内置示例完成推理且没有页面错误。浏览器扩展未开放本地文件上传权限，本轮没有通过自动化文件选择器验证本地 ONNX 文件读取。 |
-| 空间控制台和布局 | 图片、拍照和实时媒体三个页面在 1920、1440、760 宽度下无页面横向溢出，检测框、遥测和控制区保持可见。[最新 UI 记录](../reports/phase2/ui/20261223T053524587744Z/ui-record.json) |
+| 空间控制台和布局 | 图片、拍照和实时媒体三个页面在 1920、1440、760 宽度下无页面横向溢出，检测框、遥测和控制区保持可见。本轮使用下方 UI 验证命令完成检查。 |
 | 构建及代码检查 | TypeScript 和 Vite 构建通过。干净目录安装和构建与工作区的 110 个输出文件逐字节一致。Python 静态编译通过。[构建记录](../reports/phase2/verification/20261223T005550167789Z/verification.json) |
 | 保护文件 | 32 个保护文件的 SHA-256 与 Phase 1 记录一致，18 个 Phase 1 源码清单项一致，16,095 个训练文件的路径、大小及修改时间一致。[对比记录](../reports/phase2/verification/20261223T005550167789Z/verification.json) |
 
@@ -59,6 +59,6 @@ npm.cmd --prefix frontend run build
 .\.venv\Scripts\python.exe scripts/verify_phase2_ui.py --base-url http://127.0.0.1:8000 --verify-build --with-media
 ~~~
 
-本机浏览器收到的 HTML 含由 Kaspersky 注入的外部脚本，直接读取 FastAPI 根路径的响应与 Vite 构建逐字节一致。测试拦截了外部网络请求，三个页面与媒体操作均正常。共享 `.venv` 的 `pip check` 列出 19 项涉及其他工具包的依赖冲突。本轮使用既有环境实测，未调整已安装版本。 [最新 UI 记录](../reports/phase2/ui/20261223T053524587744Z/ui-record.json) · [环境检查](../reports/phase2/verification/20261223T005550167789Z/verification.json)
+本机浏览器收到的 HTML 含由 Kaspersky 注入的外部脚本，直接读取 FastAPI 根路径的响应与 Vite 构建逐字节一致。测试拦截了外部网络请求，三个页面与媒体操作均正常。共享 `.venv` 的 `pip check` 列出 19 项涉及其他工具包的依赖冲突。本轮使用既有环境实测，未调整已安装版本。验证命令会在本机 `reports/phase2/ui/` 生成记录。 [环境检查](../reports/phase2/verification/20261223T005550167789Z/verification.json)
 
 覆盖范围为本机 Windows、Edge、浏览器模拟摄像头和短 WebM。实体摄像头、长视频、其他视频编码、Linux 及公网部署仍待实测。模型精度沿用历史评测，当前控制台不包含模型评估页面。

@@ -31,11 +31,10 @@ jobs:
           lfs: true
           persist-credentials: false
 
-      - name: Restore and verify Git LFS model files
+      - name: Verify Git LFS model files
         shell: bash
         run: |
           set -euo pipefail
-          git lfs pull
           node --input-type=module <<'NODE'
           import { createHash } from 'node:crypto'
           import { readFileSync, statSync } from 'node:fs'

@@ -58,7 +58,6 @@ jobs:
         run: npm --prefix frontend run build
 
       - name: Upload and verify Qiniu assets
-        id: qiniu
         env:
           QINIU_ACCESS_KEY: ${{ secrets.QINIU_ACCESS_KEY }}
           QINIU_SECRET_KEY: ${{ secrets.QINIU_SECRET_KEY }}
@@ -66,30 +65,6 @@ jobs:
           VITE_ASSET_BASE_URL: ${{ secrets.VITE_ASSET_BASE_URL }}
           CLOUDFLARE_SITE_ORIGIN: ${{ secrets.CLOUDFLARE_SITE_ORIGIN }}
         run: node frontend/scripts/upload-qiniu.mjs
-
-      - name: Diagnose public HTTPS connectivity
-        if: failure() && steps.qiniu.outcome == 'failure'
-        run: |
-          node --input-type=module <<'NODE'
-          import { readFileSync } from 'node:fs'
-          import { lookup } from 'node:dns/promises'
-          import { spawnSync } from 'node:child_process'
-          const manifest = JSON.parse(readFileSync('frontend/dist-assets/upload-manifest.json', 'utf8'))
-          const url = manifest.files[0].url
-          try {
-            const addresses = await lookup(new URL(url).hostname, { all: true })
-            console.log(`DNS: IPv4=${addresses.filter(item => item.family === 4).length}, IPv6=${addresses.filter(item => item.family === 6).length}`)
-          } catch (error) {
-            console.log(`DNS: ${['ENOTFOUND', 'EAI_AGAIN'].includes(error.code) ? error.code : 'lookup failed'}`)
-          }
-          for (const family of [4, 6]) {
-            const result = spawnSync('curl', ['--silent', '--head', '--output', '/dev/null',
-              '--write-out', '%{http_code}', '--connect-timeout', '10', '--max-time', '15',
-              `-${family}`, url], { encoding: 'utf8', timeout: 20_000 })
-            const http = result.stdout?.trim() ?? ''
-            console.log(`IPv${family} HTTPS: curl_exit=${result.status ?? 'timeout'}, HTTP=${/^\d{3}$/.test(http) ? http : 'unknown'}`)
-          }
-          NODE
 
       - name: Deploy Cloudflare static assets
         id: cloudflare

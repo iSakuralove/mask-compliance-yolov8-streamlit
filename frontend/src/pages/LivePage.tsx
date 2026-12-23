@@ -101,7 +101,7 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
       videoRef.current.currentTime = 0
       setPosition(0)
     } else {
-      stream.stop()
+      stream.reset()
       camera.stop()
     }
   }

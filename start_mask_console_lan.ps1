@@ -1,6 +1,7 @@
 param(
     [switch]$HttpOnly,
-    [string]$Device = "auto"
+    [string]$Device = "auto",
+    [string]$LanAddress = ""
 )
 
 $ErrorActionPreference = "Stop"
@@ -24,9 +25,12 @@ if (!(Test-Path -LiteralPath (Join-Path $FrontendDir "dist\index.html"))) {
     }
 }
 
-$LanAddress = Get-NetIPAddress -AddressFamily IPv4 |
-    Where-Object { $_.IPAddress -notmatch "^(127\.|169\.254\.)" -and $_.PrefixOrigin -ne "WellKnown" } |
-    Select-Object -First 1 -ExpandProperty IPAddress
+$LanConfiguration = Get-NetIPConfiguration |
+    Where-Object { $_.IPv4DefaultGateway -and $_.IPv4Address } |
+    Select-Object -First 1
+if ([string]::IsNullOrWhiteSpace($LanAddress)) {
+    $LanAddress = $LanConfiguration.IPv4Address.IPAddress
+}
 if (!$LanAddress) {
     throw "没有找到局域网 IPv4 地址，请检查网络连接。"
 }

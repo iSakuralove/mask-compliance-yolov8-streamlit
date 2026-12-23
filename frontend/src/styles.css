@@ -378,7 +378,10 @@ select:disabled { color: var(--muted); }
 .result-timing { display: flex; align-items: center; gap: 13px; flex-wrap: wrap; }
 .result-timing strong { color: var(--blue-text); font-weight: 640; margin-left: 3px; }
 .capture-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 13px; }
-.video-playback { display: flex; align-items: center; gap: 14px; padding: 8px 3px 0; margin-top: 8px; color: var(--muted); font-size: 13px; }
+.video-playback { display: grid; grid-template-columns: auto minmax(40px, 1fr) auto; align-items: center; gap: 12px; padding: 8px 3px 0; margin-top: 8px; color: var(--muted); font-size: 13px; }
+.playback-actions { display: flex; align-items: center; gap: 3px; }
+.playback-button { width: 32px; height: 32px; color: var(--ink); border: 1px solid var(--line); border-radius: 9px; background: #a9c7ff0d; }
+.playback-button:hover { background: #a9c7ff1c; color: var(--ink); }
 .video-playback input { min-width: 40px; flex: 1; accent-color: #a0d8ff; }
 .video-playback span { white-space: nowrap; }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera, Pause, Play, Square, Upload, Video } from 'lucide-react'
+import { Camera, FastForward, Pause, Play, Rewind, Square, Upload, Video } from 'lucide-react'
 import { useCamera } from '@/hooks/useCamera'
 import { useFrameStream } from '@/hooks/useFrameStream'
 import { mediaTime } from '@/lib/media'
@@ -23,6 +23,7 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
   const [duration, setDuration] = useState(0)
   const [position, setPosition] = useState(0)
   const [videoReady, setVideoReady] = useState(false)
+  const [videoPlaying, setVideoPlaying] = useState(false)
   const [error, setError] = useState('')
   const [showAnnotation, setShowAnnotation] = useState(true)
   const active = stream.status === 'running' || stream.status === 'connecting'
@@ -69,6 +70,7 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
     setDuration(0)
     setPosition(0)
     setVideoReady(false)
+    setVideoPlaying(false)
     setShowAnnotation(true)
     setSource('video')
     setVideoFile(file)
@@ -77,6 +79,7 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
   const openCamera = () => {
     stream.reset()
     setVideoFile(null)
+    setVideoPlaying(false)
     setShowAnnotation(true)
     setError('')
     setSource('camera')
@@ -93,9 +96,39 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
     } catch (error) { setError(errorMessage(error)) }
   }
 
-  const pause = () => { stream.stop('paused'); videoRef.current?.pause() }
+  const pause = () => { if (active) stream.stop('paused'); videoRef.current?.pause(); setVideoPlaying(false) }
+  const seekTo = (nextPosition: number) => {
+    const video = videoRef.current
+    if (!video || !videoReady) return
+    const maximum = Number.isFinite(video.duration) ? video.duration : duration
+    const clampedPosition = Math.min(Math.max(nextPosition, 0), maximum || 0)
+    stream.reset()
+    video.pause()
+    video.currentTime = clampedPosition
+    setPosition(clampedPosition)
+    setVideoPlaying(false)
+  }
+  const seekBy = (seconds: number) => {
+    if (!videoRef.current) return
+    seekTo(videoRef.current.currentTime + seconds)
+  }
+  const toggleVideoPlayback = async () => {
+    const video = videoRef.current
+    if (!video || !videoReady) return
+    if (video.paused || video.ended) {
+      if (video.ended) video.currentTime = 0
+      setError('')
+      try {
+        if (stream.status === 'paused' && ready) await start()
+        else await video.play()
+      } catch (error) { setError(errorMessage(error)) }
+      return
+    }
+    pause()
+  }
   const stop = () => {
     videoRef.current?.pause()
+    setVideoPlaying(false)
     if (source === 'video' && videoRef.current) {
       stream.reset()
       videoRef.current.currentTime = 0
@@ -125,8 +158,10 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
         <div className="media-viewport live-viewport">
           <video ref={videoRef} src={source === 'video' ? videoUrl || undefined : undefined} muted playsInline
             onLoadedMetadata={event => { if (source === 'video') { setDuration(event.currentTarget.duration); setVideoReady(true) } }}
+            onPlay={() => setVideoPlaying(true)}
+            onPause={() => setVideoPlaying(false)}
             onTimeUpdate={event => setPosition(event.currentTarget.currentTime)}
-            onEnded={() => stream.stop('paused')}
+            onEnded={() => { if (active) stream.stop('paused'); setVideoPlaying(false) }}
             onError={() => { if (source === 'video') { stream.stop(); setVideoReady(false); setError('浏览器无法解码此视频，请转换为 H.264 MP4 或 WebM 后重试。') } }}
             className="live-preview" hidden={!hasSource || (!!result && showAnnotation)} />
           {result && showAnnotation && <DetectionImage result={result} frameUrl={frame?.frameUrl} labels={layers.labels} confidence={confidence} alt="最近完成帧的三分类检测标注" />}
@@ -141,9 +176,14 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
             : <Button className="pill-button" disabled={!canStart} onClick={start}><Play />{stream.status === 'paused' ? '继续检测' : '开始检测'}</Button>
             : <Button className="pill-button" onClick={() => inputRef.current?.click()}><Upload />上传本地视频</Button>}
         </ControlDock>
-        {source === 'video' && <div className="video-playback">
-          <input type="range" aria-label="视频播放进度" min={0} max={duration || 1} step={0.1} value={Math.min(position, duration || 1)} disabled={!videoReady || active}
-            onChange={event => { if (videoRef.current) { videoRef.current.currentTime = Number(event.target.value); setPosition(Number(event.target.value)); stream.reset() } }} />
+        {source === 'video' && <div className="video-playback" aria-label="视频播放控制">
+          <div className="playback-actions">
+            <Button variant="ghost" size="icon" className="playback-button" aria-label="后退 5 秒" title="后退 5 秒" disabled={!videoReady} onClick={() => seekBy(-5)}><Rewind /></Button>
+            <Button variant="ghost" size="icon" className="playback-button" aria-label={videoPlaying ? '暂停视频' : '播放视频'} title={videoPlaying ? '暂停视频' : '播放视频'} disabled={!videoReady} onClick={() => { void toggleVideoPlayback() }}>{videoPlaying ? <Pause /> : <Play />}</Button>
+            <Button variant="ghost" size="icon" className="playback-button" aria-label="快进 5 秒" title="快进 5 秒" disabled={!videoReady} onClick={() => seekBy(5)}><FastForward /></Button>
+          </div>
+          <input type="range" aria-label="视频播放进度" min={0} max={duration || 1} step={0.1} value={Math.min(position, duration || 1)} disabled={!videoReady}
+            onChange={event => seekTo(Number(event.target.value))} />
           <span>{mediaTime(position)} / {mediaTime(duration)}</span>
         </div>}
         <div className="stage-footer">

@@ -47,12 +47,13 @@
 
 ## 三、前后端分离版本地启动
 
-需要 Python 3.11 或 3.12、Node.js 20.19+ 或 22.12+、pnpm 10+，视频检测另需 ffmpeg 和 ffprobe。先根据设备从官方 PyTorch 安装选择器安装匹配的 Torch/TorchVision，再执行：
+需要 Python 3.11 或 3.12、Node.js 22.12+（22.x）、24.x 或 26+、pnpm 10+，视频检测另需 ffmpeg 和 ffprobe。先创建并激活项目环境，再在该环境中安装 Torch/TorchVision 和其他依赖。以下默认使用 CPU；GPU 主机将 Torch 安装命令替换为官方 PyTorch 安装选择器给出的命令：
 
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
 python -m pip install -r backend/requirements-dev.txt
 cd frontend
 pnpm install

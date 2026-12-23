@@ -141,7 +141,8 @@ class VideoManager:
             "ffprobe", "-v", "error", "-protocol_whitelist", "file,pipe",
             "-f", job.format_name,
             "-select_streams", "v:0",
-            "-show_entries", "stream=width,height,avg_frame_rate,nb_frames:format=duration,format_name",
+            "-show_entries",
+            "stream=width,height,avg_frame_rate,nb_frames:stream_side_data=rotation:format=duration,format_name",
             "-of", "json", str(job.path),
             stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,
         )
@@ -163,8 +164,19 @@ class VideoManager:
                 raise ApiError(413, "VIDEO_TOO_LARGE", "视频分辨率超过 1920×1080 像素总量上限。")
             if duration > self.settings.max_video_seconds or duration * fps > self.settings.max_video_frames:
                 raise ApiError(413, "VIDEO_TOO_LONG", "视频超过 120 秒或 3600 帧上限。")
+            rotation = float(next(
+                (item["rotation"] for item in stream.get("side_data_list", []) if "rotation" in item),
+                0,
+            ))
+            # ponytail: 固定 rawvideo 尺寸支持 90° 整数倍；任意角度需另行探测滤镜输出尺寸。
+            if not math.isfinite(rotation) or not math.isclose(
+                rotation, round(rotation / 90) * 90, abs_tol=0.01,
+            ):
+                raise ApiError(422, "INVALID_VIDEO", "视频旋转角度不受支持，请转换为常规 MP4。")
+            if round(rotation / 90) % 2:
+                width, height = height, width
             return {"width": width, "height": height, "fps": fps, "frames": math.ceil(duration * fps)}
-        except (KeyError, IndexError, ValueError, ZeroDivisionError, json.JSONDecodeError) as error:
+        except (KeyError, IndexError, TypeError, ValueError, ZeroDivisionError, json.JSONDecodeError) as error:
             raise ApiError(422, "INVALID_VIDEO", "视频元信息无效，请转换为常规 MP4 后重试。") from error
         finally:
             if process.returncode is None:
@@ -186,7 +198,7 @@ class VideoManager:
                 width, height = metadata["width"], metadata["height"]
                 process = await asyncio.create_subprocess_exec(
                     "ffmpeg", "-v", "error", "-nostdin", "-protocol_whitelist", "file,pipe",
-                    "-noautorotate", "-f", job.format_name, "-i", str(job.path),
+                    "-f", job.format_name, "-i", str(job.path),
                     "-map", "0:v:0",
                     "-an", "-sn", "-threads", "1", "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1",
                     stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.DEVNULL,

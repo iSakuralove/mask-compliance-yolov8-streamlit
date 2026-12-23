@@ -14,6 +14,11 @@ const VIDEO_STATUS_LABELS: Record<VideoJob["status"], string> = {
   failed: "失败",
   cancelled: "已取消",
 };
+const VIDEO_TERMINAL_STATUSES = new Set(["succeeded", "failed", "cancelled"]);
+
+function isMissingVideo(error: unknown): boolean {
+  return error instanceof ApiClientError && error.status === 404;
+}
 
 function errorMessage(error: unknown): string {
   if (error instanceof ApiClientError) {
@@ -216,25 +221,53 @@ function VideoPage({ options, onError }: { options: DetectionOptions; onError: (
   const [job, setJob] = useState<VideoJob | null>(null);
   const [busy, setBusy] = useState(false);
   const jobRef = useRef<VideoJob | null>(null);
-  jobRef.current = job;
+  const mountedRef = useRef(false);
+  const jobId = job?.id;
+  const jobStatus = job?.status;
 
-  useEffect(() => () => {
-    const activeJob = jobRef.current;
-    if (activeJob && !["succeeded", "failed", "cancelled"].includes(activeJob.status)) {
-      void cancelVideo(activeJob.id).catch(() => undefined);
-    }
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      const activeJob = jobRef.current;
+      if (activeJob && !VIDEO_TERMINAL_STATUSES.has(activeJob.status)) {
+        void cancelVideo(activeJob.id).catch(() => undefined);
+      }
+    };
   }, []);
 
   useEffect(() => {
-    if (!job || ["succeeded", "failed", "cancelled"].includes(job.status)) {
+    if (!jobId || !jobStatus || VIDEO_TERMINAL_STATUSES.has(jobStatus)) {
       return;
     }
     let active = true;
-    const timer = window.setTimeout(() => {
-      void fetchVideo(job.id).then((next) => { if (active) setJob(next); }).catch((error) => { if (active) onError(errorMessage(error)); });
-    }, 900);
-    return () => { active = false; window.clearTimeout(timer); };
-  }, [job, onError]);
+    let pollFailed = false;
+    let timer: number;
+    const controller = new AbortController();
+    const poll = async (): Promise<void> => {
+      try {
+        const next = await fetchVideo(jobId, controller.signal);
+        if (!active || jobRef.current?.id !== jobId) return;
+        if (pollFailed) { onError(""); pollFailed = false; }
+        jobRef.current = next;
+        setJob(next);
+        if (VIDEO_TERMINAL_STATUSES.has(next.status)) return;
+      } catch (error) {
+        if (!active || jobRef.current?.id !== jobId) return;
+        pollFailed = true;
+        if (isMissingVideo(error)) {
+          jobRef.current = null;
+          setJob(null);
+        }
+        onError(errorMessage(error));
+        if (isMissingVideo(error)) return;
+      }
+      // 一次请求失败后也继续调度；换任务或离页时中止在途查询。
+      timer = window.setTimeout(() => void poll(), 900);
+    };
+    timer = window.setTimeout(() => void poll(), 900);
+    return () => { active = false; window.clearTimeout(timer); controller.abort(); };
+  }, [jobId, jobStatus, onError]);
 
   const submit = async () => {
     if (!file) {
@@ -244,20 +277,38 @@ function VideoPage({ options, onError }: { options: DetectionOptions; onError: (
     try {
       setBusy(true);
       onError("");
-      setJob(await createVideo(file, options));
+      const next = await createVideo(file, options);
+      if (!mountedRef.current) {
+        // 保留上传响应以取得任务 ID，离页后的迟到任务也必须取消。
+        await cancelVideo(next.id);
+        return;
+      }
+      jobRef.current = next;
+      setJob(next);
     } catch (error) {
-      onError(errorMessage(error));
+      if (mountedRef.current) onError(errorMessage(error));
     } finally {
-      setBusy(false);
+      if (mountedRef.current) setBusy(false);
     }
   };
 
   const cancel = async () => {
-    if (!job) return;
+    const current = jobRef.current;
+    if (!current) return;
     try {
-      setJob(await cancelVideo(job.id));
+      const next = await cancelVideo(current.id);
+      if (mountedRef.current && jobRef.current?.id === current.id) {
+        jobRef.current = next;
+        setJob(next);
+      }
     } catch (error) {
-      onError(errorMessage(error));
+      if (mountedRef.current && jobRef.current?.id === current.id) {
+        if (isMissingVideo(error)) {
+          jobRef.current = null;
+          setJob(null);
+        }
+        onError(errorMessage(error));
+      }
     }
   };
 
@@ -265,25 +316,31 @@ function VideoPage({ options, onError }: { options: DetectionOptions; onError: (
     if (!next) return;
     const previous = jobRef.current;
     setBusy(true);
-    if (previous && !["succeeded", "failed", "cancelled"].includes(previous.status)) {
-      try {
-        await cancelVideo(previous.id);
-      } catch (error) {
-        onError(errorMessage(error));
-        setBusy(false);
-        return;
+    try {
+      if (previous && !VIDEO_TERMINAL_STATUSES.has(previous.status)) {
+        try {
+          await cancelVideo(previous.id);
+        } catch (error) {
+          if (!isMissingVideo(error)) throw error;
+        }
       }
+      if (!mountedRef.current) return;
+      jobRef.current = null;
+      setJob(null);
+      setFile(next);
+      onError("");
+    } catch (error) {
+      if (mountedRef.current) onError(errorMessage(error));
+    } finally {
+      if (mountedRef.current) setBusy(false);
     }
-    setFile(next);
-    setJob(null);
-    setBusy(false);
   };
 
   const previewUrl = job?.preview_base64 ? "data:image/jpeg;base64," + job.preview_base64 : null;
   const progress = job && job.total_frames > 0 ? Math.min(100, (job.frames_processed / job.total_frames) * 100) : 0;
   return (
     <div className="page-stack">
-      <section className="toolbar panel"><div><h2>视频检测</h2><p>服务端按帧处理视频，支持进度查询和取消；统计按当前帧目标数展示。</p></div><div className="button-row"><button className="button primary" onClick={() => void submit()} disabled={busy || !file || Boolean(job && !["succeeded", "failed", "cancelled"].includes(job.status))}>{busy ? "提交中…" : "开始处理"}</button><button className="button secondary" onClick={() => void cancel()} disabled={!job || ["succeeded", "failed", "cancelled"].includes(job.status)}>取消任务</button></div></section>
+      <section className="toolbar panel"><div><h2>视频检测</h2><p>服务端按帧处理视频，支持进度查询和取消；统计按当前帧目标数展示。</p></div><div className="button-row"><button className="button primary" onClick={() => void submit()} disabled={busy || !file || Boolean(job && !VIDEO_TERMINAL_STATUSES.has(job.status))}>{busy ? "提交中…" : "开始处理"}</button><button className="button secondary" onClick={() => void cancel()} disabled={!job || VIDEO_TERMINAL_STATUSES.has(job.status)}>取消任务</button></div></section>
       <section className="panel source-panel"><div className="panel-heading"><h2>视频文件</h2><span>{file?.name ?? "未选择"}</span></div><label className="upload-box"><input type="file" accept="video/mp4,video/quicktime,video/x-msvideo,video/x-m4v" disabled={busy} onChange={(event) => { void selectFile(event.currentTarget.files?.[0]); }} /><span>选择 MP4 / MOV / AVI / M4V</span><small>服务端限制 100 MiB、120 秒、3600 帧和 1920×1080 像素总量</small></label></section>
       {job ? <section className="video-layout"><div className="panel"><div className="panel-heading"><h2>处理预览</h2><span className={"status-pill " + job.status}>{VIDEO_STATUS_LABELS[job.status]}</span></div><DetectionCanvas imageUrl={previewUrl} result={job.latest} alt="视频最近处理帧" /></div><div className="panel video-status"><h2>任务状态</h2><div className="progress-track"><span style={{ width: progress + "%" }} /></div><strong>{job.frames_processed} / {job.total_frames || "?"} 帧</strong><p>任务 ID：{job.id}</p><p>模型：{job.model_id}</p><p>输入帧率：{job.fps ? job.fps.toFixed(1) : "-"} FPS</p>{job.error ? <div className="alert error">{job.error.message}</div> : null}</div></section> : <div className="empty-state panel">选择视频后开始处理。</div>}
       <SummaryCards result={job?.latest ?? null} />

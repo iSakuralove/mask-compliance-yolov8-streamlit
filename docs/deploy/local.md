@@ -2,7 +2,7 @@
 
 ## 前置条件
 
-- Python 3.11 或 3.12；Node.js 20.19+ 或 22.12+；pnpm 10+。
+- Python 3.11 或 3.12；Node.js 22.12+（22.x）、24.x 或 26+；pnpm 10+。Node 支持范围以 `frontend/package.json` 的 engines 为准。
 - YOLO 权重与示例文件继续位于现有 Streamlit 子目录。
 - 视频检测要求系统可执行 ffmpeg 与 ffprobe。
 - PyTorch wheel 按本机 CPU/CUDA 及驱动单独选择；ONNX Runtime CUDA provider 也要针对同一设备验证。
@@ -50,7 +50,7 @@
     pnpm test
     pnpm run build
 
-测试覆盖图片与请求校验、实时帧协议、真实 FFmpeg 视频成功/取消/损坏清理、推理队列容量和参数隔离。桌面浏览器已验证示例检测、PNG 下载、评测页面及换图/离页取消；实时协议已通过 JPEG 帧和真实 CPU 模型验证。详细结果见[功能记录](../features/frontend-backend-separation.md)。真实摄像头权限/断连、HTTPS 与 CUDA 仍需设备验收，移动端布局不在范围内。
+测试覆盖解析前上传准入与接收限额、实时帧协议、真实 FFmpeg 视频成功/取消/损坏与旋转朝向、推理队列容量和参数隔离；前端组件回归覆盖上传中离页、查询重试、失效任务恢复，以及按绘制帧统计 FPS。桌面浏览器与 CPU 冒烟证据见[功能记录](../features/frontend-backend-separation.md)。真实摄像头权限/断连、HTTPS 与 CUDA 仍需设备验收，移动端布局不在范围内。
 
 图片使用点击检测时的参数；视频、拍照和实时摄像头在启动时固定参数。摄像头运行中调整侧栏不会更新当前会话，需停止并重新启动。
 

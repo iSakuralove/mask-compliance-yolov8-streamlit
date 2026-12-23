@@ -89,8 +89,8 @@ export async function createVideo(file: File, options: DetectionOptions): Promis
   return requestJson<VideoJob>("/api/v1/videos", { method: "POST", body });
 }
 
-export async function fetchVideo(jobId: string): Promise<VideoJob> {
-  return requestJson<VideoJob>("/api/v1/videos/" + encodeURIComponent(jobId));
+export async function fetchVideo(jobId: string, signal?: AbortSignal): Promise<VideoJob> {
+  return requestJson<VideoJob>("/api/v1/videos/" + encodeURIComponent(jobId), { signal });
 }
 
 export async function cancelVideo(jobId: string): Promise<VideoJob> {

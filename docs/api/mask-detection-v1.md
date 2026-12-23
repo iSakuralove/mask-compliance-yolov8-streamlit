@@ -37,6 +37,8 @@
 
 必填字段 file。选项 model_id 默认 unified-pt，只允许 unified-pt、unified-onnx、baseline-s、baseline-n。confidence 默认 0.4，iou 默认 0.45；均要求有限值且范围 0–1。服务端校验内容确为 JPEG/PNG、最大 10 MiB 和 20 MP，并校正 EXIF 朝向；上传图不写入长期存储。
 
+上传在解析 multipart 前预留容量，并逐块统计收到的请求体。图片请求最多同时占用 8 个槽位；视频上传和未终态任务合计最多 2 个。请求体上限为对应文件限额加 64 KiB 表单余量；Content-Length 超限时提前拒绝，无长度或低报长度也不能绕过限制。文件本身仍受上述大小限制。超限返回统一 413，容量不足返回 429。
+
 检测响应中的 width/height 是方向校正后的源图尺寸。每个 bbox_xyxy 是 [x1, y1, x2, y2] 的源图像素坐标；confidence 是 0–1 数值。类别分组为 compliant、non_compliant、incorrect 或 unknown，各组数相加应等于 total。unknown 不计入合规。
 
     {
@@ -61,6 +63,8 @@
 ## 视频
 
 multipart 字段与图片相同。最大 100 MiB、120 秒、3600 帧、1920×1080。支持 MP4/MOV/AVI/M4V；FFmpeg 只处理本机文件与管道。服务自生成临时名，不使用上传文件名拼磁盘路径。
+
+视频按显示旋转信息校正朝向，检测结果与预览使用校正后的尺寸。固定尺寸解码支持 90° 整数倍方向（含负角度）；其他旋转角度需先转换为常规视频，服务返回 INVALID_VIDEO。
 
 任务状态为 queued/running/succeeded/failed/cancelled。目标数是最近处理帧里的框数，不代表跨帧去重人数。任务驻留在单一进程内；服务重启后状态丢失，应重新上传。
 

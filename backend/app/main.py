@@ -19,10 +19,15 @@ from fastapi import (
     WebSocket,
     WebSocketDisconnect,
 )
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from pydantic import ValidationError
+from starlette.datastructures import Headers
+from starlette.exceptions import HTTPException
+from starlette.middleware.body_limit import RequestBodyLimitMiddleware
+from starlette.types import ASGIApp, Receive, Scope, Send
 
 from .catalog import EVALUATION_ASSETS, EXAMPLES, MODELS
 from .config import Settings
@@ -62,6 +67,62 @@ def build_options(model_id: str, confidence: float, iou: float) -> DetectionOpti
         return DetectionOptions(model_id=model_id, confidence=confidence, iou=iou)
     except ValidationError as error:
         raise ApiError(422, "INVALID_OPTIONS", "检测参数无效，请检查模型和阈值范围。") from error
+
+
+class UploadLimitsMiddleware:
+    """解析表单前预留容量；原生 ASGI 限制器负责接收字节与中断清理。"""
+
+    def __init__(self, app: ASGIApp, settings: Settings) -> None:
+        self.app = app
+        self.settings = settings
+        self.images = 0
+        self.image_app = RequestBodyLimitMiddleware(
+            app, settings.max_image_bytes + settings.max_upload_overhead_bytes,
+        )
+        self.video_app = RequestBodyLimitMiddleware(
+            app, settings.max_video_bytes + settings.max_upload_overhead_bytes,
+        )
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        """仅限制两个上传入口，响应、异常或断开时归还预留容量。"""
+        if scope["type"] != "http" or scope["method"] != "POST" or scope["path"] not in {
+            "/api/v1/detections/image", "/api/v1/videos",
+        }:
+            await self.app(scope, receive, send)
+            return
+        is_video = scope["path"] == "/api/v1/videos"
+        limit = self.settings.max_video_bytes if is_video else self.settings.max_image_bytes
+        try:
+            try:
+                length = int(Headers(scope=scope).get("content-length", "0"))
+            except ValueError as error:
+                raise ApiError(400, "INVALID_REQUEST", "请求长度无效。") from error
+            if length < 0:
+                raise ApiError(400, "INVALID_REQUEST", "请求长度无效。")
+            if length > limit + self.settings.max_upload_overhead_bytes:
+                raise ApiError(413, "FILE_TOO_LARGE", "上传请求超过容量上限。")
+            if is_video:
+                manager: VideoManager = scope["app"].state.videos
+                manager.ensure_capacity()
+                manager.uploads += 1
+            else:
+                if self.images >= self.settings.max_pending_inferences:
+                    raise ApiError(429, "INFERENCE_BUSY", "图片请求已满，请稍后重试。")
+                self.images += 1
+        except ApiError as error:
+            request_id = get_request_id(Request(scope))
+            await JSONResponse(
+                error.payload(request_id), status_code=error.status,
+                headers={"X-Request-ID": request_id},
+            )(scope, receive, send)
+            return
+        try:
+            await (self.video_app if is_video else self.image_app)(scope, receive, send)
+        finally:
+            if is_video:
+                manager.uploads -= 1
+            else:
+                self.images -= 1
 
 
 @router.get("/health")
@@ -214,16 +275,12 @@ async def create_video(
     manager: VideoManager = request.app.state.videos
     path = manager.directory / f"{uuid.uuid4().hex}.upload"
     submitted = False
-    reserved = False
     try:
         options = build_options(model_id, confidence, iou)
         extension = Path(file.filename or "").suffix.lower()
         formats = {".mp4": "mov", ".mov": "mov", ".m4v": "mov", ".avi": "avi"}
         if extension not in formats:
             raise ApiError(415, "UNSUPPORTED_VIDEO", "请选择 MP4、MOV、AVI 或 M4V 视频。")
-        manager.ensure_capacity()
-        manager.uploads += 1
-        reserved = True
         size = 0
         with path.open("wb") as target:
             while chunk := await file.read(1024 * 1024):
@@ -237,8 +294,6 @@ async def create_video(
         submitted = True
         return job.public()
     finally:
-        if reserved:
-            manager.uploads -= 1
         await file.close()
         if not submitted:
             path.unlink(missing_ok=True)
@@ -353,6 +408,15 @@ def create_app(settings: Settings | None = None, runner: InferenceRunner | None 
             await app.state.runner.close()
 
     app = FastAPI(title="口罩合规检测 API", version="1.0.0", lifespan=lifespan)
+    @app.middleware("http")
+    async def request_id_middleware(request: Request, call_next):
+        request.state.request_id = uuid.uuid4().hex
+        response = await call_next(request)
+        response.headers["X-Request-ID"] = request.state.request_id
+        return response
+
+    # 上传准入先于请求解析；CORS 包在外层，提前拒绝也保留跨域响应头。
+    app.add_middleware(UploadLimitsMiddleware, settings=app_settings)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -361,12 +425,13 @@ def create_app(settings: Settings | None = None, runner: InferenceRunner | None 
         allow_headers=["Content-Type"],
     )
 
-    @app.middleware("http")
-    async def request_id_middleware(request: Request, call_next):
-        request.state.request_id = uuid.uuid4().hex
-        response = await call_next(request)
-        response.headers["X-Request-ID"] = request.state.request_id
-        return response
+    @app.exception_handler(HTTPException)
+    async def http_error_handler(request: Request, error: HTTPException) -> Response:
+        """原生请求体限制沿用统一 413 契约，其他 HTTP 错误交给框架。"""
+        if error.status_code == 413:
+            api_error = ApiError(413, "FILE_TOO_LARGE", "上传请求超过容量上限。")
+            return JSONResponse(status_code=413, content=api_error.payload(get_request_id(request)))
+        return await http_exception_handler(request, error)
 
     @app.exception_handler(ApiError)
     async def api_error_handler(request: Request, error: ApiError) -> JSONResponse:

@@ -1,5 +1,6 @@
 # 先按部署主机选择并安装 Torch/TorchVision CPU 或 CUDA wheel。
 fastapi==0.168.4
+starlette==1.11.2
 uvicorn[standard]==0.58.0
 python-multipart==0.0.37
 ultralytics==8.4.253

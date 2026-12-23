@@ -1,5 +1,5 @@
 /** 浏览器媒体和 WebSocket 生命周期；每个会话只有一帧在途。 */
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { detectImage, streamUrl } from "../api/client";
 import type { DetectionOptions, DetectionResult } from "../types";
@@ -42,7 +42,8 @@ interface CameraSession {
   photoBusy: boolean;
   controller: AbortController;
 }
-interface Snapshot { url: string; result: DetectionResult; elapsed: number }
+interface Snapshot { url: string; result: DetectionResult; started: number; session: CameraSession }
+interface DisplayMetrics { elapsed: number; fps: number | null }
 type CameraState = "idle" | "opening" | "photo" | "connecting" | "stream";
 
 function releaseSession(session: CameraSession | null): void {
@@ -66,9 +67,28 @@ export function CameraPanel({ options, onError }: CameraPanelProps): ReactElemen
   const sessionRef = useRef<CameraSession | null>(null);
   const snapshotUrlRef = useRef<string | null>(null);
   const frameCounterRef = useRef(0);
+  const frameTimesRef = useRef<number[]>([]);
+  const renderedUrlRef = useRef<string | null>(null);
   const [state, setState] = useState<CameraState>("idle");
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [metrics, setMetrics] = useState<DisplayMetrics | null>(null);
+
+  // 回调只随快照变化，指标更新不会导致画布反复绘制或重复计帧。
+  const onRendered = useCallback((ready: boolean): void => {
+    if (!ready || !snapshot || renderedUrlRef.current === snapshot.url) return;
+    renderedUrlRef.current = snapshot.url;
+    const now = performance.now();
+    let fps: number | null = null;
+    if (sessionRef.current === snapshot.session && snapshot.session.mode === "stream") {
+      const times = frameTimesRef.current;
+      times.push(now);
+      // 至少保留两个样本，低于 1 FPS 时也能按真实帧间隔统计。
+      while (times.length > 2 && times[0] < now - 1000) times.shift();
+      if (times.length > 1 && now > times[0]) fps = (times.length - 1) * 1000 / (now - times[0]);
+    }
+    setMetrics({ elapsed: now - snapshot.started, fps });
+  }, [snapshot]);
 
   useEffect(() => () => {
     releaseSession(sessionRef.current);
@@ -83,13 +103,14 @@ export function CameraPanel({ options, onError }: CameraPanelProps): ReactElemen
     if (videoRef.current) videoRef.current.srcObject = null;
     setState("idle");
     setPhotoBusy(false);
+    frameTimesRef.current = [];
   }
 
-  function publish(blob: Blob, result: DetectionResult, elapsed: number): void {
+  function publish(session: CameraSession, blob: Blob, result: DetectionResult, started: number): void {
     if (snapshotUrlRef.current) URL.revokeObjectURL(snapshotUrlRef.current);
     const url = URL.createObjectURL(blob);
     snapshotUrlRef.current = url;
-    setSnapshot({ url, result, elapsed });
+    setSnapshot({ url, result, started, session });
   }
 
   async function capture(session: CameraSession): Promise<Blob | null> {
@@ -114,6 +135,7 @@ export function CameraPanel({ options, onError }: CameraPanelProps): ReactElemen
   async function sendFrame(session: CameraSession): Promise<void> {
     if (sessionRef.current !== session || session.pending) return;
     try {
+      const started = performance.now();
       const blob = await capture(session);
       if (sessionRef.current !== session) return;
       if (!blob) {
@@ -122,7 +144,7 @@ export function CameraPanel({ options, onError }: CameraPanelProps): ReactElemen
       }
       if (session.socket?.readyState !== WebSocket.OPEN) return;
       const id = frameCounterRef.current++;
-      session.pending = { id, blob, started: performance.now() };
+      session.pending = { id, blob, started };
       session.socket.send(JSON.stringify({ type: "frame", frame_id: id }));
       session.socket.send(blob);
       session.timeout = window.setTimeout(() => {
@@ -145,6 +167,9 @@ export function CameraPanel({ options, onError }: CameraPanelProps): ReactElemen
       timeout: null, pending: null, photoBusy: false, controller: new AbortController(),
     };
     sessionRef.current = session;
+    frameTimesRef.current = [];
+    renderedUrlRef.current = null;
+    setMetrics(null);
     setState("opening");
     try {
       const media = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
@@ -186,7 +211,7 @@ export function CameraPanel({ options, onError }: CameraPanelProps): ReactElemen
             }
             if (session.timeout !== null) window.clearTimeout(session.timeout);
             // 只有结果返回后才同时展示该帧与检测框，上一帧不会画到新画面上。
-            publish(pending.blob, message, performance.now() - pending.started);
+            publish(session, pending.blob, message, pending.started);
             session.pending = null;
             session.animation = requestAnimationFrame(() => void sendFrame(session));
           } else if (isStreamError(message)) {
@@ -221,7 +246,7 @@ export function CameraPanel({ options, onError }: CameraPanelProps): ReactElemen
         new File([blob], "camera-photo.jpg", { type: "image/jpeg" }),
         session.options, session.controller.signal,
       );
-      if (sessionRef.current === session) publish(blob, result, performance.now() - started);
+      if (sessionRef.current === session) publish(session, blob, result, started);
     } catch (reason) {
       if (sessionRef.current === session) onError(reason instanceof Error ? reason.message : "拍照检测失败。");
     } finally {
@@ -250,8 +275,8 @@ export function CameraPanel({ options, onError }: CameraPanelProps): ReactElemen
         </div>
       </div>
       <div className="panel camera-result"><div className="panel-heading"><h2>最近检测结果</h2><span>检测框对应采集帧</span></div>
-        <DetectionCanvas imageUrl={snapshot?.url ?? null} result={snapshot?.result ?? null} alt="摄像头最近检测结果" />
-        {snapshot ? <p className="result-note">端到端 {snapshot.elapsed.toFixed(0)} ms{state === "stream" ? " · 实际检测约 " + (1000 / snapshot.elapsed).toFixed(1) + " FPS" : ""}</p> : null}
+        <DetectionCanvas imageUrl={snapshot?.url ?? null} result={snapshot?.result ?? null} alt="摄像头最近检测结果" onRendered={onRendered} />
+        {metrics ? <p className="result-note">端到端 {metrics.elapsed.toFixed(0)} ms{state === "stream" ? metrics.fps === null ? " · 实际显示 FPS 统计中" : " · 实际显示 " + metrics.fps.toFixed(1) + " FPS" : ""}</p> : null}
       </div>
     </section>
     <SummaryCards result={snapshot?.result ?? null} />

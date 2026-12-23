@@ -93,7 +93,7 @@ export function CurrentAlerts({ result, confidence = 0 }: { result: Prediction |
 }
 
 export function ResultDownloads({ result }: { result: Prediction | null }) {
-  return <div className="result-downloads"><Button className="pill-button shadow-none" disabled={!result} onClick={() => result && downloadImage(result)}>
+  return <div className="result-downloads"><Button className="pill-button shadow-none" disabled={!result?.annotation} onClick={() => result?.annotation && downloadImage(result)}>
     <Download />下载检测结果 PNG</Button>
     <Button size="sm" variant="ghost" className="json-download" disabled={!result} onClick={() => result && downloadJson(result)}><FileJson />JSON</Button>
   </div>

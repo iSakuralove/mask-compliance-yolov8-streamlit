@@ -137,6 +137,11 @@ async function loadSession(
   return { session, provider: 'wasm' }
 }
 
+async function warmupSession(session: import('onnxruntime-web').InferenceSession, ort: OrtModule, inputSize: number): Promise<void> {
+  const input = new ort.Tensor('float32', new Float32Array(3 * inputSize * inputSize), [1, 3, inputSize, inputSize])
+  await session.run({ [session.inputNames[0]]: input })
+}
+
 function validateSession(
   session: import('onnxruntime-web').InferenceSession,
   profile: ModelOption,
@@ -311,6 +316,7 @@ export class BrowserInferenceClient {
     }
     const loaded = await loadSession(ort, buffer)
     validateSession(loaded.session, this.profile)
+    await warmupSession(loaded.session, ort, this.profile.input_size)
     this.ort = ort
     this.session = loaded.session
     this.provider = loaded.provider
@@ -336,6 +342,7 @@ export class BrowserInferenceClient {
     thresholds: Thresholds,
     signal: AbortSignal | undefined,
     source: InferenceSource,
+    includeImages = true,
   ): Promise<Prediction> {
     if (!this.session || !this.ort || !this.provider || !this.runtime) await this.load()
     if (!this.session || !this.ort || !this.provider || !this.runtime) {
@@ -382,19 +389,21 @@ export class BrowserInferenceClient {
       const outputName = this.session.outputNames[0]
       const tensor = new this.ort.Tensor('float32', input, [1, 3, inputSize, inputSize])
       const outputs = await this.session.run({ [inputName]: tensor })
-      const inferred = performance.now()
       if (signal?.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
       const output = outputs[outputName]
       const outputData = output && 'getData' in output && output.location !== 'cpu'
         ? await output.getData()
         : output?.data
       if (!output || !outputData) throw new ApiError('浏览器模型未返回检测结果。', 'browser_invalid_output')
+      const inferred = performance.now()
       const detections = decodeOutput(
         outputData as ArrayLike<number>, output.dims, this.profile, width, height,
         scale, padX, padY, thresholds.conf, thresholds.iou,
       )
       const postprocessed = performance.now()
-      const images = drawImages(bitmap, detections, width, height)
+      const images = includeImages
+        ? drawImages(bitmap, detections, width, height)
+        : { annotation: null, original: null }
       const total = performance.now() - started
       const inference = inferred - preprocessed
       const result: Prediction = {
@@ -457,7 +466,7 @@ export class BrowserInferenceClient {
   }
 
   async predictFile(file: Blob, thresholds: Thresholds, signal?: AbortSignal, source: InferenceSource = 'image'): Promise<Prediction> {
-    return this.predictBlob(file, thresholds, signal, source)
+    return this.predictBlob(file, thresholds, signal, source, source !== 'video')
   }
 
   async predictSample(id: string, thresholds: Thresholds, signal?: AbortSignal): Promise<Prediction> {

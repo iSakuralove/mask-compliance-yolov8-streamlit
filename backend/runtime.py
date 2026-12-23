@@ -70,19 +70,25 @@ class InferenceGateway:
             manager.verify_weights()
             return manager, self.info, manager.profile
 
-    def _execute(self, data: bytes, conf: float, iou: float, request_id: str, include_original: bool, frame: bool) -> dict:
+    def _execute(
+        self, data: bytes, conf: float, iou: float, request_id: str,
+        include_original: bool, frame: bool, include_annotation: bool,
+    ) -> dict:
         started = time.perf_counter()
         codec = self.frame_codec if frame else self.codec
         image = codec.decode(data)
         decoded = time.perf_counter()
         result = self.service.predict_image(image, conf, iou)
         inferred = time.perf_counter()
-        annotated = self.renderer.render(image, result)
         rendered = time.perf_counter()
-        annotation = {
-            "mime_type": "image/png", "filename": "mask_detection.png",
-            "data_url": "data:image/png;base64," + base64.b64encode(codec.encode_png(annotated)).decode("ascii"),
-        }
+        annotation = None
+        if include_annotation:
+            annotated = self.renderer.render(image, result)
+            rendered = time.perf_counter()
+            annotation = {
+                "mime_type": "image/png", "filename": "mask_detection.png",
+                "data_url": "data:image/png;base64," + base64.b64encode(codec.encode_png(annotated)).decode("ascii"),
+            }
         original = None
         if include_original:
             original = {
@@ -105,8 +111,10 @@ class InferenceGateway:
             "annotation": annotation, "original": original,
         }
 
-    async def predict(self, data: bytes, conf: float, iou: float, request_id: str,
-                      include_original: bool = True, frame: bool = False) -> dict:
+    async def predict(
+        self, data: bytes, conf: float, iou: float, request_id: str,
+        include_original: bool = True, frame: bool = False, include_annotation: bool = True,
+    ) -> dict:
         max_bytes = self.settings.max_frame_bytes if frame else self.settings.max_upload_bytes
         if not data:
             raise APIError("empty_image", "图片内容为空，请重新选择图片。")
@@ -119,7 +127,10 @@ class InferenceGateway:
         started = time.perf_counter()
         try:
             response = await anyio.to_thread.run_sync(
-                functools.partial(self._execute, data, conf, iou, request_id, include_original, frame),
+                functools.partial(
+                    self._execute, data, conf, iou, request_id,
+                    include_original, frame, include_annotation,
+                ),
                 limiter=self.limiter,
             )
             response["processing_ms"]["request_total"] = (time.perf_counter() - started) * 1000

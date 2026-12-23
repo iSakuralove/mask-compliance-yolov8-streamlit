@@ -4,6 +4,10 @@ import { errorMessage, validatePrediction } from '@/lib/api'
 import type { InferenceClient, Prediction, Thresholds } from '@/lib/types'
 
 type StreamStatus = 'idle' | 'connecting' | 'running' | 'paused' | 'error'
+type VideoFrameVideo = HTMLVideoElement & {
+  requestVideoFrameCallback?: (callback: () => void) => number
+  cancelVideoFrameCallback?: (handle: number) => void
+}
 
 export interface FrameTiming {
   inference: number
@@ -26,13 +30,25 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null)
   const inferenceAbort = useRef<AbortController | null>(null)
+  const videoFrameRequest = useRef<{ video: VideoFrameVideo; id: number } | null>(null)
+  const localFrameUrl = useRef<string | null>(null)
   const thresholdsRef = useRef(thresholds)
   thresholdsRef.current = thresholds
+
+  const revokeLocalFrame = useCallback(() => {
+    if (localFrameUrl.current) {
+      URL.revokeObjectURL(localFrameUrl.current)
+      localFrameUrl.current = null
+    }
+  }, [])
 
   const release = useCallback(() => {
     epoch.current += 1
     if (timer.current) clearTimeout(timer.current)
     if (timeout.current) clearTimeout(timeout.current)
+    const pendingFrameRequest = videoFrameRequest.current
+    videoFrameRequest.current = null
+    pendingFrameRequest?.video.cancelVideoFrameCallback?.(pendingFrameRequest.id)
     inferenceAbort.current?.abort()
     inferenceAbort.current = null
     timer.current = null
@@ -55,12 +71,14 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
 
   const reset = useCallback(() => {
     stop()
+    revokeLocalFrame()
     setFrame(null)
     setError('')
-  }, [stop])
+  }, [revokeLocalFrame, stop])
 
   const start = useCallback(() => {
     release()
+    revokeLocalFrame()
     const current = epoch.current
     setError('')
     setFrame(null)
@@ -71,6 +89,19 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
     let started = 0
     let sentAt = 0
     let pendingImage = ''
+
+    const scheduleNextFrame = (callback: () => void) => {
+      const video = videoRef.current as VideoFrameVideo | null
+      if (video?.requestVideoFrameCallback) {
+        const id = video.requestVideoFrameCallback(() => {
+          videoFrameRequest.current = null
+          callback()
+        })
+        videoFrameRequest.current = { video, id }
+        return
+      }
+      timer.current = setTimeout(callback, 16)
+    }
 
     const fail = (message: string) => {
       if (current !== epoch.current) return
@@ -92,18 +123,21 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
         const controller = new AbortController()
         inferenceAbort.current = controller
         try {
-          const frame = await captureFrame(video)
+          const frameStarted = performance.now()
+          const frame = await captureFrame(video, 640, 0.8)
           if (current !== epoch.current) return
-          sentAt = performance.now()
+          sentAt = frameStarted
           const detected = await client.predictFile(frame, thresholdsRef.current, controller.signal, 'video')
           if (current !== epoch.current) return
           const now = performance.now()
           completed += 1
           const fps = completed * 1000 / Math.max(1, now - started)
           const result = { ...detected, client_elapsed_ms: now - sentAt }
-          const frameUrl = detected.original?.data_url ?? detected.annotation.data_url
+          const frameUrl = URL.createObjectURL(frame)
+          if (localFrameUrl.current) URL.revokeObjectURL(localFrameUrl.current)
+          localFrameUrl.current = frameUrl
           setFrame(previous => ({ result, frameUrl, frames: completed, timings: [...(previous?.timings.slice(-29) ?? []), { inference: detected.timing_ms.inference, fps }] }))
-          timer.current = setTimeout(() => { void sendLocalFrame() }, Math.max(0, 100 - (now - sentAt)))
+          scheduleNextFrame(() => { void sendLocalFrame() })
         } catch (error) {
           if (current === epoch.current && !(error instanceof DOMException && error.name === 'AbortError')) fail(errorMessage(error))
         } finally {
@@ -124,12 +158,13 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
         return
       }
       try {
-        const frame = await captureFrame(video)
+        const frameStarted = performance.now()
+        const frame = await captureFrame(video, 640, 0.8)
         const data = await blobBase64(frame)
         if (current !== epoch.current || socket.readyState !== WebSocket.OPEN) return
         pendingId = frameId++
         pendingImage = 'data:image/jpeg;base64,' + data
-        sentAt = performance.now()
+        sentAt = frameStarted
         socket.send(JSON.stringify({ type: 'frame', frame_id: pendingId, image_base64: data, ...thresholdsRef.current }))
         timeout.current = setTimeout(() => fail('视频帧响应超时，请检查后端后重新开始检测。'), 45_000)
       } catch (error) {
@@ -164,15 +199,18 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
         const fps = frames * 1000 / Math.max(1, now - started)
         const result = { ...detected, client_elapsed_ms: now - sentAt }
         setFrame(previous => ({ result, frameUrl: pendingImage, frames, timings: [...(previous?.timings.slice(-29) ?? []), { inference: detected.timing_ms.inference, fps }] }))
-        timer.current = setTimeout(sendFrame, Math.max(0, 100 - (now - sentAt)))
+        scheduleNextFrame(sendFrame)
       } catch (error) {
         fail(errorMessage(error))
       }
     }
     socket.onerror = () => fail('实时服务连接失败，请检查后端运行状态后重试。')
     socket.onclose = () => fail('实时连接已断开，请重新开始检测。')
-  }, [client, release, stop, videoRef])
+  }, [client, release, revokeLocalFrame, stop, videoRef])
 
-  useEffect(() => release, [release])
+  useEffect(() => () => {
+    release()
+    revokeLocalFrame()
+  }, [release, revokeLocalFrame])
   return { status, frame, error, start, stop, reset }
 }

@@ -93,7 +93,7 @@ export interface Prediction {
   contract_id: string
   parameters: Thresholds & { input_size: number }
   processing_ms: Record<string, number>
-  annotation: EncodedImage
+  annotation: EncodedImage | null
   original: EncodedImage | null
   client_elapsed_ms?: number
 }

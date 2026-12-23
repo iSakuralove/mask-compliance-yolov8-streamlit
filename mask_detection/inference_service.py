@@ -58,5 +58,13 @@ class InferenceService:
                 raw_results[0], width, height, device, (time.perf_counter() - started) * 1000.0,
                 profile=self.model_manager.profile,
             )
+            measured_inference = getattr(getattr(model, "predictor", None), "accurate_inference_ms", None)
+            if (
+                not isinstance(measured_inference, Real)
+                or not math.isfinite(float(measured_inference))
+                or measured_inference < 0
+            ):
+                measured_inference = converted.timing_ms.inference
             timing = replace(converted.timing_ms, total=(time.perf_counter() - started) * 1000.0)
+            timing = replace(timing, inference=float(measured_inference))
             return replace(converted, timing_ms=timing)

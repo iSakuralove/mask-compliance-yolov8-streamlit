@@ -5,6 +5,7 @@ from __future__ import annotations
 import os
 import platform
 import threading
+import time
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -12,7 +13,7 @@ from typing import Any
 import numpy as np
 import torch
 
-from .errors import MaskDetectionError, ModelContractError, ModelLoadError
+from .errors import MaskDetectionError, ModelContractError, ModelIntegrityError, ModelLoadError
 from .model_catalog import ModelProfile
 from .model_contract import CLASS_NAMES, ModelContract
 
@@ -32,6 +33,17 @@ def _fixed_size_predictor(input_size: int) -> type:
     from ultralytics.models.yolo.detect.predict import DetectionPredictor
 
     class FixedSizeDetectionPredictor(DetectionPredictor):
+        def inference(self, im: torch.Tensor, *args: Any, **kwargs: Any) -> Any:
+            device = torch.device(self.device)
+            if device.type == "cuda":
+                torch.cuda.synchronize(device)
+            started = time.perf_counter()
+            output = super().inference(im, *args, **kwargs)
+            if device.type == "cuda":
+                torch.cuda.synchronize(device)
+            self.accurate_inference_ms = (time.perf_counter() - started) * 1000.0
+            return output
+
         def preprocess(self, images: Any) -> torch.Tensor:
             tensor = super().preprocess(images)
             self.contract_input_shape = tuple(tensor.shape)
@@ -95,6 +107,8 @@ class ModelManager:
         self._info: ModelInfo | None = None
         self._device: str | None = None
         self._predictor_type: type | None = None
+        self._verified_weight_signature: tuple[int, int, int, int] | None = None
+        self._verified_weight_digest: str | None = None
 
     def _resolve_device(self) -> str:
         requested = self.requested_device
@@ -156,10 +170,30 @@ class ModelManager:
         self.profile.validate_runtime_names(predictor.model.names)
         return actual_device, actual_format, shape
 
+    def _weight_signature(self) -> tuple[int, int, int, int]:
+        path = self.profile.weights_path
+        if not path.is_file():
+            raise ModelIntegrityError(f"模型文件不存在：{path}")
+        try:
+            stat = path.stat()
+        except OSError as exc:
+            raise ModelIntegrityError(f"无法读取模型文件属性：{path}；{exc}") from exc
+        return stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns, stat.st_ino
+
+    def _verify_weights_for_load(self) -> str:
+        signature = self._weight_signature()
+        if signature == self._verified_weight_signature and self._verified_weight_digest == self.profile.sha256:
+            assert self._verified_weight_digest is not None
+            return self._verified_weight_digest
+        digest = self.contract.verify_weights()
+        self._verified_weight_signature = self._weight_signature()
+        self._verified_weight_digest = digest
+        return digest
+
     def load(self) -> Any:
-        """Verify the complete SHA-256 on every call; cache only the loaded model."""
+        """Load the model once and recheck its file metadata on cached calls."""
         with self.prediction_lock:
-            digest = self.contract.verify_weights()
+            digest = self._verify_weights_for_load()
             if self._model is not None:
                 return self._model
             self._device = self._resolve_device()
@@ -178,6 +212,8 @@ class ModelManager:
                 actual_device, actual_format, shape = self.validate_runtime(model)
                 # Catch replacement during model initialization as well.
                 self.contract.verify_weights()
+                self._verified_weight_signature = self._weight_signature()
+                self._verified_weight_digest = digest
                 from ultralytics import __version__ as ultralytics_version
 
                 self._info = ModelInfo(

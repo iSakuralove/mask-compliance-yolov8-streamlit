@@ -84,5 +84,5 @@ class PredictionDTO(BaseModel):
     contract_id: str
     parameters: dict[str, float | int]
     processing_ms: dict[str, float]
-    annotation: EncodedImageDTO
+    annotation: EncodedImageDTO | None = None
     original: EncodedImageDTO | None

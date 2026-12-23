@@ -96,6 +96,7 @@ export function errorMessage(error: unknown): string {
 }
 
 export function downloadImage(result: Prediction): void {
+  if (!result.annotation) return
   const link = document.createElement('a')
   link.href = result.annotation.data_url
   link.download = result.annotation.filename

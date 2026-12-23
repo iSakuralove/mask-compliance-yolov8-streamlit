@@ -1,4 +1,4 @@
-export async function captureFrame(video: HTMLVideoElement, maxDimension = 1280): Promise<Blob> {
+export async function captureFrame(video: HTMLVideoElement, maxDimension = 1280, quality = 0.9): Promise<Blob> {
   if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) {
     throw new Error('画面尚未就绪，请等待摄像头或视频加载后重试。')
   }
@@ -12,7 +12,7 @@ export async function captureFrame(video: HTMLVideoElement, maxDimension = 1280)
   return new Promise((resolve, reject) => canvas.toBlob(blob => {
     if (blob) resolve(blob)
     else reject(new Error('当前画面无法编码，请重新载入输入。'))
-  }, 'image/jpeg', 0.9))
+  }, 'image/jpeg', quality))
 }
 
 export function blobBase64(blob: Blob): Promise<string> {

@@ -57,7 +57,7 @@ export function DetectionImage({ result, alt, frameUrl, labels, confidence = 0 }
     return () => observer.disconnect()
   }, [result.detections, confidence, width, height])
 
-  if (!image) return <img src={result.annotation.data_url} alt={alt} />
+  if (!image) return result.annotation ? <img src={result.annotation.data_url} alt={alt} /> : null
   return <div ref={container} className="detection-image"><img src={image} alt={alt} />
     <div ref={overlay} className="detection-overlay" data-labels={labels} style={{ width, height, left: (size.width - width) / 2, top: (size.height - height) / 2 }} aria-hidden="true">
       {result.detections.map((detection, index) => {

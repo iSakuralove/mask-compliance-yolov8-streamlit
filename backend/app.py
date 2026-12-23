@@ -255,7 +255,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                         data = base64.b64decode(message.image_base64, validate=True)
                     except (binascii.Error, ValueError) as exc:
                         raise APIError("invalid_base64", "视频帧不是有效的 Base64 图片。") from exc
-                    result = await gateway.predict(data, message.conf, message.iou, request_id, include_original=False, frame=True)
+                    result = await gateway.predict(
+                        data, message.conf, message.iou, request_id,
+                        include_original=False, frame=True, include_annotation=False,
+                    )
                     await websocket.send_json({"type": "result", "frame_id": frame_id, "result": PredictionDTO.model_validate(result).model_dump()})
                 except (ValidationError, ValueError) as exc:
                     await websocket.send_json({"type": "error", "frame_id": frame_id, **error_body("invalid_request", "帧请求无效，请发送 JPG/PNG 帧、递增编号及 0–1 阈值。", request_id)})

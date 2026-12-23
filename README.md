@@ -46,10 +46,10 @@ npm --prefix frontend run preview
 ├── mask_detection/                # 独立推理核心与模型切换支持
 ├── backend/                       # 独立的 FastAPI / WebSocket 工具
 ├── frontend/                      # React 纯静态控制台及资源构建
+├── docs/defense/                  # 答辩专题拆解、通俗宝典、复习资料与技术设计文档
 ├── screenshots/                   # 界面实测截图
 ├── 项目执行总手册.md               # 团队整体执行手册
 ├── 团队48小时冲刺分工方案.md       # 9人分工方案
-├── 答辩技术设计与模型重训说明文档.md
 └── 阶段任务文档/                   # 五大方向分阶段任务书
 ```
 

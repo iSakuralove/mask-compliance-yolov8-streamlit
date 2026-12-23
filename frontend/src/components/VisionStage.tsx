@@ -36,18 +36,20 @@ export function OpticalHud({ layers, scanning }: { layers: VisionLayers; scannin
 
 type DockProps = Pick<DetectionPageProps, 'thresholds' | 'onThresholds' | 'layers' | 'onLayers'> & {
   children: ReactNode
+  tools?: ReactNode
   disabled?: boolean
 }
 
-export function ControlDock({ thresholds, onThresholds, layers, onLayers, disabled, children }: DockProps) {
+export function ControlDock({ thresholds, onThresholds, layers, onLayers, disabled, tools, children }: DockProps) {
   return <div className="dock-rail">
     <div className="control-dock" role="group" aria-label="取景控制">
       <ThresholdControls value={thresholds} onChange={onThresholds} disabled={disabled} />
-      <div className="layer-controls" role="group" aria-label="取景图层">
+      <div className="layer-controls" role="group" aria-label={tools ? '取景工具' : '取景图层'}>
         {LAYERS.map(({ key, label, icon: Icon }) => <button key={key} type="button" className="icon-button" title={label}
           aria-label={label} aria-pressed={layers[key]} onClick={() => onLayers({ ...layers, [key]: !layers[key] })}>
           <Icon size={17} strokeWidth={1.65} />
         </button>)}
+        {tools}
       </div>
       <div className="dock-action">{children}</div>
     </div>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Camera, FastForward, Pause, Play, Rewind, Square, Upload, Video } from 'lucide-react'
+import { Camera, FastForward, Image, Pause, Play, Power, Rewind, Square, Upload, Video } from 'lucide-react'
 import { useCamera } from '@/hooks/useCamera'
 import { useFrameStream } from '@/hooks/useFrameStream'
 import { mediaTime } from '@/lib/media'
@@ -11,6 +11,7 @@ import { Badge, ErrorBanner } from '@/components/Status'
 import { ComplianceBreakdown, CurrentAlerts, DetectionDetails, DetectionMetrics, ResultDownloads, visibleSummary } from '@/components/DetectionSummary'
 import { ControlDock, OpticalHud, type DetectionPageProps } from '@/components/VisionStage'
 import { Button } from '@/components/ui/button'
+import { Select } from '@/components/ui/select'
 
 export default function LivePage({ model, ready, client, thresholds, onThresholds, layers, onLayers }: DetectionPageProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
@@ -33,6 +34,12 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
   const confidence = result && thresholds.conf > result.parameters.conf ? thresholds.conf : 0
   const summary = visibleSummary(result, confidence)
   const hasSource = source === 'video' || (source === 'camera' && camera.status === 'ready')
+
+  useEffect(() => {
+    if (source === 'camera' && (camera.status === 'error' || camera.status === 'idle') && stream.status !== 'idle') {
+      stream.reset()
+    }
+  }, [source, camera.status, stream.status])
 
   useEffect(() => {
     // 模型加载期间暂时未就绪，保留此前的检测状态以便新模型就绪后恢复。
@@ -147,23 +154,38 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
     resumeAfterModelChange.current = false
     videoRef.current?.pause()
     setVideoPlaying(false)
-    if (source === 'video' && videoRef.current) {
-      stream.reset()
-      videoRef.current.currentTime = 0
+    stream.reset()
+    setShowAnnotation(true)
+    setError('')
+    if (source === 'video') {
+      setVideoFile(null)
+      setVideoReady(false)
+      setDuration(0)
       setPosition(0)
     } else {
-      stream.reset()
       camera.stop()
     }
+    setSource('none')
   }
 
-  const statusLabel = stream.status === 'running' ? '正在实时检测'
-    : stream.status === 'paused' ? '检测已暂停' : stream.status === 'error' ? '检测已中断'
-      : source === 'video' && videoReady ? '视频已就绪' : source === 'camera' && camera.status === 'ready' ? '相机已就绪'
-        : camera.status === 'requesting' ? '等待摄像头授权' : '等待输入源'
+  const stageStatus = !hasSource
+    ? camera.status === 'requesting'
+      ? { label: '等待摄像头授权', tone: 'blue', live: false }
+      : camera.status === 'error'
+        ? { label: '摄像头异常', tone: 'amber', live: false }
+        : { label: '等待输入源', tone: 'neutral', live: false }
+    : stream.status === 'running'
+      ? { label: '正在实时检测', tone: 'green', live: true }
+      : stream.status === 'paused'
+        ? { label: '检测已暂停', tone: 'amber', live: false }
+        : stream.status === 'error'
+          ? { label: '检测已中断', tone: 'amber', live: false }
+          : source === 'video'
+            ? { label: videoReady ? '视频已就绪' : '正在加载视频', tone: 'blue', live: false }
+            : { label: '相机已就绪', tone: 'blue', live: false }
   const canStart = ready && !active && (source === 'video' ? videoReady : source === 'camera' && camera.status === 'ready')
   const label = source === 'video' ? videoFile?.name ?? '本地视频' : source === 'camera' ? '浏览器摄像头' : '媒体取景'
-  const fps = stream.status === 'running' ? frame?.timings.at(-1)?.fps ?? null : null
+  const fps = hasSource && stream.status === 'running' ? frame?.timings.at(-1)?.fps ?? null : null
 
   return <div className="media-page">
     {(error || camera.error || stream.error) && <ErrorBanner message={error || camera.error || stream.error} />}
@@ -172,7 +194,7 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
       <section className="panel evidence-stage media-stage live-stage" aria-label="实时媒体检测画面">
         <div className="stage-heading"><div className="stage-source"><span className="stage-icon"><Video size={19} strokeWidth={1.6} /></span><div>
           <h2 title={label}>{label}</h2><p>{source === 'video' ? '本地视频' : source === 'camera' ? '实时输入' : '本地视频 / 摄像头'}</p>
-        </div></div><Badge tone={stream.status === 'running' ? 'green' : 'neutral'}>{statusLabel}</Badge></div>
+        </div></div><Badge tone={stageStatus.tone}>{stageStatus.live && <span className="badge-dot" aria-hidden="true" />}{stageStatus.label}</Badge></div>
         <div className="media-viewport live-viewport">
           <video ref={videoRef} src={source === 'video' ? videoUrl || undefined : undefined} muted playsInline
             onLoadedMetadata={event => { if (source === 'video') { setDuration(event.currentTarget.duration); setVideoReady(true) } }}
@@ -187,11 +209,31 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
           <OpticalHud layers={layers} scanning={active && showAnnotation} />
           {result && showAnnotation && <span className="viewport-resolution">{result.image_width} × {result.image_height} px</span>}
         </div>
-        <ControlDock {...{ thresholds, onThresholds, layers, onLayers }}>
-          {hasSource ? active
-            ? <Button className="pill-button" onClick={pause}><Pause />暂停检测</Button>
-            : <Button className="pill-button" disabled={!canStart} onClick={start}><Play />{stream.status === 'paused' ? '继续检测' : '开始检测'}</Button>
-            : <Button className="pill-button" onClick={() => inputRef.current?.click()}><Upload />上传本地视频</Button>}
+        <ControlDock
+          {...{ thresholds, onThresholds, layers, onLayers }}
+          tools={<>
+            <button type="button" className="icon-button" title="上传本地视频" aria-label="上传本地视频" onClick={() => inputRef.current?.click()}><Upload size={17} strokeWidth={1.65} /></button>
+            {result && <button
+              type="button"
+              className="icon-button"
+              title={showAnnotation ? '查看原始画面' : '查看检测画面'}
+              aria-label={showAnnotation ? '查看原始画面' : '查看检测画面'}
+              aria-pressed={!showAnnotation}
+              onClick={() => setShowAnnotation(value => !value)}
+            >
+              <Image size={17} strokeWidth={1.65} />
+            </button>}
+          </>}
+        >
+          {hasSource ? <div className="dock-split-actions" role="group" aria-label="实时检测控制">
+            {active
+              ? <button type="button" className="dock-split-btn dock-play-btn" data-playing="true" title="暂停检测" aria-label="暂停检测" onClick={pause}><Pause size={17} strokeWidth={2.2} /></button>
+              : <button type="button" className="dock-split-btn dock-play-btn" title={stream.status === 'paused' ? '继续检测' : '开始检测'} aria-label={stream.status === 'paused' ? '继续检测' : '开始检测'} disabled={!canStart} onClick={start}><Play size={18} strokeWidth={2.2} /></button>}
+            <button type="button" className="dock-split-btn dock-stop-btn" title={source === 'camera' ? '停止检测并关闭摄像头' : '停止检测并关闭视频'} aria-label={source === 'camera' ? '关闭摄像头' : '停止检测'} onClick={stop}><Square size={15} strokeWidth={2.2} /></button>
+          </div>
+            : camera.status === 'requesting'
+              ? <Button type="button" className="pill-button dock-stop-pill" onClick={stop}><Power />关闭摄像头</Button>
+              : <Button className="pill-button" onClick={openCamera}><Camera />打开摄像头</Button>}
         </ControlDock>
         {source === 'video' && <div className="video-playback" aria-label="视频播放控制">
           <div className="playback-actions">
@@ -203,13 +245,11 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
             onChange={event => seekTo(Number(event.target.value))} />
           <span>{mediaTime(position)} / {mediaTime(duration)}</span>
         </div>}
-        <div className="stage-footer">
+        {source === 'video' && <div className="stage-footer">
           <div className="capture-actions">
-            {hasSource && <button className="text-action" onClick={() => inputRef.current?.click()}><Upload size={14} />上传本地视频</button>}
-            {!(source === 'camera' && hasSource) && <button className="text-action" disabled={camera.status === 'requesting'} onClick={openCamera}><Camera size={14} />打开摄像头</button>}
+            <button className="text-action" disabled={camera.status === 'requesting'} onClick={openCamera}><Camera size={14} />打开摄像头</button>
           </div>
-          {result && <button className="text-action" onClick={() => setShowAnnotation(value => !value)}>{showAnnotation ? '查看原画面' : '查看检测图'}</button>}
-        </div>
+        </div>}
       </section>
       <aside className="panel detection-summary media-controls live-controls">
         <div className="panel-heading"><div><h2>实时遥测</h2><p className="counting-note">当前帧检测框 · 已完成 {frame?.frames ?? 0} 帧</p></div></div>
@@ -217,13 +257,15 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
         <ComplianceBreakdown summary={summary} />
         <FrameTelemetry timings={frame?.timings ?? []} running={stream.status === 'running'} />
         <CurrentAlerts result={result} confidence={confidence} />
-        {source === 'camera' && camera.devices.length > 0 && <select className="device-select" aria-label="选择实时摄像头" value={camera.deviceId}
-          onChange={event => { stream.reset(); camera.start(event.target.value) }}>
-          {camera.devices.map((device, index) => <option value={device.deviceId} key={device.deviceId}>{device.label || `摄像头 ${index + 1}`}</option>)}
-        </select>}
+        {source === 'camera' && camera.devices.length > 0 && <Select
+          className="device-select"
+          aria-label="选择实时摄像头"
+          value={camera.deviceId}
+          onValueChange={next => { stream.reset(); camera.start(next) }}
+          options={camera.devices.map((device, index) => ({ value: device.deviceId, label: device.label || `摄像头 ${index + 1}` }))}
+        />}
         <div className="summary-bottom">
           <ResultDownloads result={confidence ? null : result} />
-          <button className="text-action stop-action" disabled={!active && stream.status !== 'paused' && camera.status !== 'ready'} onClick={stop}><Square size={14} />停止检测</button>
           {result && <p className="counting-note">最近完成帧 · 往返 {milliseconds(result.client_elapsed_ms)}</p>}
         </div>
       </aside>

@@ -12,7 +12,7 @@ export function ModelCard({ model }: { model: ModelInfo | null }) {
     ? model.engine + ' · ' + (model.device === 'webgpu' ? 'WebGPU' : 'WASM CPU')
     : '等待模型'
   const rawClasses = model ? Object.values(model.raw_class_names).join(' / ') : ''
-  return <div className="model-card"><Cpu size={20} /><div><strong>{model?.display_name ?? '等待模型'}</strong><span>{filename}</span>{model && <><small title={rawClasses}>原始 {model.class_count} 类 · {rawClasses}</small><small className="model-semantic">统一语义：已佩戴 / 未佩戴 / 不规范</small></>}</div>
+  return <div className="model-card"><Cpu size={20} /><div><strong>{filename}</strong>{model && <><small title={rawClasses}>原始 {model.class_count} 类 · {rawClasses}</small><small className="model-semantic">统一语义：已佩戴 / 未佩戴 / 不规范</small></>}</div>
     <Badge tone="blue">{runtime}</Badge>
   </div>
 }
@@ -51,7 +51,7 @@ export function DetectionMetrics({ result, summary, fps }: { result: Prediction 
       : { label: '推理耗时', value: result?.timing_ms.inference.toFixed(1), icon: Activity, tone: 'blue', unit: 'ms' },
   ]
   return <div className="summary-metrics">{tiles.map(({ label, value, icon: Icon, tone, unit }) => <div className="metric-tile" key={label} data-tone={tone}>
-    <span><Icon size={15} strokeWidth={1.65} />{label}</span>
+    <span><span className="metric-icon" aria-hidden="true"><Icon size={14} strokeWidth={1.85} /></span>{label}</span>
     <strong>{value ?? '—'}{unit && <small>{unit}</small>}</strong>
   </div>)}</div>
 }

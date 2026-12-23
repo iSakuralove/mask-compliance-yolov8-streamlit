@@ -3,7 +3,7 @@ import { Cpu, ImagePlus, RefreshCw, Scan, Upload } from 'lucide-react'
 import { errorMessage } from '@/lib/inference'
 import type { Prediction, Sample } from '@/lib/types'
 import { Badge, CompleteBadge, ErrorBanner, Loading } from '@/components/Status'
-import { ComplianceBreakdown, CurrentAlerts, DetectionDetails, DetectionMetrics, ModelCard, ResultDownloads, ResultTiming, visibleSummary } from '@/components/DetectionSummary'
+import { ComplianceBreakdown, CurrentAlerts, DetectionDetails, DetectionMetrics, ModelCard, ResultDownloads, visibleSummary } from '@/components/DetectionSummary'
 import { ControlDock, OpticalHud, type DetectionPageProps } from '@/components/VisionStage'
 import { Button } from '@/components/ui/button'
 import { DetectionImage } from '@/components/DetectionImage'
@@ -110,8 +110,6 @@ export default function ImagePage({ model, ready, client, thresholds, onThreshol
           <ControlDock {...{ thresholds, onThresholds, layers, onLayers }}>
             <Button className="pill-button" onClick={() => fileInput.current?.click()}><Upload />上传本地图片</Button>
           </ControlDock>
-          <div className="stage-footer"><span>{currentResult?.model_label ?? model?.display_name ?? '等待模型'}</span>
-            {currentResult && <ResultTiming result={currentResult} />}</div>
         </section>
         {samples.length > 0 && <section className="panel sample-strip" aria-label="内置测试示例">
           <h2>内置测试示例 <span>{samples.length}</span></h2>

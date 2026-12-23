@@ -6,6 +6,16 @@
     <meta name="theme-color" content="#050608" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>Aether Vision · YOLO 口罩合规检测</title>
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('aether-theme')
+          if (saved === 'light' || saved === 'dark') {
+            document.documentElement.dataset.theme = saved
+          }
+        } catch {}
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

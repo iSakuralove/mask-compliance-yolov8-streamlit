@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Aperture, Camera, Cpu, FileUp, Image, RefreshCw, Video } from 'lucide-react'
+import { Aperture, Camera, Cpu, FileUp, Image, Moon, RefreshCw, Sun, Video } from 'lucide-react'
 import { errorMessage } from '@/lib/inference'
 import { loadStaticCatalog } from '@/lib/catalog'
 import { BrowserInferenceClient, identifyLocalModel } from '@/lib/browserInference'
 import type { BrowserExecutionProvider, ModelInfo, ModelOption, PageId, Sample, Thresholds } from '@/lib/types'
 import { ErrorBanner } from '@/components/Status'
 import type { VisionLayers } from '@/components/VisionStage'
+import { Select } from '@/components/ui/select'
 import ImagePage from '@/pages/ImagePage'
 import CameraPage from '@/pages/CameraPage'
 import LivePage from '@/pages/LivePage'
@@ -18,6 +19,15 @@ const PAGES = [
 
 type BrowserModelSource = 'site' | 'local'
 type BrowserStatus = 'idle' | 'loading' | 'ready' | 'error'
+type ThemeMode = 'dark' | 'light'
+
+function initialTheme(): ThemeMode {
+  try {
+    const saved = localStorage.getItem('aether-theme')
+    if (saved === 'light' || saved === 'dark') return saved
+  } catch {}
+  return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark'
+}
 
 function currentPage(): PageId {
   const id = window.location.hash.replace(/^#\/?/, '')
@@ -35,6 +45,7 @@ function providerLabel(provider: BrowserExecutionProvider | undefined): string {
 
 export default function App() {
   const [page, setPage] = useState<PageId>(currentPage)
+  const [theme, setTheme] = useState<ThemeMode>(initialTheme)
   const [models, setModels] = useState<ModelOption[]>([])
   const [samples, setSamples] = useState<Sample[]>([])
   const [catalogStatus, setCatalogStatus] = useState<'loading' | 'ready' | 'error'>('loading')
@@ -44,6 +55,7 @@ export default function App() {
   const [thresholds, setThresholds] = useState<Thresholds>({ conf: 0.40, iou: 0.45 })
   const [layers, setLayers] = useState<VisionLayers>({ scan: true, grid: false, labels: true })
   const [browserModelId, setBrowserModelId] = useState('')
+  const [localModelProfile, setLocalModelProfile] = useState<ModelOption | null>(null)
   const [browserModelSource, setBrowserModelSource] = useState<BrowserModelSource>('site')
   const [browserModelFile, setBrowserModelFile] = useState<File | null>(null)
   const [browserStatus, setBrowserStatus] = useState<BrowserStatus>('idle')
@@ -53,6 +65,13 @@ export default function App() {
   const browserModelInput = useRef<HTMLInputElement>(null)
   const localModelSelection = useRef(0)
   const changeThresholds = useCallback((value: Thresholds) => setThresholds(value), [])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try { localStorage.setItem('aether-theme', theme) } catch {}
+    const meta = document.querySelector('meta[name="theme-color"]')
+    if (meta) meta.setAttribute('content', theme === 'light' ? '#F6F8FA' : '#050608')
+  }, [theme])
 
   useEffect(() => {
     const update = () => { setPage(currentPage()); window.scrollTo({ top: 0 }) }
@@ -68,6 +87,8 @@ export default function App() {
       if (controller.signal.aborted) return
       setModels(catalog.models)
       setSamples(catalog.samples)
+      setLocalModelProfile(null)
+      setBrowserModelFile(null)
       setBrowserModelId(current => current && catalog.models.some(model => model.model_id === current) ? current : catalog.default_model_id)
       setCatalogStatus('ready')
     }).catch(error => {
@@ -80,7 +101,10 @@ export default function App() {
     return () => controller.abort()
   }, [retry])
 
-  const browserProfile = models.find(model => model.model_id === browserModelId) ?? models[0]
+  const browserProfile = localModelProfile?.model_id === browserModelId
+    ? localModelProfile
+    : models.find(model => model.model_id === browserModelId) ?? models[0]
+  const browserModels = localModelProfile ? [...models, localModelProfile] : models
 
   useEffect(() => {
     if (!browserProfile) {
@@ -92,7 +116,7 @@ export default function App() {
     }
     if (browserModelSource === 'local' && !browserModelFile) {
       setBrowserStatus('idle')
-      setBrowserError('请选择与模型目录 SHA-256 匹配的本地 ONNX 文件。')
+      setBrowserError('请选择符合项目三分类契约的本地 ONNX 文件。')
       setBrowserClient(null)
       setBrowserRuntime(null)
       return
@@ -143,6 +167,7 @@ export default function App() {
       if (selection !== localModelSelection.current) return
       setBrowserModelFile(file)
       setBrowserModelId(profile.model_id)
+      setLocalModelProfile(models.some(model => model.model_id === profile.model_id) ? null : profile)
       setBrowserModelSource('local')
       setBrowserError('')
     } catch (error) {
@@ -182,10 +207,20 @@ export default function App() {
         </a>)}
       </nav>
       <div className="header-status">
-        <div className="engine-status" aria-label="浏览器推理状态" title={deviceName(runtimeModel)}>
+        <div className="engine-status" data-state={statusState} aria-label="浏览器推理状态" title={deviceName(runtimeModel)}>
           <span className={`status-dot ${statusState}`} aria-hidden="true" />
           <span className="engine-copy"><strong>{statusState === 'error' ? '模型加载失败' : browserModelSource === 'local' && !browserModelFile ? '请选择本地模型' : providerLabel(browserRuntime?.provider)}</strong><span>{deviceName(runtimeModel)}</span></span>
         </div>
+        <button
+          type="button"
+          className="theme-toggle"
+          aria-label={theme === 'light' ? '切换为暗色主题' : '切换为亮色主题'}
+          title={theme === 'light' ? '切换为暗色主题' : '切换为亮色主题'}
+          aria-pressed={theme === 'light'}
+          onClick={() => setTheme(current => current === 'light' ? 'dark' : 'light')}
+        >
+          {theme === 'light' ? <Moon size={17} strokeWidth={1.75} /> : <Sun size={17} strokeWidth={1.75} />}
+        </button>
         {catalogStatus === 'error' && <button className="icon-button" aria-label="重新加载目录" onClick={() => setRetry(value => value + 1)}><RefreshCw size={15} /></button>}
       </div>
     </header>
@@ -193,15 +228,40 @@ export default function App() {
       <div className="page-heading">
         <h1>{active.title}</h1>
         <div className="page-controls">
-          <label className="model-switcher"><Cpu size={16} strokeWidth={1.65} /><span>浏览器模型</span>
-            <select aria-label="选择推理模型" value={selectedModelId} disabled={!models.length} onChange={event => { localModelSelection.current += 1; setBrowserModelId(event.target.value); setBrowserModelFile(null) }}>
-              {!selectedModelId && <option value="">等待模型</option>}
-              {models.map(item => <option key={item.model_id} value={item.model_id}>{item.short_label} · {item.class_count} 类</option>)}
-            </select>{browserStatus === 'loading' && <RefreshCw className="spinner" size={14} aria-label="正在加载模型" />}
-          </label>
-          <div className="browser-model-source"><label><span>模型来源</span><select aria-label="选择浏览器模型来源" value={browserModelSource} onChange={event => { localModelSelection.current += 1; setBrowserModelSource(event.target.value as BrowserModelSource); if (event.target.value === 'site') setBrowserModelFile(null) }}>
-            <option value="site">网站模型</option><option value="local">本地 ONNX 文件</option>
-          </select></label><button className="browser-file-button" onClick={() => browserModelInput.current?.click()} disabled={browserModelSource !== 'local' || !models.length}><FileUp size={13} />选择文件</button><input ref={browserModelInput} className="file-input" type="file" accept=".onnx,application/octet-stream" aria-label="选择本地 ONNX 模型" onChange={event => { void chooseLocalBrowserModel(event.target.files?.[0]); event.target.value = '' }} />{browserModelFile && <small title={browserModelFile.name}>{browserModelFile.name}</small>}</div>
+          <div className="model-switcher"><Cpu size={16} strokeWidth={1.65} /><span>浏览器模型</span>
+            <Select
+              aria-label="选择推理模型"
+              value={selectedModelId}
+              placeholder="等待模型"
+              disabled={!browserModels.length}
+              onValueChange={next => {
+                localModelSelection.current += 1
+                setBrowserModelId(next)
+                if (next !== localModelProfile?.model_id) {
+                  setLocalModelProfile(null)
+                  setBrowserModelFile(null)
+                }
+              }}
+              options={browserModels.map(item => ({
+                value: item.model_id,
+                label: browserModelSource === 'local' && browserModelFile && item.model_id === selectedModelId
+                  ? browserModelFile.name
+                  : (item.weights_filename || item.label),
+              }))}
+            />{browserStatus === 'loading' && <RefreshCw className="spinner" size={14} aria-label="正在加载模型" />}
+          </div>
+          <div className="browser-model-source"><div className="browser-source-field"><span>模型来源</span><Select aria-label="选择浏览器模型来源" value={browserModelSource} onValueChange={next => {
+            localModelSelection.current += 1
+            setBrowserModelSource(next as BrowserModelSource)
+            if (next === 'site') {
+              setBrowserModelFile(null)
+              setLocalModelProfile(null)
+              setBrowserModelId(current => models.some(model => model.model_id === current) ? current : models[0]?.model_id ?? '')
+            }
+          }} options={[
+            { value: 'site', label: '网站模型' },
+            { value: 'local', label: '本地 ONNX 文件' },
+          ]} /></div><button className="browser-file-button" onClick={() => browserModelInput.current?.click()} disabled={browserModelSource !== 'local' || !models.length}><FileUp size={13} />选择文件</button><input ref={browserModelInput} className="file-input" type="file" accept=".onnx,application/octet-stream" aria-label="选择本地 ONNX 模型" onChange={event => { void chooseLocalBrowserModel(event.target.files?.[0]); event.target.value = '' }} />{browserModelFile && <small title={browserModelFile.name}>{browserModelFile.name}</small>}</div>
         </div>
       </div>
       {catalogError && <ErrorBanner message={catalogError} onRetry={() => setRetry(value => value + 1)} />}

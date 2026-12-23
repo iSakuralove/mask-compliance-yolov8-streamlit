@@ -54,6 +54,10 @@ export interface InferenceClient {
   kind: InferenceMode
   predictFile: (file: Blob, thresholds: Thresholds, signal?: AbortSignal, source?: InferenceSource) => Promise<Prediction>
   predictSample: (id: string, thresholds: Thresholds, signal?: AbortSignal) => Promise<Prediction>
+  predictVideoFrame?: (video: HTMLVideoElement, thresholds: Thresholds, signal?: AbortSignal, source?: InferenceSource) => Promise<{
+    prediction: Prediction
+    preview: Blob
+  }>
 }
 
 export interface Detection {

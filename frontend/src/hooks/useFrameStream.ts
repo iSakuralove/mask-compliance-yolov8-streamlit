@@ -124,19 +124,20 @@ export function useFrameStream(videoRef: RefObject<HTMLVideoElement | null>, thr
         inferenceAbort.current = controller
         try {
           const frameStarted = performance.now()
-          const frame = await captureFrame(video, 640, 0.8)
-          if (current !== epoch.current) return
-          sentAt = frameStarted
-          const detected = await client.predictFile(frame, thresholdsRef.current, controller.signal, 'video')
+          if (!client.predictVideoFrame) {
+            throw new Error('浏览器实时推理接口尚未准备好。')
+          }
+          const detected = await client.predictVideoFrame(video, thresholdsRef.current, controller.signal, 'video')
           if (current !== epoch.current) return
           const now = performance.now()
           completed += 1
           const fps = completed * 1000 / Math.max(1, now - started)
-          const result = { ...detected, client_elapsed_ms: now - sentAt }
-          const frameUrl = URL.createObjectURL(frame)
+          sentAt = frameStarted
+          const result = { ...detected.prediction, client_elapsed_ms: now - sentAt }
+          const frameUrl = URL.createObjectURL(detected.preview)
           if (localFrameUrl.current) URL.revokeObjectURL(localFrameUrl.current)
           localFrameUrl.current = frameUrl
-          setFrame(previous => ({ result, frameUrl, frames: completed, timings: [...(previous?.timings.slice(-29) ?? []), { inference: detected.timing_ms.inference, fps }] }))
+          setFrame(previous => ({ result, frameUrl, frames: completed, timings: [...(previous?.timings.slice(-29) ?? []), { inference: detected.prediction.timing_ms.inference, fps }] }))
           scheduleNextFrame(() => { void sendLocalFrame() })
         } catch (error) {
           if (current === epoch.current && !(error instanceof DOMException && error.name === 'AbortError')) fail(errorMessage(error))

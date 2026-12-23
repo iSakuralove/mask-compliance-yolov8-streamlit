@@ -15,15 +15,6 @@ export async function captureFrame(video: HTMLVideoElement, maxDimension = 1280,
   }, 'image/jpeg', quality))
 }
 
-export function blobBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(String(reader.result).split(',')[1])
-    reader.onerror = () => reject(new Error('视频帧读取失败，请重新启动检测。'))
-    reader.readAsDataURL(blob)
-  })
-}
-
 export function cameraError(error: unknown): string {
   if (error instanceof DOMException) {
     const messages: Record<string, string> = {

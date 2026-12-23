@@ -3,11 +3,11 @@ import { Camera, FastForward, Pause, Play, Rewind, Square, Upload, Video } from 
 import { useCamera } from '@/hooks/useCamera'
 import { useFrameStream } from '@/hooks/useFrameStream'
 import { mediaTime } from '@/lib/media'
-import { errorMessage } from '@/lib/api'
+import { errorMessage } from '@/lib/inference'
 import { milliseconds } from '@/lib/classes'
 import { DetectionImage } from '@/components/DetectionImage'
 import { FrameTelemetry } from '@/components/FrameTelemetry'
-import { Badge, ErrorBanner, Loading } from '@/components/Status'
+import { Badge, ErrorBanner } from '@/components/Status'
 import { ComplianceBreakdown, CurrentAlerts, DetectionDetails, DetectionMetrics, ResultDownloads, visibleSummary } from '@/components/DetectionSummary'
 import { ControlDock, OpticalHud, type DetectionPageProps } from '@/components/VisionStage'
 import { Button } from '@/components/ui/button'
@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 export default function LivePage({ model, ready, client, thresholds, onThresholds, layers, onLayers }: DetectionPageProps) {
   const videoRef = useRef<HTMLVideoElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
+  const resumeAfterModelChange = useRef(false)
   const camera = useCamera(videoRef)
   const stream = useFrameStream(videoRef, thresholds, client)
   const [source, setSource] = useState<'none' | 'video' | 'camera'>('none')
@@ -26,7 +27,7 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
   const [videoPlaying, setVideoPlaying] = useState(false)
   const [error, setError] = useState('')
   const [showAnnotation, setShowAnnotation] = useState(true)
-  const active = stream.status === 'running' || stream.status === 'connecting'
+  const active = stream.status === 'running'
   const frame = stream.frame
   const result = frame?.result.model_id === model?.model_id ? frame?.result ?? null : null
   const confidence = result && thresholds.conf > result.parameters.conf ? thresholds.conf : 0
@@ -34,22 +35,29 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
   const hasSource = source === 'video' || (source === 'camera' && camera.status === 'ready')
 
   useEffect(() => {
-    const shouldResume = active
+    // 模型加载期间暂时未就绪，保留此前的检测状态以便新模型就绪后恢复。
+    const shouldResume = active || resumeAfterModelChange.current
+    resumeAfterModelChange.current = shouldResume
     stream.reset()
     setError('')
     setShowAnnotation(true)
-    if (!shouldResume) return
+    if (!shouldResume || !ready || !client) return
+    let cancelled = false
     const timer = window.setTimeout(async () => {
-      if (!videoRef.current) return
+      if (!videoRef.current || !resumeAfterModelChange.current) return
       try {
         await videoRef.current.play()
+        if (cancelled || !resumeAfterModelChange.current) return
+        resumeAfterModelChange.current = false
         stream.start()
       } catch (error) {
+        if (cancelled) return
+        resumeAfterModelChange.current = false
         setError(errorMessage(error))
       }
     }, 0)
-    return () => window.clearTimeout(timer)
-  }, [client, model?.model_id])
+    return () => { cancelled = true; window.clearTimeout(timer) }
+  }, [client, model?.model_id, ready])
 
   useEffect(() => {
     if (!videoFile) { setVideoUrl(''); return }
@@ -64,6 +72,7 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
       setError('请选择 MP4、MOV、AVI、M4V 或 WebM 视频。')
       return
     }
+    resumeAfterModelChange.current = false
     stream.reset()
     camera.stop()
     setError('')
@@ -77,6 +86,7 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
   }
 
   const openCamera = () => {
+    resumeAfterModelChange.current = false
     stream.reset()
     setVideoFile(null)
     setVideoPlaying(false)
@@ -87,7 +97,8 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
   }
 
   const start = async () => {
-    if (!videoRef.current) return
+    if (!ready || !client || !videoRef.current) return
+    resumeAfterModelChange.current = false
     setError('')
     try {
       if (source === 'video' && videoRef.current.ended) videoRef.current.currentTime = 0
@@ -96,12 +107,18 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
     } catch (error) { setError(errorMessage(error)) }
   }
 
-  const pause = () => { if (active) stream.stop('paused'); videoRef.current?.pause(); setVideoPlaying(false) }
+  const pause = () => {
+    resumeAfterModelChange.current = false
+    if (active) stream.stop('paused')
+    videoRef.current?.pause()
+    setVideoPlaying(false)
+  }
   const seekTo = (nextPosition: number) => {
     const video = videoRef.current
     if (!video || !videoReady) return
     const maximum = Number.isFinite(video.duration) ? video.duration : duration
     const clampedPosition = Math.min(Math.max(nextPosition, 0), maximum || 0)
+    resumeAfterModelChange.current = false
     stream.reset()
     video.pause()
     video.currentTime = clampedPosition
@@ -127,6 +144,7 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
     pause()
   }
   const stop = () => {
+    resumeAfterModelChange.current = false
     videoRef.current?.pause()
     setVideoPlaying(false)
     if (source === 'video' && videoRef.current) {
@@ -139,7 +157,7 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
     }
   }
 
-  const statusLabel = stream.status === 'running' ? '正在实时检测' : stream.status === 'connecting' ? '正在连接服务'
+  const statusLabel = stream.status === 'running' ? '正在实时检测'
     : stream.status === 'paused' ? '检测已暂停' : stream.status === 'error' ? '检测已中断'
       : source === 'video' && videoReady ? '视频已就绪' : source === 'camera' && camera.status === 'ready' ? '相机已就绪'
         : camera.status === 'requesting' ? '等待摄像头授权' : '等待输入源'
@@ -168,7 +186,6 @@ export default function LivePage({ model, ready, client, thresholds, onThreshold
           {!hasSource && !(result && showAnnotation) && <div className="stage-empty"><Video size={46} strokeWidth={1.25} /><h3>选择视频或开启摄像头</h3><p>MP4 / MOV / AVI / M4V / WebM</p></div>}
           <OpticalHud layers={layers} scanning={active && showAnnotation} />
           {result && showAnnotation && <span className="viewport-resolution">{result.image_width} × {result.image_height} px</span>}
-          {stream.status === 'connecting' && <div className="stage-loading"><Loading text="正在建立实时检测连接" /></div>}
         </div>
         <ControlDock {...{ thresholds, onThresholds, layers, onLayers }}>
           {hasSource ? active

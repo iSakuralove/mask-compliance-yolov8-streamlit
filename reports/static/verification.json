@@ -1,0 +1,192 @@
+{
+  "execution_type": "real_onnx_inference_from_static_http",
+  "platform": "Linux",
+  "browser_version": "149.0.7827.55",
+  "provider": "wasm",
+  "static_http_service": "Python standard-library http.server; no inference backend",
+  "checks": {
+    "three_static_onnx_models": true,
+    "six_static_samples": true,
+    "default_real_prediction": true,
+    "sample_demo_crowd_mixed": true,
+    "sample_demo_incorrect_wear": true,
+    "sample_demo_mask_man": true,
+    "sample_demo_mask_woman": true,
+    "sample_demo_nomask_man": true,
+    "sample_demo_nomask_woman": true,
+    "model_unified_onnx": true,
+    "model_baseline_onnx": true,
+    "model_original_7cls_onnx": true,
+    "uploaded_image_local_inference": true,
+    "downloaded_png_dimensions": true,
+    "no_horizontal_overflow_1920": true,
+    "no_horizontal_overflow_1440": true,
+    "no_horizontal_overflow_760": true,
+    "local_onnx_file_inference": true,
+    "late_file_verification_does_not_override_source": true,
+    "unverified_local_model_rejected": true,
+    "fake_camera_real_inference": true,
+    "live_camera_real_inference": true,
+    "video_real_inference": true,
+    "video_pause": true,
+    "model_switch_resumes_video": true,
+    "hidden_image_does_not_fetch_during_live_switch": true,
+    "video_stop_resets_frame": true,
+    "invalid_catalog_rejected": true,
+    "catalog_retry_recovers": true,
+    "corrupted_static_weights_rejected": true,
+    "weights_retry_recovers": true,
+    "zero_backend_api_requests": true,
+    "only_get_requests": true,
+    "zero_browser_page_errors": true,
+    "zero_browser_console_errors": true
+  },
+  "passed": true,
+  "request_count": 119,
+  "request_methods": [
+    "GET"
+  ],
+  "backend_api_requests": [],
+  "page_errors": [],
+  "console_errors": [],
+  "real_results": {
+    "default": {
+      "model_id": "unified_onnx",
+      "device": "wasm",
+      "summary": {
+        "total": 10,
+        "with_mask": 7,
+        "without_mask": 3,
+        "mask_weared_incorrect": 0
+      },
+      "image_width": 400,
+      "image_height": 267,
+      "bbox_format": "xyxy",
+      "bbox_coordinate_space": "original_image_pixels"
+    },
+    "demo_crowd_mixed": {
+      "model_id": "unified_onnx",
+      "device": "wasm",
+      "summary": {
+        "total": 10,
+        "with_mask": 7,
+        "without_mask": 3,
+        "mask_weared_incorrect": 0
+      },
+      "image_width": 400,
+      "image_height": 267,
+      "bbox_format": "xyxy",
+      "bbox_coordinate_space": "original_image_pixels"
+    },
+    "demo_incorrect_wear": {
+      "model_id": "unified_onnx",
+      "device": "wasm",
+      "summary": {
+        "total": 5,
+        "with_mask": 2,
+        "without_mask": 1,
+        "mask_weared_incorrect": 2
+      },
+      "image_width": 510,
+      "image_height": 287,
+      "bbox_format": "xyxy",
+      "bbox_coordinate_space": "original_image_pixels"
+    },
+    "demo_mask_man": {
+      "model_id": "unified_onnx",
+      "device": "wasm",
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "image_width": 1920,
+      "image_height": 1080,
+      "bbox_format": "xyxy",
+      "bbox_coordinate_space": "original_image_pixels"
+    },
+    "demo_mask_woman": {
+      "model_id": "unified_onnx",
+      "device": "wasm",
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "image_width": 1920,
+      "image_height": 1080,
+      "bbox_format": "xyxy",
+      "bbox_coordinate_space": "original_image_pixels"
+    },
+    "demo_nomask_man": {
+      "model_id": "unified_onnx",
+      "device": "wasm",
+      "summary": {
+        "total": 1,
+        "with_mask": 0,
+        "without_mask": 1,
+        "mask_weared_incorrect": 0
+      },
+      "image_width": 1920,
+      "image_height": 1080,
+      "bbox_format": "xyxy",
+      "bbox_coordinate_space": "original_image_pixels"
+    },
+    "demo_nomask_woman": {
+      "model_id": "unified_onnx",
+      "device": "wasm",
+      "summary": {
+        "total": 1,
+        "with_mask": 0,
+        "without_mask": 1,
+        "mask_weared_incorrect": 0
+      },
+      "image_width": 1920,
+      "image_height": 1080,
+      "bbox_format": "xyxy",
+      "bbox_coordinate_space": "original_image_pixels"
+    }
+  },
+  "asset_tests": {
+    "command": "npm --prefix frontend test",
+    "passed": 6,
+    "failed": 0
+  },
+  "clean_install": {
+    "command": "npm ci in isolated /tmp checkout using package-lock.json",
+    "packages_added": 119,
+    "audit_vulnerabilities": 0
+  },
+  "clean_build_comparison": {
+    "execution_type": "sha256_comparison_of_workspace_and_clean_install_build",
+    "file_count": 125,
+    "missing": [],
+    "changed": [],
+    "passed": true
+  },
+  "development_smoke": {
+    "three_static_onnx_models": true,
+    "six_static_samples": true,
+    "default_real_prediction": true,
+    "zero_backend_api_requests": true,
+    "only_get_requests": true,
+    "zero_browser_page_errors": true,
+    "zero_browser_console_errors": true
+  },
+  "subdirectory_smoke": {
+    "three_static_onnx_models": true,
+    "six_static_samples": true,
+    "default_real_prediction": true,
+    "zero_backend_api_requests": true,
+    "only_get_requests": true,
+    "zero_browser_page_errors": true,
+    "zero_browser_console_errors": true
+  },
+  "full_evidence_directory": "/tmp/mask-static-ui-p4bot887",
+  "limitations": [
+    "Physical camera, long videos, other codecs, hardware WebGPU and public hosting were not validated in this run."
+  ],
+  "merged_main_commit": "80e73ce67811c9930c60023a92db6e4543c2db3c"
+}

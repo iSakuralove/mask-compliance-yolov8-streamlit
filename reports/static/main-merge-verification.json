@@ -1,0 +1,86 @@
+{
+  "verified_at": "2026-12-23",
+  "main_base": "a836f73",
+  "source_branch": "codex/static-browser-inference",
+  "source_commit": "9218a5c",
+  "conflict_resolution": "保留主线视频播放控制与停止摄像头清空摘要；手动暂停和跳转进度取消模型切换的自动恢复任务。",
+  "unit_tests": {
+    "command": "npm --prefix frontend test",
+    "passed": 11,
+    "failed": 0
+  },
+  "builds": {
+    "default": {
+      "command": "npm --prefix frontend run build",
+      "passed": true,
+      "files": 124,
+      "size_bytes": 152924328
+    },
+    "external": {
+      "command": "VITE_ASSET_BASE_URL=https://assets.example.com/mask-assets/ npm --prefix frontend run build -- --outDir=/tmp/mask-main-merge-external-dist",
+      "passed": true,
+      "files": 117,
+      "size_bytes": 7562535,
+      "no_onnx_or_wasm_in_site": true,
+      "external_asset_count": 7,
+      "external_sizes_and_sha256_verified": true
+    }
+  },
+  "browser": {
+    "command": "python scripts/verify_static_ui.py --with-media",
+    "browser_version": "149.0.7827.55",
+    "provider": "wasm",
+    "passed": true,
+    "check_count": 43,
+    "checks": {
+      "three_static_onnx_models": true,
+      "six_static_samples": true,
+      "default_real_prediction": true,
+      "sample_demo_crowd_mixed": true,
+      "sample_demo_incorrect_wear": true,
+      "sample_demo_mask_man": true,
+      "sample_demo_mask_woman": true,
+      "sample_demo_nomask_man": true,
+      "sample_demo_nomask_woman": true,
+      "model_unified_onnx": true,
+      "model_baseline_onnx": true,
+      "model_original_7cls_onnx": true,
+      "uploaded_image_local_inference": true,
+      "downloaded_png_dimensions": true,
+      "no_horizontal_overflow_1920": true,
+      "no_horizontal_overflow_1440": true,
+      "no_horizontal_overflow_760": true,
+      "local_onnx_file_inference": true,
+      "late_file_verification_does_not_override_source": true,
+      "unverified_local_model_rejected": true,
+      "fake_camera_real_inference": true,
+      "live_camera_real_inference": true,
+      "camera_stop_clears_summary": true,
+      "standalone_video_playback": true,
+      "standalone_video_pause": true,
+      "video_forward_5_seconds": true,
+      "video_rewind_5_seconds": true,
+      "video_real_inference": true,
+      "video_seek_enabled_during_inference": true,
+      "video_seek_clears_frame": true,
+      "video_inference_after_seek": true,
+      "video_pause": true,
+      "model_switch_resumes_video": true,
+      "hidden_image_does_not_fetch_during_live_switch": true,
+      "video_stop_resets_frame": true,
+      "invalid_catalog_rejected": true,
+      "catalog_retry_recovers": true,
+      "corrupted_static_weights_rejected": true,
+      "weights_retry_recovers": true,
+      "zero_backend_api_requests": true,
+      "only_get_requests": true,
+      "zero_browser_page_errors": true,
+      "zero_browser_console_errors": true
+    },
+    "page_errors": [],
+    "console_errors": []
+  },
+  "limitations": [
+    "实际七牛云域名、实体摄像头、长视频和真机 WebGPU 未验收。"
+  ]
+}

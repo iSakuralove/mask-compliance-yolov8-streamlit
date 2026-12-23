@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Cpu, ImagePlus, RefreshCw, Scan, Upload } from 'lucide-react'
-import { api, errorMessage } from '@/lib/api'
+import { errorMessage } from '@/lib/inference'
 import type { Prediction, Sample } from '@/lib/types'
 import { Badge, CompleteBadge, ErrorBanner, Loading } from '@/components/Status'
 import { ComplianceBreakdown, CurrentAlerts, DetectionDetails, DetectionMetrics, ModelCard, ResultDownloads, ResultTiming, visibleSummary } from '@/components/DetectionSummary'
@@ -11,8 +11,12 @@ import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 type Source = { type: 'sample'; sample: Sample } | { type: 'upload'; file: File }
 
-export default function ImagePage({ model, ready, client, thresholds, onThresholds, layers, onLayers }: DetectionPageProps) {
-  const [samples, setSamples] = useState<Sample[]>([])
+interface ImagePageProps extends DetectionPageProps {
+  active: boolean
+  samples: readonly Sample[]
+}
+
+export default function ImagePage({ model, ready, client, thresholds, onThresholds, layers, onLayers, samples, active }: ImagePageProps) {
   const [source, setSource] = useState<Source | null>(null)
   const [preview, setPreview] = useState('')
   const [result, setResult] = useState<Prediction | null>(null)
@@ -21,19 +25,11 @@ export default function ImagePage({ model, ready, client, thresholds, onThreshol
   const [dragging, setDragging] = useState(false)
   const [error, setError] = useState('')
   const [retry, setRetry] = useState(0)
-  const [sampleRetry, setSampleRetry] = useState(0)
   const fileInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
-    if (!ready) return
-    const controller = new AbortController()
-    api.samples(controller.signal).then(data => {
-      setSamples(data.samples)
-      setSource(current => current ?? (data.samples[0] ? { type: 'sample', sample: data.samples[0] } : null))
-      setError('')
-    }).catch(error => { if (!controller.signal.aborted) setError(errorMessage(error)) })
-    return () => controller.abort()
-  }, [ready, sampleRetry])
+    setSource(current => current ?? (samples[0] ? { type: 'sample', sample: samples[0] } : null))
+  }, [samples])
 
   useEffect(() => {
     if (!source) return
@@ -47,7 +43,7 @@ export default function ImagePage({ model, ready, client, thresholds, onThreshol
   }, [source])
 
   useEffect(() => {
-    if (!ready || !source) return
+    if (!active || !ready || !client || !source) { setBusy(false); return }
     const controller = new AbortController()
     setBusy(true)
     setError('')
@@ -60,7 +56,7 @@ export default function ImagePage({ model, ready, client, thresholds, onThreshol
         .finally(() => { if (!controller.signal.aborted) setBusy(false) })
     }, 350)
     return () => { clearTimeout(timer); controller.abort() }
-  }, [client, source, thresholds.conf, thresholds.iou, ready, retry, model?.model_id])
+  }, [active, client, source, thresholds.conf, thresholds.iou, ready, retry, model?.model_id])
 
   const chooseFile = (file?: File) => {
     if (!file) return
@@ -86,7 +82,7 @@ export default function ImagePage({ model, ready, client, thresholds, onThreshol
   return <div className="image-page">
     <input ref={fileInput} aria-label="上传检测图片" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" className="file-input"
       onChange={event => { chooseFile(event.target.files?.[0]); event.target.value = '' }} />
-    {error && <ErrorBanner message={error} onRetry={() => samples.length ? setRetry(value => value + 1) : setSampleRetry(value => value + 1)} />}
+    {error && <ErrorBanner message={error} onRetry={() => setRetry(value => value + 1)} />}
     <div className="image-grid">
       <div className="image-workspace">
         <section className="panel evidence-stage" aria-label="检测结果画面" onDragOver={event => { event.preventDefault(); setDragging(true) }}

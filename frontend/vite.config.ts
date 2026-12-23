@@ -1,56 +1,65 @@
-import { createReadStream, existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
-import { join } from 'node:path'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { defaultClientConditions, defineConfig, loadEnv, type Plugin } from 'vite'
+import { createStaticDeployment, type StaticDeployment } from './static-assets.ts'
 
-const ortRuntimeFiles = [
-  'ort-wasm-simd-threaded.wasm',
-  'ort-wasm-simd-threaded.mjs',
-  'ort-wasm-simd-threaded.asyncify.wasm',
-  'ort-wasm-simd-threaded.asyncify.mjs',
-]
-
-function onnxRuntimeAssets(): Plugin {
-  const packageDist = fileURLToPath(new URL('./node_modules/onnxruntime-web/dist/', import.meta.url))
+function inferenceAssets(deployment: StaticDeployment): Plugin {
   return {
-    name: 'onnxruntime-web-assets',
+    name: 'static-inference-assets',
     configureServer(server) {
-      server.middlewares.use('/ort-runtime', (request, response, next) => {
-        const fileName = request.url?.replace(/^\//, '') ?? ''
-        if (!ortRuntimeFiles.includes(fileName)) {
+      const assets = new Map(deployment.siteAssets.map(asset => [asset.fileName, asset]))
+      server.middlewares.use((request, response, next) => {
+        const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
+        const base = server.config.base
+        if (!pathname.startsWith(base) || !['GET', 'HEAD'].includes(request.method ?? 'GET')) {
           next()
           return
         }
-        const filePath = join(packageDist, fileName)
-        if (!existsSync(filePath)) {
+        const asset = assets.get(pathname.slice(base.length))
+        if (!asset) {
           next()
           return
         }
-        response.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
-        response.setHeader('Content-Type', fileName.endsWith('.wasm') ? 'application/wasm' : 'text/javascript')
-        createReadStream(filePath).pipe(response)
+        response.setHeader('Content-Type', asset.contentType)
+        response.setHeader('Content-Length', asset.source.length)
+        response.setHeader('Cache-Control', asset.fileName === 'catalog.json' ? 'no-cache' : 'public, max-age=3600')
+        response.end(request.method === 'HEAD' ? undefined : asset.source)
       })
     },
     generateBundle() {
-      for (const fileName of ortRuntimeFiles) {
-        this.emitFile({ type: 'asset', fileName: `ort-runtime/${fileName}`, source: readFileSync(join(packageDist, fileName)) })
+      for (const asset of deployment.siteAssets) {
+        this.emitFile({ type: 'asset', fileName: asset.fileName, source: asset.source })
       }
+    },
+    writeBundle() {
+      const directory = fileURLToPath(new URL('./dist-assets/', import.meta.url))
+      // 该目录只保存本次构建的上传产物，清除旧模型和旧运行时版本。
+      rmSync(directory, { recursive: true, force: true })
+      if (!deployment.uploadManifest) return
+      for (const asset of [...deployment.externalAssets, deployment.uploadManifest]) {
+        const path = join(directory, asset.fileName)
+        mkdirSync(dirname(path), { recursive: true })
+        writeFileSync(path, asset.source)
+      }
+      this.info(`对象存储交付：${deployment.externalAssets.length} 个文件，上传目录 frontend/dist-assets/。`)
     },
   }
 }
 
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '')
-  const apiTarget = env.MASK_VITE_API_TARGET || env.VITE_API_TARGET || 'http://127.0.0.1:8000'
+  const frontendRoot = fileURLToPath(new URL('./', import.meta.url))
+  const env = loadEnv(mode, frontendRoot, 'VITE_')
+  const deployment = createStaticDeployment(undefined, env.VITE_ASSET_BASE_URL)
   return {
-    plugins: [onnxRuntimeAssets(), react(), tailwindcss()],
-    resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-    server: {
-      proxy: {
-        '/api': { target: apiTarget, changeOrigin: true, ws: true, secure: false },
-      },
+    plugins: [inferenceAssets(deployment), react(), tailwindcss()],
+    define: { 'import.meta.env.VITE_ORT_RUNTIME_BASE_URL': JSON.stringify(deployment.runtimeBaseUrl) },
+    resolve: {
+      alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+      // 使用依赖官方提供的外置入口，避免 Vite 再打包一份 Asyncify WASM。
+      conditions: ['onnxruntime-web-use-extern-wasm', ...defaultClientConditions],
     },
   }
 })

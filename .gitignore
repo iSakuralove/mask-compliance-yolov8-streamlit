@@ -8,6 +8,7 @@ __pycache__/
 .pytest_cache/
 node_modules/
 frontend/dist/
+frontend/dist-assets/
 .impeccable/
 
 # Local datasets & raw training runs (sync via cloud drive / script)

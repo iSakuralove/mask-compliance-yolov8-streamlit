@@ -1,18 +1,18 @@
 # YOLOv8s 三分类口罩合规检测系统
 
-React + FastAPI 控制台提供图片检测、拍照检测和实时媒体。默认使用冻结的三分类 PyTorch 权重，也支持在运行时切换到已校验的 PT/ONNX 本地权重。浏览器本地模式使用 ONNX Runtime Web，优先 WebGPU，失败时回退 WASM CPU。所有模型结果都统一统计**已佩戴口罩、未佩戴口罩、佩戴不规范**，并保留原始模型类别。原 Streamlit 应用仍可单独启动，支持其既有的 PyTorch 和 ONNX 推理模式。
+React 控制台以纯静态站点交付，图片、拍照和视频检测都在用户浏览器运行。默认加载自训三分类 ONNX 权重，可切换三套已校验的 ONNX 模型或读取匹配指纹的本地文件；ONNX Runtime Web 优先使用 WebGPU，失败时回退 WASM CPU。检测结果统一统计**已佩戴口罩、未佩戴口罩、佩戴不规范**，并保留原始模型类别。原 Streamlit 应用和 FastAPI 接口作为独立的 Python 工具保留。
 
 ## 本地 Web 控制台
 
-在已有项目 Python 环境中，从仓库根目录运行以下 PowerShell 命令。首次构建需要 Node.js，已验证版本为 Node.js 24.21.0 和 Python 3.12.3。
+使用 Node.js 24，从仓库根目录运行下列命令。前端沿用现有 `package-lock.json` 锁定依赖，运行和部署均无需 Python 后端。
 
-```powershell
-npm.cmd --prefix frontend ci
-npm.cmd --prefix frontend run build
-.\.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```bash
+npm --prefix frontend ci
+npm --prefix frontend run build
+npm --prefix frontend run preview
 ```
 
-等终端显示服务启动后，打开 [本地控制台](http://127.0.0.1:8000/#/image)。构建产物已存在时可以直接启动 Uvicorn。新环境依赖、开发模式和可复现验证见 [Phase 2 交付说明](docs/phase2.md)。
+打开 `http://127.0.0.1:5180/#/image`，等浏览器模型加载完成后检测。开发时运行 `npm --prefix frontend run dev`。默认构建将模型、字体、示例与 WASM 随 `frontend/dist/` 交付；需要把大文件放到七牛云时，设置 `VITE_ASSET_BASE_URL`，构建会将模型和运行时另存到 `frontend/dist-assets/` 并生成上传清单。配置方法、测试域名限制、子目录部署和验收命令见 [纯静态改造与部署说明](docs/features/static-browser-inference.md)。
 
 ## 一、原 Streamlit 应用
 
@@ -44,8 +44,8 @@ npm.cmd --prefix frontend run build
 ├── verify_app_ui.py               # Streamlit 界面校验脚本
 ├── config/model_catalog.json      # 六套可运行模型及 SHA-256 / 类别映射
 ├── mask_detection/                # 独立推理核心与模型切换支持
-├── backend/                       # FastAPI / WebSocket 适配层
-├── frontend/                      # React 控制台
+├── backend/                       # 独立的 FastAPI / WebSocket 工具
+├── frontend/                      # React 纯静态控制台及资源构建
 ├── screenshots/                   # 界面实测截图
 ├── 项目执行总手册.md               # 团队整体执行手册
 ├── 团队48小时冲刺分工方案.md       # 9人分工方案
@@ -55,7 +55,7 @@ npm.cmd --prefix frontend run build
 
 > 注：`.venv/`、`.cache/`、`datasets/`、`runs_retrain/` 已在 `.gitignore` 中忽略；原始数据集、多人实拍视频与答辩 PPT 素材请通过团队网盘/群文件同步。
 
-## 三、队友本地快速启动
+## 三、原 Streamlit 与可选 Python 工具
 
 推荐使用 **Python 3.12**（当前开发环境验证版本：`Python 3.12.3`）。
 
@@ -97,35 +97,29 @@ streamlit run Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/app.py
 
 > 根目录下的 `start_mask_demo.ps1` / `start_mask_demo.bat` 为本机 `F:\YOLO` 路径的快捷启动脚本，其他电脑请使用上面的 `streamlit run` 命令。
 
-### 4. React 控制台的执行位置
+### 4. 可选 FastAPI 接口
 
-本机需要服务端 PyTorch CUDA 推理时，使用 `unified_pt` 并显式指定 CUDA 设备：
+需要独立调用服务端 PyTorch CUDA 推理接口时，使用 `unified_pt` 并显式指定 CUDA 设备：
 
-```powershell
-$env:MASK_DEVICE = "cuda:0"
-$env:MASK_MODEL_ID = "unified_pt"
-.\.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```bash
+export MASK_DEVICE=cuda:0
+export MASK_MODEL_ID=unified_pt
+python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
 
-控制台顶部的执行位置可以切换为“浏览器本地推理”。该模式只允许模型目录中已校验的 ONNX 文件。模型来源选择“服务端目录”时由当前 FastAPI 提供权重，选择“本地 ONNX 文件”时可以从队员电脑读取匹配 SHA-256 的模型文件。图片、摄像头和视频帧在浏览器完成推理，页面会显示实际使用的 WebGPU 或 WASM CPU。
+接口文档位于 `http://127.0.0.1:8000/docs`。纯静态控制台不调用这些接口；其模型与示例来源为构建生成的静态目录，检测图片、视频帧和埋点均不发送到后端。
 
-服务端只接收浏览器推理的模型 ID、执行提供程序、耗时、输入尺寸和成功状态埋点，不接收浏览器本地推理的图片内容。后端暂时使用当前本地模型目录提供权重，远程模型仓库拉取留到部署阶段。
+### 5. 浏览器与局域网验证
 
-### 5. 局域网真实测试
+本机可使用上述 localhost 预览地址。其他设备访问时应使用可信的 HTTPS 站点，以满足摄像头、模型指纹校验和 WebGPU 的安全上下文要求。普通局域网 HTTP 地址不作为拍照或 WebGPU 验收地址。
 
-在 Windows 主机上先构建控制台，再启动带本机自签名证书的局域网地址：
-
-```powershell
-.\start_mask_console_lan.ps1 -Device cuda:0
-```
-
-脚本会绑定 `0.0.0.0:8000`，打印当前局域网地址，并从 `frontend/dist` 提供 React 控制台。队员首次访问 HTTPS 地址时需要接受本机自签名证书。浏览器 WebGPU 和摄像头使用安全上下文，局域网测试应优先使用该 HTTPS 入口。若只验证服务端推理，可以使用 `-HttpOnly`，该模式不作为 WebGPU 验收地址。
-
-若 Windows 防火墙拦截访问，需要放行 TCP 8000。队员打开页面后先选择“服务端推理”记录服务端 GPU/CPU，再选择“浏览器本地推理”记录浏览器侧的 WebGPU/WASM CPU，后端日志会记录浏览器埋点。
+验收时分别记录浏览器实际使用的 WebGPU 或 WASM CPU，检查图片、拍照、视频、模型切换和下载结果。网络请求应只包含静态文件 GET，请勿将 Python 服务的 GPU 状态当作浏览器设备状态。
 
 ## 四、线上部署说明（给负责部署的同学）
 
-### 方式 A：Linux 云服务器部署（阿里云 / 腾讯云 / AutoDL 等）
+React 控制台使用静态网页托管，构建命令为 `npm --prefix frontend run build`，发布目录为 `frontend/dist`。默认产物包含模型和 WASM 大文件；设置 `VITE_ASSET_BASE_URL` 后，将 `frontend/dist-assets/` 按清单上传七牛云，网页托管仅发布 `frontend/dist/`。具体步骤与子目录构建方式见 [纯静态部署说明](docs/features/static-browser-inference.md)。以下两种方式只适用于原 Streamlit 应用。
+
+### 原 Streamlit 方式 A：Linux 云服务器部署
 
 1. 服务器无图形界面时，建议把 `opencv-python` 替换为 `opencv-python-headless`（避免缺少 `libGL.so.1` 报错），无 GPU 服务器安装 `onnxruntime`（CPU 版）即可。
 2. 开放安全组端口（如 `8501`）并后台启动：
@@ -135,7 +129,7 @@ $env:MASK_MODEL_ID = "unified_pt"
    ```
 3. **摄像头说明**：云端部署无法直接调用用户本机的 OpenCV 摄像头（`cv2.VideoCapture`）；线上演示请使用页面内的 **拍照检测（浏览器摄像头）**、**图片检测** 和 **视频检测**（若浏览器调用摄像头需 HTTPS，请配合 Nginx + SSL 证书或域名反代）。
 
-### 方式 B：Streamlit Community Cloud
+### 原 Streamlit 方式 B：Streamlit Community Cloud
 
 - 直接绑定本 GitHub 仓库，Main file path 填写：`Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/app.py`。
 - 部署前需先整理根目录或应用目录的 `requirements.txt`（把 `pytorch` 改为 `torch`，`opencv-python` 改为 `opencv-python-headless`，并补上 `onnxruntime`）。

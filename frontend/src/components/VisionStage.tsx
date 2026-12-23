@@ -12,7 +12,7 @@ export interface VisionLayers {
 export interface DetectionPageProps {
   model: ModelInfo | null
   ready: boolean
-  client: InferenceClient
+  client: InferenceClient | null
   thresholds: Thresholds
   onThresholds: (value: Thresholds) => void
   layers: VisionLayers

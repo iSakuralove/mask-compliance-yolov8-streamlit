@@ -1,4 +1,5 @@
-import { api, ApiError, validatePrediction } from './api'
+import { InferenceError, validatePrediction } from './inference'
+import { staticUrl } from './catalog'
 import { CLASSES } from './classes'
 import type {
   BrowserExecutionProvider,
@@ -8,6 +9,7 @@ import type {
   ModelInfo,
   ModelOption,
   Prediction,
+  Sample,
   Thresholds,
 } from './types'
 
@@ -15,7 +17,7 @@ const MAX_IMAGE_PIXELS = 25_000_000
 const MAX_DETECTIONS = 300
 
 type ModelSource =
-  | { kind: 'server'; url: string }
+  | { kind: 'url'; url: string }
   | { kind: 'local'; file: File }
 
 type OrtModule = typeof import('onnxruntime-web')
@@ -48,19 +50,15 @@ function requestId(): string {
   return globalThis.crypto?.randomUUID?.() ?? `browser-${Date.now()}-${Math.random().toString(16).slice(2)}`
 }
 
-function errorCode(error: unknown): string {
-  return error instanceof ApiError ? error.code : 'browser_inference_failed'
-}
-
 function errorText(error: unknown): string {
-  if (error instanceof ApiError) return error.message
+  if (error instanceof InferenceError) return error.message
   if (error instanceof Error) return error.message
   return '浏览器本地推理失败，请重试。'
 }
 
 async function sha256(buffer: ArrayBuffer): Promise<string> {
   if (!globalThis.crypto?.subtle) {
-    throw new ApiError('浏览器本地模型校验需要 HTTPS 或 localhost。', 'browser_secure_context_required')
+    throw new InferenceError('浏览器本地模型校验需要 HTTPS 或 localhost。', 'browser_secure_context_required')
   }
   const digest = await globalThis.crypto.subtle.digest('SHA-256', buffer)
   return Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, '0')).join('')
@@ -68,13 +66,16 @@ async function sha256(buffer: ArrayBuffer): Promise<string> {
 
 export async function identifyLocalModel(file: File, models: ModelOption[]): Promise<ModelOption> {
   if (!file.name.toLowerCase().endsWith('.onnx') || file.size === 0) {
-    throw new ApiError('请选择有效的 ONNX 模型文件。', 'invalid_browser_model')
+    throw new InferenceError('请选择有效的 ONNX 模型文件。', 'invalid_browser_model')
+  }
+  if (!models.some(model => model.size_bytes === file.size)) {
+    throw new InferenceError('本地模型大小与目录不匹配，请选择已校验的 ONNX 文件。', 'browser_model_unverified')
   }
   const buffer = await file.arrayBuffer()
   const digest = await sha256(buffer)
   const profile = models.find(model => model.model_format === 'onnx' && model.sha256 === digest)
   if (!profile) {
-    throw new ApiError('本地模型未匹配模型目录中的 SHA-256，无法保证类别与 640 输入契约。', 'browser_model_unverified')
+    throw new InferenceError('本地模型未匹配模型目录中的 SHA-256，无法保证类别与 640 输入契约。', 'browser_model_unverified')
   }
   return profile
 }
@@ -95,10 +96,6 @@ function browserModelInfo(profile: ModelOption, provider: BrowserExecutionProvid
     input_shape: [1, 3, profile.input_size, profile.input_size],
     device: provider,
     device_name: provider === 'webgpu' ? '浏览器 WebGPU' : '浏览器 WASM CPU',
-    checkpoint_ultralytics_version: null,
-    runtime_ultralytics_version: 'n/a',
-    runtime_torch_version: 'n/a',
-    runtime_python_version: 'n/a',
     class_names: semanticNames,
     raw_class_names: rawClassNames,
   }
@@ -115,7 +112,7 @@ async function loadOrt(): Promise<OrtModule> {
 }
 
 function configureOrt(ort: OrtModule): void {
-  const runtimePath = new URL('/ort-runtime/', window.location.href).toString()
+  const runtimePath = staticUrl(import.meta.env.VITE_ORT_RUNTIME_BASE_URL)
   ort.env.wasm.wasmPaths = runtimePath
   ort.env.wasm.numThreads = globalThis.crossOriginIsolated
     ? Math.min(4, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2)))
@@ -162,17 +159,17 @@ function validateSession(
   const input = session.inputMetadata[0]
   const output = session.outputMetadata[0]
   if (!input?.isTensor || !output?.isTensor) {
-    throw new ApiError('浏览器模型输入输出必须是张量。', 'browser_model_contract_error')
+    throw new InferenceError('浏览器模型输入输出必须是张量。', 'browser_model_contract_error')
   }
   const inputShape = input.shape
   if (session.inputNames.length !== 1 || !inputShape || inputShape.length !== 4 ||
       inputShape.some((value, index) => index === 0 ? value !== 1 : index === 1 ? value !== 3 : value !== profile.input_size)) {
-    throw new ApiError('浏览器模型输入不符合固定的 1×3×640×640 契约。', 'browser_model_contract_error')
+    throw new InferenceError('浏览器模型输入不符合固定的 1×3×640×640 契约。', 'browser_model_contract_error')
   }
   const outputShape = output.shape
   if (outputShape.length !== 3 || outputShape[0] !== 1 ||
       outputShape[1] !== 4 + profile.classes.length || outputShape[2] !== 8400) {
-    throw new ApiError('浏览器模型输出不符合 YOLOv8 检测契约。', 'browser_model_contract_error')
+    throw new InferenceError('浏览器模型输出不符合 YOLOv8 检测契约。', 'browser_model_contract_error')
   }
 }
 
@@ -192,7 +189,7 @@ function decodeOutput(
   const candidates = Number(dims[2])
   const expectedChannels = 4 + profile.classes.length
   if (dims.length !== 3 || Number(dims[0]) !== 1 || channels !== expectedChannels || candidates !== 8400) {
-    throw new ApiError('浏览器模型输出张量与模型目录不一致。', 'browser_model_contract_error')
+    throw new InferenceError('浏览器模型输出张量与模型目录不一致。', 'browser_model_contract_error')
   }
   const rawCandidates: Candidate[] = []
   const read = (channel: number, index: number) => Number(data[channel * candidates + index])
@@ -260,7 +257,7 @@ function drawImages(
   canvas.width = width
   canvas.height = height
   const context = canvas.getContext('2d')
-  if (!context) throw new ApiError('浏览器无法创建标注画布。', 'browser_canvas_unavailable')
+  if (!context) throw new InferenceError('浏览器无法创建标注画布。', 'browser_canvas_unavailable')
   context.drawImage(bitmap, 0, 0, width, height)
   context.lineWidth = Math.max(2, Math.min(6, Math.round(Math.max(width, height) / 400)))
   context.font = `${Math.max(12, Math.round(Math.max(width, height) / 55))}px sans-serif`
@@ -304,6 +301,8 @@ export class BrowserInferenceClient {
   private provider: BrowserExecutionProvider | null = null
   private readonly profile: ModelOption
   private readonly source: ModelSource
+  private readonly samples: readonly Sample[]
+  private readonly loadAbort = new AbortController()
   private runtime: BrowserRuntime | null = null
   private preprocessCanvas: HTMLCanvasElement | null = null
   private preprocessContext: CanvasRenderingContext2D | null = null
@@ -311,9 +310,10 @@ export class BrowserInferenceClient {
   private previewCanvas: HTMLCanvasElement | null = null
   private previewContext: CanvasRenderingContext2D | null = null
 
-  constructor(profile: ModelOption, source: ModelSource) {
+  constructor(profile: ModelOption, source: ModelSource, samples: readonly Sample[]) {
     this.profile = profile
     this.source = source
+    this.samples = samples
   }
 
   async load(): Promise<BrowserRuntime> {
@@ -324,15 +324,23 @@ export class BrowserInferenceClient {
     if (this.source.kind === 'local') {
       buffer = await this.source.file.arrayBuffer()
     } else {
-      const response = await fetch(this.source.url)
-      if (!response.ok) throw new ApiError('服务端模型文件读取失败，请检查模型目录和后端状态。', 'browser_model_unavailable')
+      const response = await fetch(this.source.url, { signal: this.loadAbort.signal })
+      if (!response.ok) throw new InferenceError('网站模型文件读取失败，请检查资源地址后重试。', 'browser_model_unavailable')
       buffer = await response.arrayBuffer()
+    }
+    if (buffer.byteLength !== this.profile.size_bytes) {
+      throw new InferenceError('模型文件大小与目录不一致，已停止浏览器加载。', 'browser_model_unverified')
     }
     const digest = await sha256(buffer)
     if (digest !== this.profile.sha256) {
-      throw new ApiError('模型文件 SHA-256 与目录不一致，已停止浏览器加载。', 'browser_model_unverified')
+      throw new InferenceError('模型文件 SHA-256 与目录不一致，已停止浏览器加载。', 'browser_model_unverified')
     }
+    if (this.loadAbort.signal.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
     const loaded = await loadSession(ort, buffer)
+    if (this.loadAbort.signal.aborted) {
+      await loaded.session.release()
+      throw new DOMException('The operation was aborted.', 'AbortError')
+    }
     validateSession(loaded.session, this.profile)
     await warmupSession(loaded.session, ort, this.profile.input_size)
     this.ort = ort
@@ -349,7 +357,7 @@ export class BrowserInferenceClient {
   private async ensureRuntime(): Promise<ReadyRuntime> {
     if (!this.runtime || !this.session || !this.ort || !this.provider) await this.load()
     if (!this.session || !this.ort || !this.provider || !this.runtime) {
-      throw new ApiError('浏览器模型尚未准备好。', 'browser_model_not_ready')
+      throw new InferenceError('浏览器模型尚未准备好。', 'browser_model_not_ready')
     }
     return { session: this.session, ort: this.ort, provider: this.provider }
   }
@@ -360,13 +368,13 @@ export class BrowserInferenceClient {
       canvas.width = inputSize
       canvas.height = inputSize
       const context = canvas.getContext('2d', { willReadFrequently: true })
-      if (!context) throw new ApiError('浏览器无法创建预处理画布。', 'browser_canvas_unavailable')
+      if (!context) throw new InferenceError('浏览器无法创建预处理画布。', 'browser_canvas_unavailable')
       this.preprocessCanvas = canvas
       this.preprocessContext = context
       this.inputBuffer = new Float32Array(3 * inputSize * inputSize)
     }
     if (!this.preprocessContext || !this.inputBuffer) {
-      throw new ApiError('浏览器预处理缓冲区尚未准备好。', 'browser_canvas_unavailable')
+      throw new InferenceError('浏览器预处理缓冲区尚未准备好。', 'browser_canvas_unavailable')
     }
     return { context: this.preprocessContext, input: this.inputBuffer }
   }
@@ -377,12 +385,12 @@ export class BrowserInferenceClient {
       canvas.width = width
       canvas.height = height
       const context = canvas.getContext('2d')
-      if (!context) throw new ApiError('浏览器无法创建视频预览画布。', 'browser_canvas_unavailable')
+      if (!context) throw new InferenceError('浏览器无法创建视频预览画布。', 'browser_canvas_unavailable')
       this.previewCanvas = canvas
       this.previewContext = context
     }
     if (!this.previewCanvas || !this.previewContext) {
-      throw new ApiError('浏览器视频预览缓冲区尚未准备好。', 'browser_canvas_unavailable')
+      throw new InferenceError('浏览器视频预览缓冲区尚未准备好。', 'browser_canvas_unavailable')
     }
     return { canvas: this.previewCanvas, context: this.previewContext }
   }
@@ -409,30 +417,6 @@ export class BrowserInferenceClient {
     return { input, scale, padX, padY }
   }
 
-  private reportTelemetry(
-    modelId: string,
-    source: InferenceSource,
-    executionProvider: BrowserExecutionProvider,
-    success: boolean,
-    inferenceMs: number,
-    totalMs: number,
-    imageWidth: number,
-    imageHeight: number,
-    failureCode?: string,
-  ): void {
-    void api.browserTelemetry({
-      model_id: modelId,
-      source,
-      execution_provider: executionProvider,
-      success,
-      inference_ms: inferenceMs,
-      total_ms: totalMs,
-      image_width: imageWidth,
-      image_height: imageHeight,
-      error_code: failureCode,
-    }).catch(() => undefined)
-  }
-
   private async predictSource(
     sourceImage: CanvasImageSource,
     bitmap: ImageBitmap | null,
@@ -440,7 +424,6 @@ export class BrowserInferenceClient {
     height: number,
     thresholds: Thresholds,
     signal: AbortSignal | undefined,
-    source: InferenceSource,
     includeImages: boolean,
     started: number,
     runtime: ReadyRuntime,
@@ -458,7 +441,7 @@ export class BrowserInferenceClient {
     const outputData = output && 'getData' in output && output.location !== 'cpu'
       ? await output.getData()
       : output?.data
-    if (!output || !outputData) throw new ApiError('浏览器模型未返回检测结果。', 'browser_invalid_output')
+    if (!output || !outputData) throw new InferenceError('浏览器模型未返回检测结果。', 'browser_invalid_output')
     const inferred = performance.now()
     const detections = decodeOutput(
       outputData as ArrayLike<number>, output.dims, this.profile, width, height,
@@ -497,12 +480,11 @@ export class BrowserInferenceClient {
       original: images.original,
       client_elapsed_ms: total,
     }
-    const validated = validatePrediction(result)
-    this.reportTelemetry(this.profile.model_id, source, runtime.provider, true, inference, total, width, height)
-    return validated
+    return validatePrediction(result)
   }
 
   async dispose(): Promise<void> {
+    this.loadAbort.abort()
     const session = this.session
     this.session = null
     this.runtime = null
@@ -520,10 +502,8 @@ export class BrowserInferenceClient {
     file: Blob,
     thresholds: Thresholds,
     signal: AbortSignal | undefined,
-    source: InferenceSource,
     includeImages = true,
   ): Promise<Prediction> {
-    const started = performance.now()
     let bitmap: ImageBitmap | null = null
     let width = 0
     let height = 0
@@ -535,14 +515,12 @@ export class BrowserInferenceClient {
       width = bitmap.width
       height = bitmap.height
       if (!width || !height || width * height > MAX_IMAGE_PIXELS) {
-        throw new ApiError('图片像素数超过 2500 万限制。', 'image_too_large')
+        throw new InferenceError('图片像素数超过 2500 万限制。', 'image_too_large')
       }
-      return await this.predictSource(bitmap, bitmap, width, height, thresholds, signal, source, includeImages, inferenceStarted, runtime)
+      return await this.predictSource(bitmap, bitmap, width, height, thresholds, signal, includeImages, inferenceStarted, runtime)
     } catch (error) {
-      const elapsed = performance.now() - started
-      this.reportTelemetry(this.profile.model_id, source, this.provider ?? (supportsWebGpu() ? 'webgpu' : 'wasm'), false, 0, elapsed, width || 1, height || 1, errorCode(error))
       if (error instanceof DOMException && error.name === 'AbortError') throw error
-      throw new ApiError(errorText(error), errorCode(error))
+      throw new InferenceError(errorText(error), error instanceof InferenceError ? error.code : 'browser_inference_failed')
     } finally {
       bitmap?.close()
     }
@@ -552,9 +530,8 @@ export class BrowserInferenceClient {
     video: HTMLVideoElement,
     thresholds: Thresholds,
     signal?: AbortSignal,
-    source: InferenceSource = 'video',
+    _source: InferenceSource = 'video',
   ): Promise<{ prediction: Prediction; preview: Blob }> {
-    const started = performance.now()
     const width = video.videoWidth
     const height = video.videoHeight
     try {
@@ -562,7 +539,7 @@ export class BrowserInferenceClient {
       const inferenceStarted = performance.now()
       if (signal?.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
       if (video.readyState < 2 || !width || !height) {
-        throw new ApiError('画面尚未就绪，请等待摄像头或视频加载后重试。', 'video_frame_not_ready')
+        throw new InferenceError('画面尚未就绪，请等待摄像头或视频加载后重试。', 'video_frame_not_ready')
       }
       const scale = Math.min(1, 640 / Math.max(width, height))
       const previewWidth = Math.max(1, Math.round(width * scale))
@@ -570,30 +547,30 @@ export class BrowserInferenceClient {
       const preview = this.getPreviewSurface(previewWidth, previewHeight)
       preview.context.drawImage(video, 0, 0, previewWidth, previewHeight)
       const prediction = await this.predictSource(
-        preview.canvas, null, width, height, thresholds, signal, source, false, inferenceStarted, runtime,
+        preview.canvas, null, width, height, thresholds, signal, false, inferenceStarted, runtime,
       )
       const previewBlob = await new Promise<Blob>((resolve, reject) => {
         preview.canvas.toBlob(blob => {
           if (blob) resolve(blob)
-          else reject(new ApiError('当前画面无法编码，请重新载入输入。', 'video_frame_encode_failed'))
+          else reject(new InferenceError('当前画面无法编码，请重新载入输入。', 'video_frame_encode_failed'))
         }, 'image/jpeg', 0.8)
       })
       return { prediction, preview: previewBlob }
     } catch (error) {
-      const elapsed = performance.now() - started
-      this.reportTelemetry(this.profile.model_id, source, this.provider ?? (supportsWebGpu() ? 'webgpu' : 'wasm'), false, 0, elapsed, width || 1, height || 1, errorCode(error))
       if (error instanceof DOMException && error.name === 'AbortError') throw error
-      throw new ApiError(errorText(error), errorCode(error))
+      throw new InferenceError(errorText(error), error instanceof InferenceError ? error.code : 'browser_inference_failed')
     }
   }
 
   async predictFile(file: Blob, thresholds: Thresholds, signal?: AbortSignal, source: InferenceSource = 'image'): Promise<Prediction> {
-    return this.predictBlob(file, thresholds, signal, source, source !== 'video')
+    return this.predictBlob(file, thresholds, signal, source !== 'video')
   }
 
   async predictSample(id: string, thresholds: Thresholds, signal?: AbortSignal): Promise<Prediction> {
-    const response = await fetch(`/api/v1/samples/${encodeURIComponent(id)}/image`, { signal })
-    if (!response.ok) throw new ApiError('内置示例图片读取失败，请重试。', 'sample_unavailable')
-    return this.predictBlob(await response.blob(), thresholds, signal, 'image')
+    const sample = this.samples.find(item => item.id === id)
+    if (!sample) throw new InferenceError('静态目录中没有此内置示例。', 'sample_not_found')
+    const response = await fetch(sample.image_url, { signal })
+    if (!response.ok) throw new InferenceError('内置示例图片读取失败，请重试。', 'sample_unavailable')
+    return this.predictBlob(await response.blob(), thresholds, signal)
   }
 }

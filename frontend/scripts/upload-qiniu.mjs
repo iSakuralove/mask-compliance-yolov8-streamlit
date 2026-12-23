@@ -9,6 +9,15 @@ const REQUIRED_SECRETS = ['CLOUDFLARE_ACCOUNT_ID', 'CLOUDFLARE_API_TOKEN', 'QINI
   'QINIU_SECRET_KEY', 'QINIU_BUCKET', 'VITE_ASSET_BASE_URL']
 const CONTENT_TYPES = { '.onnx': 'application/octet-stream', '.wasm': 'application/wasm', '.mjs': 'text/javascript' }
 const CACHE_CONTROL = 'public, max-age=31536000, immutable'
+const NETWORK_ERRORS = {
+  ENOTFOUND: '域名无法解析', EAI_AGAIN: '域名解析暂时失败',
+  ECONNREFUSED: 'HTTPS 连接被拒绝', ECONNRESET: 'HTTPS 连接被重置',
+  ETIMEDOUT: '连接超时', UND_ERR_CONNECT_TIMEOUT: 'HTTPS 连接超时',
+  UND_ERR_HEADERS_TIMEOUT: '服务器响应超时', ERR_TLS_CERT_ALTNAME_INVALID: 'HTTPS 证书与域名不匹配',
+  CERT_HAS_EXPIRED: 'HTTPS 证书过期', DEPTH_ZERO_SELF_SIGNED_CERT: 'HTTPS 证书不受信任',
+  UNABLE_TO_VERIFY_LEAF_SIGNATURE: 'HTTPS 证书链验证失败',
+  ERR_SSL_WRONG_VERSION_NUMBER: '服务器无法建立 HTTPS 连接',
+}
 
 export class DeploymentError extends Error {}
 
@@ -133,15 +142,22 @@ export async function verifyPublicAssets(files, { fetchImpl = fetch, origin, del
   }
   for (const file of files) {
     let response
+    let networkFailure = '网络错误'
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         response = await fetchImpl(file.url, { method: 'HEAD', headers: { Origin: probeOrigin, Referer: `${probeOrigin}/` },
-          redirect: 'error', signal: AbortSignal.timeout(30_000) })
-      } catch { response = undefined }
+          redirect: 'manual', signal: AbortSignal.timeout(30_000) })
+      } catch (error) {
+        response = undefined
+        // 仅输出预定义类别，不输出可能包含 Secret 地址或请求头的原始网络错误。
+        const code = error.cause?.code ?? error.code
+        networkFailure = Object.hasOwn(NETWORK_ERRORS, code) ? `${NETWORK_ERRORS[code]}（${code}）`
+          : error.name === 'TimeoutError' ? '公开 HTTPS 请求超时' : '网络错误'
+      }
       if (response && response.status !== 404 && response.status < 500) break
       if (attempt < 2) await delay(2000 * (attempt + 1))
     }
-    if (!response?.ok) throw new DeploymentError(`公开资源核验失败：${file.file_name}（HTTP ${response?.status ?? '网络错误'}）。`)
+    if (!response?.ok) throw new DeploymentError(`公开资源核验失败：${file.file_name}（${response ? `HTTP ${response.status}` : networkFailure}）。`)
     const allowedOrigin = response.headers.get('access-control-allow-origin')
     if (allowedOrigin !== '*' && !(origin && allowedOrigin === probeOrigin)) {
       throw new DeploymentError('资源未允许网页跨域访问。请允许 *，或设置 CLOUDFLARE_SITE_ORIGIN 并允许该来源。')

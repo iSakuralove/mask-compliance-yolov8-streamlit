@@ -137,7 +137,7 @@ test('增量上传只传缺失对象，全部通过远端和公开 URL 校验后
     metadata: async file => { metadata.push(file.key) },
   }, { fetchImpl: async (url, options) => {
     assert.equal(options.method, 'HEAD')
-    assert.equal(options.redirect, 'error')
+    assert.equal(options.redirect, 'manual')
     return publicResponse(assets.find(file => file.url === url))
   } })
   assert.deepEqual(result, { uploaded: 1, skipped: 2, verified: 3 })
@@ -183,6 +183,22 @@ test('CDN 尚未就绪时有限重试，403 不反复请求，压缩响应不误
   await assert.rejects(() => verifyPublicAssets([file], { fetchImpl: async () => { attempts++; return publicResponse(file, {}, 403) } }), /403/)
   assert.equal(attempts, 1)
   await verifyPublicAssets([file], { fetchImpl: async () => publicResponse(file, { 'Content-Encoding': 'gzip', 'Content-Length': '2' }) })
+})
+
+test('公网诊断区分 DNS、TLS 和超时，未知错误与重定向不会泄露地址', async t => {
+  const file = fixture(t).files()[0]
+  for (const code of ['ENOTFOUND', 'ERR_TLS_CERT_ALTNAME_INVALID', 'UND_ERR_CONNECT_TIMEOUT']) {
+    await assert.rejects(() => verifyPublicAssets([file], { delay: async () => {}, fetchImpl: async () => {
+      throw new TypeError('private-network-value', { cause: Object.assign(new Error('private-url-value'), { code }) })
+    } }), error => error.message.includes(code) && !error.message.includes('private-'))
+  }
+  await assert.rejects(() => verifyPublicAssets([file], { delay: async () => {}, fetchImpl: async () => {
+    throw Object.assign(new Error('private-network-value'), { code: 'private-secret-value' })
+  } }), error => error.message.includes('网络错误') && !error.message.includes('private-'))
+  await assert.rejects(() => verifyPublicAssets([file], { fetchImpl: async (_url, options) => {
+    assert.equal(options.redirect, 'manual')
+    return new Response(null, { status: 302, headers: { Location: 'https://private-redirect.example/' } })
+  } }), error => error.message.includes('HTTP 302') && !error.message.includes('private-'))
 })
 
 test('命令行环境错误只报告配置名，不输出 Secret 值', () => {

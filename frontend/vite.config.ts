@@ -1,14 +1,16 @@
 import { fileURLToPath, URL } from 'node:url'
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig, type Plugin } from 'vite'
-import { createStaticAssets } from './static-assets.ts'
+import { defaultClientConditions, defineConfig, loadEnv, type Plugin } from 'vite'
+import { createStaticDeployment, type StaticDeployment } from './static-assets.ts'
 
-function inferenceAssets(): Plugin {
+function inferenceAssets(deployment: StaticDeployment): Plugin {
   return {
     name: 'static-inference-assets',
     configureServer(server) {
-      const assets = new Map(createStaticAssets().map(asset => [asset.fileName, asset]))
+      const assets = new Map(deployment.siteAssets.map(asset => [asset.fileName, asset]))
       server.middlewares.use((request, response, next) => {
         const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
         const base = server.config.base
@@ -28,14 +30,36 @@ function inferenceAssets(): Plugin {
       })
     },
     generateBundle() {
-      for (const asset of createStaticAssets()) {
+      for (const asset of deployment.siteAssets) {
         this.emitFile({ type: 'asset', fileName: asset.fileName, source: asset.source })
       }
+    },
+    writeBundle() {
+      const directory = fileURLToPath(new URL('./dist-assets/', import.meta.url))
+      // 该目录只保存本次构建的上传产物，清除旧模型和旧运行时版本。
+      rmSync(directory, { recursive: true, force: true })
+      if (!deployment.uploadManifest) return
+      for (const asset of [...deployment.externalAssets, deployment.uploadManifest]) {
+        const path = join(directory, asset.fileName)
+        mkdirSync(dirname(path), { recursive: true })
+        writeFileSync(path, asset.source)
+      }
+      this.info(`对象存储交付：${deployment.externalAssets.length} 个文件，上传目录 frontend/dist-assets/。`)
     },
   }
 }
 
-export default defineConfig({
-  plugins: [inferenceAssets(), react(), tailwindcss()],
-  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+export default defineConfig(({ mode }) => {
+  const frontendRoot = fileURLToPath(new URL('./', import.meta.url))
+  const env = loadEnv(mode, frontendRoot, 'VITE_')
+  const deployment = createStaticDeployment(undefined, env.VITE_ASSET_BASE_URL)
+  return {
+    plugins: [inferenceAssets(deployment), react(), tailwindcss()],
+    define: { 'import.meta.env.VITE_ORT_RUNTIME_BASE_URL': JSON.stringify(deployment.runtimeBaseUrl) },
+    resolve: {
+      alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+      // 使用依赖官方提供的外置入口，避免 Vite 再打包一份 Asyncify WASM。
+      conditions: ['onnxruntime-web-use-extern-wasm', ...defaultClientConditions],
+    },
+  }
 })

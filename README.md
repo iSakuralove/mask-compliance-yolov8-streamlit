@@ -12,7 +12,7 @@ npm --prefix frontend run build
 npm --prefix frontend run preview
 ```
 
-打开 `http://127.0.0.1:5180/#/image`，等浏览器模型加载完成后检测。开发时运行 `npm --prefix frontend run dev`。线上只需发布 `frontend/dist/` 的全部内容，模型、字体、示例与 WASM 运行文件均随构建交付。子目录部署、平台文件限制和验收命令见 [纯静态改造与部署说明](docs/features/static-browser-inference.md)。
+打开 `http://127.0.0.1:5180/#/image`，等浏览器模型加载完成后检测。开发时运行 `npm --prefix frontend run dev`。默认构建将模型、字体、示例与 WASM 随 `frontend/dist/` 交付；需要把大文件放到七牛云时，设置 `VITE_ASSET_BASE_URL`，构建会将模型和运行时另存到 `frontend/dist-assets/` 并生成上传清单。配置方法、测试域名限制、子目录部署和验收命令见 [纯静态改造与部署说明](docs/features/static-browser-inference.md)。
 
 ## 一、原 Streamlit 应用
 
@@ -117,7 +117,7 @@ python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 
 ## 四、线上部署说明（给负责部署的同学）
 
-React 控制台使用静态网页托管，构建命令为 `npm --prefix frontend run build`，发布目录为 `frontend/dist`。需要支持模型和 WASM 大文件；具体限制与子目录构建方式见 [纯静态部署说明](docs/features/static-browser-inference.md)。以下两种方式只适用于原 Streamlit 应用。
+React 控制台使用静态网页托管，构建命令为 `npm --prefix frontend run build`，发布目录为 `frontend/dist`。默认产物包含模型和 WASM 大文件；设置 `VITE_ASSET_BASE_URL` 后，将 `frontend/dist-assets/` 按清单上传七牛云，网页托管仅发布 `frontend/dist/`。具体步骤与子目录构建方式见 [纯静态部署说明](docs/features/static-browser-inference.md)。以下两种方式只适用于原 Streamlit 应用。
 
 ### 原 Streamlit 方式 A：Linux 云服务器部署
 

@@ -112,7 +112,7 @@ async function loadOrt(): Promise<OrtModule> {
 }
 
 function configureOrt(ort: OrtModule): void {
-  const runtimePath = staticUrl('ort-runtime/')
+  const runtimePath = staticUrl(import.meta.env.VITE_ORT_RUNTIME_BASE_URL)
   ort.env.wasm.wasmPaths = runtimePath
   ort.env.wasm.numThreads = globalThis.crossOriginIsolated
     ? Math.min(4, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2)))

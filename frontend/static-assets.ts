@@ -24,6 +24,13 @@ export interface StaticAsset {
   contentType: string
 }
 
+export interface StaticDeployment {
+  siteAssets: StaticAsset[]
+  externalAssets: StaticAsset[]
+  runtimeBaseUrl: string
+  uploadManifest: StaticAsset | null
+}
+
 const LEGACY_DIRECTORY = 'Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit'
 const SAMPLES = [
   ['demo_crowd_mixed', 'demo_crowd_mixed.png', '多人街拍混合场景'],
@@ -120,4 +127,66 @@ export function createStaticAssets(root = fileURLToPath(new URL('../', import.me
   }
   assets.push({ fileName: 'catalog.json', source: Buffer.from(JSON.stringify(catalog)), contentType: 'application/json' })
   return assets
+}
+
+/** 外链仅改变交付位置；仍核对本地模型，运行时整组使用同一个缓存版本。 */
+export function createStaticDeployment(
+  root = fileURLToPath(new URL('../', import.meta.url)),
+  assetBaseUrl = '',
+): StaticDeployment {
+  let base: URL | undefined
+  if (assetBaseUrl.trim()) {
+    try {
+      base = new URL(assetBaseUrl.trim())
+    } catch {
+      throw new Error('VITE_ASSET_BASE_URL 必须是完整的 HTTP 或 HTTPS 资源目录地址。')
+    }
+    if (!['http:', 'https:'].includes(base.protocol) || base.username || base.password || base.search || base.hash) {
+      throw new Error('VITE_ASSET_BASE_URL 仅允许无凭据、查询参数或片段的 HTTP/HTTPS 地址。')
+    }
+    if (!base.pathname.endsWith('/')) base.pathname += '/'
+  }
+  const assets = createStaticAssets(root)
+  if (!base) {
+    return { siteAssets: assets, externalAssets: [], runtimeBaseUrl: 'ort-runtime/', uploadManifest: null }
+  }
+  const runtimeAssets = assets.filter(asset => asset.fileName.startsWith('ort-runtime/'))
+  const runtimeHash = fingerprint(Buffer.from(runtimeAssets.map(asset =>
+    `${asset.fileName}:${fingerprint(asset.source)}`).join('\n'))).slice(0, 12)
+  const runtimeDirectory = `ort-runtime/${runtimeHash}/`
+  const externalAssets = assets.filter(asset => /^(models|ort-runtime)\//.test(asset.fileName)).map(asset => ({
+    ...asset,
+    fileName: asset.fileName.replace(/^ort-runtime\//, runtimeDirectory),
+  }))
+  const siteAssets = assets.filter(asset => !/^(models|ort-runtime)\//.test(asset.fileName)).map(asset => {
+    if (asset.fileName !== 'catalog.json') return asset
+    const catalog = JSON.parse(asset.source.toString()) as StaticCatalog
+    catalog.models = catalog.models.map(model => ({ ...model, weights_url: new URL(model.weights_url, base).href }))
+    return { ...asset, source: Buffer.from(JSON.stringify(catalog)) }
+  })
+  const files = externalAssets.map(asset => ({
+    file_name: asset.fileName,
+    key: decodeURIComponent(new URL(asset.fileName, base).pathname.slice(1)),
+    url: new URL(asset.fileName, base).href,
+    size_bytes: asset.source.length,
+    sha256: fingerprint(asset.source),
+    content_type: asset.contentType,
+    cache_control: 'public, max-age=31536000, immutable',
+  }))
+  const manifest = {
+    schema_version: 1,
+    asset_base_url: base.href,
+    total_size_bytes: files.reduce((sum, file) => sum + file.size_bytes, 0),
+    files,
+  }
+  return {
+    siteAssets,
+    externalAssets,
+    runtimeBaseUrl: new URL(runtimeDirectory, base).href,
+    uploadManifest: {
+      fileName: 'upload-manifest.json',
+      source: Buffer.from(JSON.stringify(manifest, null, 2) + '\n'),
+      contentType: 'application/json',
+    },
+  }
 }

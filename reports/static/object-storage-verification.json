@@ -1,0 +1,113 @@
+{
+  "verified_at": "2026-12-23",
+  "scope": "真实 Chromium WASM 推理、本地静态服务与双端口跨域，不代表七牛云公网验收",
+  "unit_tests": {
+    "command": "npm --prefix frontend test",
+    "passed": 11,
+    "failed": 0
+  },
+  "builds": {
+    "default": {
+      "files": 124,
+      "size_bytes": 152922423
+    },
+    "external_subdirectory": {
+      "files": 117,
+      "size_bytes": 7561490,
+      "largest_file_bytes": 575664,
+      "command": "VITE_ASSET_BASE_URL=http://127.0.0.1:4181/mask-assets/ npm --prefix frontend run build -- --base=/console/"
+    },
+    "external_assets": {
+      "files": 7,
+      "size_bytes": 145361962,
+      "manifest_sizes_and_sha256_verified": true
+    }
+  },
+  "cross_origin_browser": {
+    "command": "python scripts/verify_static_ui.py --base-url http://127.0.0.1:4173/console/ --with-media",
+    "browser_version": "149.0.7827.55",
+    "passed": true,
+    "checks": {
+      "three_static_onnx_models": true,
+      "six_static_samples": true,
+      "default_real_prediction": true,
+      "sample_demo_crowd_mixed": true,
+      "sample_demo_incorrect_wear": true,
+      "sample_demo_mask_man": true,
+      "sample_demo_mask_woman": true,
+      "sample_demo_nomask_man": true,
+      "sample_demo_nomask_woman": true,
+      "model_unified_onnx": true,
+      "model_baseline_onnx": true,
+      "model_original_7cls_onnx": true,
+      "uploaded_image_local_inference": true,
+      "downloaded_png_dimensions": true,
+      "no_horizontal_overflow_1920": true,
+      "no_horizontal_overflow_1440": true,
+      "no_horizontal_overflow_760": true,
+      "local_onnx_file_inference": true,
+      "late_file_verification_does_not_override_source": true,
+      "unverified_local_model_rejected": true,
+      "fake_camera_real_inference": true,
+      "live_camera_real_inference": true,
+      "video_real_inference": true,
+      "video_pause": true,
+      "model_switch_resumes_video": true,
+      "hidden_image_does_not_fetch_during_live_switch": true,
+      "video_stop_resets_frame": true,
+      "invalid_catalog_rejected": true,
+      "catalog_retry_recovers": true,
+      "corrupted_static_weights_rejected": true,
+      "weights_retry_recovers": true,
+      "zero_backend_api_requests": true,
+      "only_get_requests": true,
+      "zero_browser_page_errors": true,
+      "zero_browser_console_errors": true
+    },
+    "external_resource_urls": [
+      "http://127.0.0.1:4181/mask-assets/models/baseline_onnx-920ad0ad03a3.onnx",
+      "http://127.0.0.1:4181/mask-assets/models/original_7cls_onnx-edce7ad4cbc1.onnx",
+      "http://127.0.0.1:4181/mask-assets/models/unified_onnx-4daf25e34514.onnx",
+      "http://127.0.0.1:4181/mask-assets/ort-runtime/912690e922ff/ort-wasm-simd-threaded.asyncify.mjs",
+      "http://127.0.0.1:4181/mask-assets/ort-runtime/912690e922ff/ort-wasm-simd-threaded.asyncify.wasm"
+    ],
+    "all_models_and_runtime_requests_external": true,
+    "page_errors": [],
+    "console_errors": []
+  },
+  "local_default_browser": {
+    "passed": true,
+    "checks": {
+      "three_static_onnx_models": true,
+      "six_static_samples": true,
+      "default_real_prediction": true,
+      "zero_backend_api_requests": true,
+      "only_get_requests": true,
+      "zero_browser_page_errors": true,
+      "zero_browser_console_errors": true
+    }
+  },
+  "external_development_browser": {
+    "base_url": "http://127.0.0.1:5184/",
+    "passed": true,
+    "checks": {
+      "three_static_onnx_models": true,
+      "six_static_samples": true,
+      "default_real_prediction": true,
+      "zero_backend_api_requests": true,
+      "only_get_requests": true,
+      "zero_browser_page_errors": true,
+      "zero_browser_console_errors": true
+    }
+  },
+  "https_http_resource_rejection": {
+    "passed": true,
+    "http_assets_rejected_on_https": true,
+    "asset_requests": [],
+    "page_errors": []
+  },
+  "limitations": [
+    "实际七牛云域名未提供，未上传或验证公网响应。",
+    "实体摄像头、长视频和真机 WebGPU 未验收。"
+  ]
+}

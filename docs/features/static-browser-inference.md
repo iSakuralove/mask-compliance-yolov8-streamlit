@@ -12,7 +12,30 @@ React 控制台可独立部署到静态网页托管服务。图片、拍照与�
 - 模型与示例使用含内容指纹的文件名，目录使用相对地址；`frontend/src/lib/catalog.ts` 根据 Vite 构建基路径解析地址，兼容根目录和项目子目录。
 - 页面根据浏览器模型的加载状态启用检测。网站模型与本地文件都核对大小和 SHA-256。本地文件校验不会覆盖用户较新的模型或来源选择。
 - 实时媒体直接读取视频画布，沿用最新主线的画布和输入缓冲区复用，一次处理一帧；暂停、停止、切换模型时取消旧任务。检测中的模型切换在新模型就绪后恢复，隐藏的图片页暂停推理。
-- `frontend/dist/` 同时包含页面、字体、模型、六张示例及 ONNX Runtime Web 的 JS/WASM 文件。前端没有 API 请求、WebSocket 或埋点代码。
+- 默认 `frontend/dist/` 同时包含页面、字体、模型、六张示例及 ONNX Runtime Web 的 JS/WASM 文件；外链配置将模型和配套运行文件移至单独上传目录。前端没有 API 请求、WebSocket 或埋点代码。
+
+## 对象存储交付
+
+已确认采用页面与大文件分开交付的方式：前端构建产物中的 ONNX 模型、WASM 和配套 MJS 上传七牛云，模型原文件继续保留在 Git。不配置外链时仍生成完整的同源站点。
+
+构建时设置 `VITE_ASSET_BASE_URL` 为资源域名和对象前缀。`frontend/dist/` 交付页面、目录、字体和示例，`frontend/dist-assets/` 交付模型与运行时，并生成包含对象路径、大小、SHA-256、内容类型和缓存建议的上传清单。运行时使用整组文件指纹作为目录名，升级时避免新旧 MJS/WASM 混用。Vite 选择 ONNX Runtime 的外置 WASM 入口，避免重复打包运行文件。
+
+例如资源位于 `https://assets.example.com/mask-assets/`，在仓库根目录执行（请替换为控制台中的实际资源地址）：
+
+```bash
+VITE_ASSET_BASE_URL=https://assets.example.com/mask-assets/ npm --prefix frontend run build
+```
+
+1. 将 `frontend/dist-assets/models/` 与 `frontend/dist-assets/ort-runtime/` 上传至七牛云，保留目录结构和文件名，并放在 `mask-assets/` 前缀下。`upload-manifest.json` 的 `file_name` 是本地相对路径，`key` 是包含此前缀的七牛云对象名；清单用于核对，不需要上传为站点资源。
+2. 按清单设置文件 Content-Type 和 Cache-Control。MJS 使用 `text/javascript`，WASM 使用 `application/wasm`；所有模型和运行文件使用含指纹的路径，允许长缓存。不要覆盖已有指纹版本，先上传新文件再发布新页面。
+3. 核验最终资源域名返回允许页面来源的跨域响应。七牛云 [Kodo 跨域设置说明](https://developer.qiniu.com/products/kodo/kodo-console-guide/bucket-management/space-settings/5-set-the-cross-domain-resource-sharing) 指出默认允许跨域；如配置了自定义规则，需允许网页来源和 `GET`、`HEAD`，并实际核验所用域名的响应。
+4. 网页托管只发布 `frontend/dist/`。页面的 `--base` 与资源前缀独立，例如上面的命令可追加 `-- --base=/mask-console/`。修改资源域名后需重新构建；开发服务也支持该环境变量。
+
+暂用七牛云测试域名时，以控制台提供的实际协议和剩余有效期为准。[官方测试域名使用规范](https://developer.qiniu.com/faq/cdn/other-fusion/1319-test-domain-access-restriction-rules) 明确域名在 30 个自然日后自动回收且不能续期，每自然日回源总流量限制为 10 GB，不用于正式生产环境。HTTPS 页面需要 HTTPS 模型和运行时地址；代码会在发起资源请求前明确拒绝 HTTP 地址。如果测试域名仅提供 HTTP，先从 localhost 页面测试，公网验收需要可用的 HTTPS 资源地址。模型原文件继续保留在 Git；此配置不涉及训练数据集或 PT 权重归档。
+
+最终七牛云域名尚未提供，真实上传和公网验收待执行；这里没有自动上传，也不读取或保存七牛云密钥。取消环境变量后重新构建即可恢复完整同源交付，同时清除上次生成的 `dist-assets/`，避免误上传旧文件。
+
+验收门禁：默认与外链构建均通过资源测试和类型检查；外链页面目录没有 ONNX/WASM；上传清单逐项对应文件指纹；双端口静态服务下完成真实 WASM 推理和媒体流程。最终七牛云环境还需验证跨域响应、MIME、域名有效期和 HTTPS。
 
 ## 构建与本机预览
 
@@ -51,15 +74,17 @@ npm --prefix frontend run build -- --base=/mask-console/
 
 ## 平台文件限制与取舍
 
-当前构建共 125 个文件，未压缩大小约 173.3 MiB。两套 YOLOv8s ONNX 各约 42.65 MiB，Asyncify WASM 约 27.42 MiB。部署前核对平台的单文件限制和总容量，不要只检查首页能否打开。
+此前完整构建约 173.3 MiB，含 Vite 重复打包的 Asyncify WASM。现在通过依赖官方外置 WASM 入口消除副本：默认完整构建为 124 个文件、约 145.8 MiB；外链构建为 117 个页面文件、约 7.2 MiB，另交付 7 个模型和运行文件、约 138.6 MiB。两套 YOLOv8s ONNX 各约 42.65 MiB，Asyncify WASM 约 27.42 MiB。部署前核对平台的单文件限制和总容量，不要只检查首页能否打开。
 
-[Cloudflare Pages 单文件上限为 25 MiB](https://developers.cloudflare.com/pages/platform/limits/)，当前完整构建不能直接上传到该服务。需要另行托管大文件并适配运行资源地址，或选择允许这些文件大小的平台。[GitHub Pages 已发布站点上限为 1 GB](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)，当前产物在此容量以内；实际发布尚未执行。
+[Cloudflare Pages 单文件上限为 25 MiB](https://developers.cloudflare.com/pages/platform/limits/)，默认完整构建仍超限；外链构建的页面文件均小于该上限，可单独交付网页目录。[GitHub Pages 已发布站点上限为 1 GB](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits)，默认产物在此容量以内；实际发布尚未执行。
 
 优势是省去应用服务器，图片与视频内容在浏览器处理。取舍是模型会交付给用户，首次下载较大，速度和内存占用取决于用户设备；普通 CPU 的 WASM 回退不承诺实时帧率。模型加载后本地上传和拍照推理可在断网时继续使用，但当前没有 PWA 或离线安装承诺。
 
 ## 验证方式
 
 资源构建测试使用 Node.js 自带测试框架，覆盖目录与发布文件对应关系、模型更新缓存地址、权重替换、越界路径、非法类别和缺少运行文件。
+
+2026-12-23 的对象存储改造验收记录见 [对象存储交付验收](../../reports/static/object-storage-verification.json)：11 项资源测试通过，默认与外链构建通过；双端口、页面子目录下执行 `--with-media` 的 35 项检查全部通过，三套模型和运行文件均从资源端口加载，浏览器无页面或控制台错误。另通过默认同源冒烟、外链开发服务冒烟，以及 HTTPS 页面拒绝 HTTP 资源的验证。这些结果证明本地跨域交付成立，不代表实际七牛云域名已验收。
 
 真实浏览器验证使用独立安装的 Playwright、Pillow 和 Chromium；`--with-media` 另需 FFmpeg。脚本不启动或重启任何已有服务，默认把报告和下载结果写到 `/tmp`。先启动普通静态文件服务，再在另一终端执行：
 

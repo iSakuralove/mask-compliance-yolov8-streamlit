@@ -7,6 +7,9 @@ export function staticUrl(path: string): string {
   if (!['https:', 'http:'].includes(url.protocol)) {
     throw new InferenceError('静态资源地址必须使用 HTTP 或 HTTPS。', 'invalid_asset_url')
   }
+  if (window.location.protocol === 'https:' && url.protocol === 'http:') {
+    throw new InferenceError('HTTPS 页面需要 HTTPS 资源地址，请更换模型和运行时的资源域名。', 'insecure_asset_url')
+  }
   return url.href
 }
 

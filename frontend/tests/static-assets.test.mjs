@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
-import { createStaticAssets } from '../static-assets.ts'
+import { createStaticAssets, createStaticDeployment } from '../static-assets.ts'
 
 const LEGACY = 'Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit'
 const SAMPLE_FILES = [
@@ -102,4 +102,72 @@ test('缺少必需运行文件时停止构建', t => {
   const { root } = fixture(t)
   rmSync(join(root, 'frontend/node_modules/onnxruntime-web/dist', RUNTIME_FILES[0]))
   assert.throws(() => createStaticAssets(root), /ENOENT/)
+})
+
+test('外链交付保留示例同源地址，模型和运行时全部进入上传清单', t => {
+  const { root, profile } = fixture(t)
+  const deployment = createStaticDeployment(root, 'https://assets.example.com/mask-assets')
+  const data = catalog(deployment.siteAssets)
+  const manifest = JSON.parse(deployment.uploadManifest.source)
+  assert.equal(manifest.asset_base_url, 'https://assets.example.com/mask-assets/')
+  assert.equal(data.models[0].sha256, profile.sha256)
+  assert.ok(data.models[0].weights_url.startsWith(manifest.asset_base_url + 'models/'))
+  assert.ok(!deployment.siteAssets.some(asset => /\.(onnx|wasm|mjs)$/.test(asset.fileName)))
+  assert.ok(data.samples.every(sample => deployment.siteAssets.some(asset => asset.fileName === sample.image_url)))
+  assert.equal(manifest.files.length, RUNTIME_FILES.length + 1)
+  for (const file of manifest.files) {
+    const asset = deployment.externalAssets.find(item => item.fileName === file.file_name)
+    assert.ok(asset)
+    assert.equal(file.url, new URL(file.file_name, manifest.asset_base_url).href)
+    assert.equal(file.key, 'mask-assets/' + file.file_name)
+    assert.equal(file.size_bytes, asset.source.length)
+    assert.equal(file.sha256, createHash('sha256').update(asset.source).digest('hex'))
+    assert.equal(file.content_type, asset.contentType)
+    assert.equal(file.cache_control, 'public, max-age=31536000, immutable')
+  }
+  assert.equal(manifest.total_size_bytes, deployment.externalAssets.reduce((sum, asset) => sum + asset.source.length, 0))
+  const runtimeUrls = manifest.files.filter(file => /\.mjs$|\.wasm$/.test(file.key)).map(file => file.url)
+  assert.ok(runtimeUrls.every(url => url.startsWith(deployment.runtimeBaseUrl)))
+})
+
+test('运行时任意文件升级后整组换目录，模型和示例 URL 保持稳定', t => {
+  const { root, write } = fixture(t)
+  const base = 'https://assets.example.com/prefix/'
+  const previous = createStaticDeployment(root, base)
+  assert.equal(createStaticDeployment(root, base).runtimeBaseUrl, previous.runtimeBaseUrl)
+  write(`frontend/node_modules/onnxruntime-web/dist/${RUNTIME_FILES[1]}`, 'upgraded runtime')
+  const updated = createStaticDeployment(root, base)
+  assert.notEqual(updated.runtimeBaseUrl, previous.runtimeBaseUrl)
+  assert.deepEqual(catalog(updated.siteAssets), catalog(previous.siteAssets))
+  assert.ok(updated.externalAssets.filter(asset => asset.fileName.startsWith('ort-runtime/'))
+    .every(asset => new URL(asset.fileName, base).href.startsWith(updated.runtimeBaseUrl)))
+})
+
+test('未设置外链时保持完整同源交付，HTTP 测试域名可生成测试产物', t => {
+  const { root } = fixture(t)
+  const local = createStaticDeployment(root)
+  assert.deepEqual(local.siteAssets, createStaticAssets(root))
+  assert.equal(local.runtimeBaseUrl, 'ort-runtime/')
+  assert.equal(local.uploadManifest, null)
+  assert.equal(local.externalAssets.length, 0)
+  const http = createStaticDeployment(root, ' http://127.0.0.1:4181/test-assets/ ')
+  assert.ok(catalog(http.siteAssets).models[0].weights_url.startsWith('http://127.0.0.1:4181/test-assets/models/'))
+})
+
+test('拒绝相对、非 HTTP、含凭据、查询或片段的外链配置', t => {
+  const { root } = fixture(t)
+  for (const base of ['assets/', '//example.com/', 'ftp://example.com/', 'https://user@example.com/',
+    'https://example.com/?token=secret', 'https://example.com/#prefix']) {
+    assert.throws(() => createStaticDeployment(root, base), /VITE_ASSET_BASE_URL/)
+  }
+})
+
+test('外链构建也拒绝指纹不符的本地模型和缺失的运行文件', t => {
+  const { root, weightsPath } = fixture(t)
+  const original = readFileSync(weightsPath)
+  writeFileSync(weightsPath, 'corrupted external model')
+  assert.throws(() => createStaticDeployment(root, 'https://assets.example.com/'), /SHA-256 与目录不一致/)
+  writeFileSync(weightsPath, original)
+  rmSync(join(root, 'frontend/node_modules/onnxruntime-web/dist', RUNTIME_FILES[0]))
+  assert.throws(() => createStaticDeployment(root, 'https://assets.example.com/'), /ENOENT/)
 })

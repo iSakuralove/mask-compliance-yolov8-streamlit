@@ -28,9 +28,10 @@ jobs:
   sync:
     name: Push repository to Gitee
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -110,6 +111,13 @@ jobs:
             git remote add gitee "${GITEE_REPO_URL}"
           fi
 
+          GIT_HTTP_ARGS=(
+            -c http.version=HTTP/1.1
+            -c http.postBuffer=524288000
+            -c http.lowSpeedLimit=1024
+            -c http.lowSpeedTime=60
+          )
+
           FORCE_ARGS=()
           if [[ "${EVENT_NAME}" == "workflow_dispatch" && "${FORCE_PUSH}" == "true" ]]; then
             FORCE_ARGS+=(--force)
@@ -118,10 +126,10 @@ jobs:
           if [[ "${EVENT_NAME}" == "workflow_dispatch" && "${SYNC_ALL}" != "false" ]]; then
             git fetch origin --prune --tags
             git symbolic-ref -d refs/remotes/origin/HEAD 2>/dev/null || true
-            git push "${FORCE_ARGS[@]}" gitee "refs/remotes/origin/*:refs/heads/*"
-            git push "${FORCE_ARGS[@]}" gitee --tags
+            git "${GIT_HTTP_ARGS[@]}" push --progress "${FORCE_ARGS[@]}" gitee "refs/remotes/origin/*:refs/heads/*"
+            git "${GIT_HTTP_ARGS[@]}" push --progress "${FORCE_ARGS[@]}" gitee --tags
           elif [[ "${REF_TYPE}" == "tag" ]]; then
-            git push "${FORCE_ARGS[@]}" gitee "refs/tags/${REF_NAME}:refs/tags/${REF_NAME}"
+            git "${GIT_HTTP_ARGS[@]}" push --progress "${FORCE_ARGS[@]}" gitee "refs/tags/${REF_NAME}:refs/tags/${REF_NAME}"
           else
-            git push "${FORCE_ARGS[@]}" gitee "HEAD:refs/heads/${REF_NAME}"
+            git "${GIT_HTTP_ARGS[@]}" push --progress "${FORCE_ARGS[@]}" gitee "HEAD:refs/heads/${REF_NAME}"
           fi

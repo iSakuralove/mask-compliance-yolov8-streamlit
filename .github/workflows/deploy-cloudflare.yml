@@ -28,7 +28,30 @@ jobs:
       - name: Checkout main
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          lfs: true
           persist-credentials: false
+
+      - name: Restore and verify Git LFS model files
+        shell: bash
+        run: |
+          set -euo pipefail
+          git lfs pull
+          node --input-type=module <<'NODE'
+          import { createHash } from 'node:crypto'
+          import { readFileSync, statSync } from 'node:fs'
+          import { resolve } from 'node:path'
+
+          const catalog = JSON.parse(readFileSync('config/model_catalog.json', 'utf8'))
+          for (const model of catalog.models) {
+            const path = resolve('config', model.weights_path)
+            const source = readFileSync(path)
+            const digest = createHash('sha256').update(source).digest('hex')
+            if (digest !== model.sha256) {
+              throw new Error(`模型文件 SHA-256 不一致：${path}`)
+            }
+            console.log(`${model.id}: ${statSync(path).size} bytes, ${digest}`)
+          }
+          NODE
 
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0

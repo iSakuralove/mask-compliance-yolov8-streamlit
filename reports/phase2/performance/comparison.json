@@ -1,0 +1,63 @@
+{
+  "execution_date": "2026-12-23",
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "model": "yolov8s_unified_3cls_best.pt",
+  "input": "1280x720 local WebM, 30 fps; JPEG quality 0.9; model 640x640; batch 1",
+  "before": {
+    "base_url": "http://127.0.0.1:8000",
+    "browser": "149.0.7827.55",
+    "scope": "headless Chromium, fixed 1280px/30fps local WebM, first 2 completed frames excluded",
+    "frames": 41,
+    "observed_seconds": 8.11919999998808,
+    "completed_fps": 4.926593753086355,
+    "median_inference_ms": 13.160448026610538,
+    "median_processing_ms": {
+      "decode": 5.124654009705409,
+      "predict": 30.641240009572357,
+      "render": 2.315935998922214,
+      "encode": 22.671749989967793,
+      "total": 61.32017899653874,
+      "request_total": 61.58119300380349
+    },
+    "median_response_bytes": 1182670,
+    "images_returned": true,
+    "page_errors": []
+  },
+  "after": {
+    "base_url": "http://127.0.0.1:8001",
+    "browser": "149.0.7827.55",
+    "scope": "headless Chromium, fixed 1280px/30fps local WebM, first 2 completed frames excluded",
+    "frames": 170,
+    "observed_seconds": 8.04690000000596,
+    "completed_fps": 21.00187649900891,
+    "median_inference_ms": 12.369335498078726,
+    "median_processing_ms": {
+      "decode": 6.284338494879194,
+      "predict": 31.04569848801475,
+      "render": 0.0,
+      "encode": 0.0,
+      "total": 37.419431493617594,
+      "request_total": 37.88103850092739,
+      "queue_and_dispatch": 0.48845753190107644
+    },
+    "median_response_bytes": 1085.0,
+    "images_returned": false,
+    "page_errors": []
+  },
+  "fps_speedup": 4.26296089176257,
+  "response_reduction_fraction": 0.9990825843219157,
+  "validation": {
+    "python_tests": 111,
+    "api_checks": 15,
+    "ui_checks": 18,
+    "frame_checks": 5,
+    "ruff": "passed",
+    "typescript_vite_build": "passed",
+    "git_diff_check": "passed"
+  },
+  "limitations": [
+    "No physical camera",
+    "Short paired benchmark; 45-second loop reported separately",
+    "JSON byte size before WebSocket compression; not on-wire bytes"
+  ]
+}

@@ -35,12 +35,15 @@ def _load_font(path: str, size: int) -> ImageFont.FreeTypeFont:
 
 class AnnotationRenderer:
     def __init__(self, font_path: str | Path | None = None):
+        font_path = font_path or os.environ.get("MASK_FONT_PATH")
         windows_fonts = Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts"
         candidates = [Path(font_path)] if font_path is not None else [
             windows_fonts / "msyhbd.ttc",
             windows_fonts / "msyh.ttc",
             windows_fonts / "simhei.ttf",
             Path("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"),
+            Path("/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc"),
+            Path.home() / ".local/share/fonts/NotoSansCJKsc-Regular.otf",
             Path("/usr/share/fonts/truetype/wqy/wqy-microhei.ttc"),
             Path("/System/Library/Fonts/PingFang.ttc"),
         ]

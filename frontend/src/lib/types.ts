@@ -62,7 +62,7 @@ export interface EncodedImage {
   filename: string
 }
 
-export interface Prediction {
+export interface FramePrediction {
   request_id: string
   model_id: string
   model_label: string
@@ -79,9 +79,14 @@ export interface Prediction {
   contract_id: string
   parameters: Thresholds & { input_size: number }
   processing_ms: Record<string, number>
+  client_elapsed_ms?: number
+  frame_id?: number
+  client_timing_ms?: { capture: number; queue: number; round_trip: number; render: number; total: number }
+}
+
+export interface Prediction extends FramePrediction {
   annotation: EncodedImage
   original: EncodedImage | null
-  client_elapsed_ms?: number
 }
 
 export interface Sample {

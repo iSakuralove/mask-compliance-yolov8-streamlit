@@ -1,4 +1,4 @@
-"""Check the running console in Edge with the real backend."""
+"""Check the running console in Chromium with the real backend."""
 from __future__ import annotations
 
 import argparse
@@ -202,12 +202,25 @@ def check_media(page: Page, base_url: str, video: Path, output: Path, record: di
     page.get_by_role("button", name="开始检测", exact=True).click()
     frame_count = page.locator(".live-controls .counting-note")
     expect(frame_count).to_contain_text(MULTIPLE_FRAMES, timeout=TIMEOUT)
-    expect(page.get_by_alt_text("最近完成帧的三分类检测标注")).to_be_visible()
+    expect(page.get_by_role("img", name="最近完成帧的三分类检测标注")).to_be_visible()
     check_media_controls(page)
     record["camera_stream"] = frame_count.inner_text()
     page.screenshot(path=output / "live-fake-device-result.png", animations="disabled")
     page.get_by_role("button", name="暂停检测", exact=True).click()
     expect(page.get_by_text("检测已暂停", exact=True)).to_be_visible()
+    frame_id = page.locator(".live-annotation").get_attribute("data-frame-id")
+    with page.expect_download() as png:
+        page.get_by_role("button", name="下载检测结果 PNG", exact=True).click()
+    with Image.open(png.value.path()) as downloaded:
+        assert downloaded.format == "PNG"
+        assert downloaded.size == tuple(page.locator(".live-annotation").evaluate("canvas => [canvas.width, canvas.height]"))
+    with page.expect_download() as json_download:
+        page.get_by_role("button", name="JSON", exact=True).click()
+    downloaded_json = json.loads(Path(json_download.value.path()).read_text(encoding="utf-8"))
+    assert str(downloaded_json["frame_id"]) == frame_id
+    assert "annotation" not in downloaded_json and "original" not in downloaded_json
+    assert downloaded_json["processing_ms"]["render"] == downloaded_json["processing_ms"]["encode"] == 0
+    record["checks"]["live_canvas_png_and_json_downloads_match_frame"] = True
     page.get_by_role("button", name="继续检测", exact=True).click()
     expect(frame_count).to_contain_text(MULTIPLE_FRAMES, timeout=TIMEOUT)
     page.get_by_role("button", name="停止检测", exact=True).click()
@@ -230,15 +243,16 @@ def check_media(page: Page, base_url: str, video: Path, output: Path, record: di
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base-url", default="http://127.0.0.1:5180")
+    parser.add_argument("--browser-channel", default=None, help="Optional installed browser channel, for example msedge")
     parser.add_argument("--verify-build", action="store_true", help="Check that the server delivers the local Vite build")
-    parser.add_argument("--with-media", action="store_true", help="Generate Edge camera and video fixtures with FFmpeg")
+    parser.add_argument("--with-media", action="store_true", help="Generate camera and video fixtures with FFmpeg")
     args = parser.parse_args()
     base_url = args.base_url.rstrip("/")
     origin = urlsplit(base_url).netloc
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     output = ROOT / "reports" / "phase2" / "ui" / timestamp
     output.mkdir(parents=True)
-    record = {"execution_type": "headless_edge_real_backend", "base_url": base_url, "viewports": [],
+    record = {"execution_type": "headless_chromium_real_backend", "base_url": base_url, "viewports": [],
               "checks": {}, "page_errors": [], "external_requests": [], "passed": False}
     direct_scripts: set[str] = set()
     injected_scripts: set[str] = set()
@@ -272,7 +286,7 @@ def main() -> None:
                 direct_document.content == (ROOT / "frontend" / "dist" / "index.html").read_bytes()
             )
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(channel="msedge", headless=True)
+            browser = playwright.chromium.launch(channel=args.browser_channel, headless=True)
             record["browser_version"] = browser.version
             page = new_page(browser, [])
             capture_pages(page, base_url, output, record["viewports"])
@@ -282,7 +296,7 @@ def main() -> None:
             if args.with_media:
                 with TemporaryDirectory(prefix="phase2-media-") as directory:
                     camera, video = make_media_fixtures(Path(directory))
-                    browser = playwright.chromium.launch(channel="msedge", headless=True, args=[
+                    browser = playwright.chromium.launch(channel=args.browser_channel, headless=True, args=[
                         "--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
                         f"--use-file-for-fake-video-capture={camera}",
                     ])

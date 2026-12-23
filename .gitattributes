@@ -1,0 +1,3 @@
+# 历史评估快照按原始字节校验，各平台统一使用 LF。
+backend/data/*.json text eol=lf
+backend/data/*.csv text eol=lf

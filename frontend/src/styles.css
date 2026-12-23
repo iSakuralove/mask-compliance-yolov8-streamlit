@@ -286,7 +286,8 @@ select { background: #fff; border: 1px solid var(--line); border-radius: 7px; co
 .media-controls-bottom p { color: var(--muted); font-size: 11px; }
 .media-controls-bottom .result-downloads { gap: 0; }
 .live-stage .media-viewport { flex: none; aspect-ratio: 16 / 9; }
-.live-annotation { position: absolute; inset: 0; }
+.live-annotation { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.live-annotation[hidden] { display: none; }
 .video-playback { margin-top: auto; background: var(--navy-surface); display: flex; align-items: center; gap: 20px; padding: 14px 16px; border-radius: 7px; font-size: 11px; color: #c4d3e8; }
 .video-playback button { display: flex; color: #c4d3e8; background: transparent; }
 .video-playback input { appearance: none; flex: 1; min-width: 50px; accent-color: var(--blue); background: #40526c; height: 4px; border-radius: 3px; }

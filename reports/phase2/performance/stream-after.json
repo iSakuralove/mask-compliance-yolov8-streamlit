@@ -1,0 +1,3979 @@
+{
+  "base_url": "http://127.0.0.1:8001",
+  "browser": "149.0.7827.55",
+  "scope": "headless Chromium, fixed 1280px/30fps local WebM, first 2 completed frames excluded",
+  "frames": 170,
+  "observed_seconds": 8.04690000000596,
+  "completed_fps": 21.00187649900891,
+  "median_inference_ms": 12.369335498078726,
+  "median_processing_ms": {
+    "decode": 6.284338494879194,
+    "predict": 31.04569848801475,
+    "render": 0.0,
+    "encode": 0.0,
+    "total": 37.419431493617594,
+    "request_total": 37.88103850092739,
+    "queue_and_dispatch": 0.48845753190107644
+  },
+  "median_response_bytes": 1085.0,
+  "images_returned": false,
+  "page_errors": [],
+  "samples": [
+    {
+      "at": 926.5,
+      "frame_id": 0,
+      "inference": 97.22778500872664,
+      "processing": {
+        "decode": 29.434755007969216,
+        "predict": 145.73896399815567,
+        "render": 0,
+        "encode": 0,
+        "total": 175.17371900612488,
+        "request_total": 175.93965600826778,
+        "queue_and_dispatch": 0.7659370021428913
+      },
+      "response_bytes": 1088,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1062,
+      "frame_id": 1,
+      "inference": 14.954115002183244,
+      "processing": {
+        "decode": 21.403008984634653,
+        "predict": 49.3000190181192,
+        "render": 0,
+        "encode": 0,
+        "total": 70.70302800275385,
+        "request_total": 110.08292398764752,
+        "queue_and_dispatch": 39.379895984893665
+      },
+      "response_bytes": 1082,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1117.5999999940395,
+      "frame_id": 2,
+      "inference": 14.054425002541393,
+      "processing": {
+        "decode": 6.451640016166493,
+        "predict": 36.0436619957909,
+        "render": 0,
+        "encode": 0,
+        "total": 42.49530201195739,
+        "request_total": 43.152514001121745,
+        "queue_and_dispatch": 0.6572119891643524
+      },
+      "response_bytes": 1077,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1172.2999999821186,
+      "frame_id": 3,
+      "inference": 14.053563994821161,
+      "processing": {
+        "decode": 6.751957000233233,
+        "predict": 32.25310999550857,
+        "render": 0,
+        "encode": 0,
+        "total": 39.0050669957418,
+        "request_total": 39.50769698712975,
+        "queue_and_dispatch": 0.5026299913879484
+      },
+      "response_bytes": 1077,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1226.2999999821186,
+      "frame_id": 4,
+      "inference": 15.569907991448417,
+      "processing": {
+        "decode": 6.657738995272666,
+        "predict": 34.23568600555882,
+        "render": 0,
+        "encode": 0,
+        "total": 40.893425000831485,
+        "request_total": 41.991009027697146,
+        "queue_and_dispatch": 1.0975840268656611
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1272.699999988079,
+      "frame_id": 5,
+      "inference": 13.655381015269086,
+      "processing": {
+        "decode": 5.607555009191856,
+        "predict": 34.97024398529902,
+        "render": 0,
+        "encode": 0,
+        "total": 40.57779899449088,
+        "request_total": 40.99905499606393,
+        "queue_and_dispatch": 0.421256001573056
+      },
+      "response_bytes": 1082,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1322.699999988079,
+      "frame_id": 6,
+      "inference": 14.506679988699034,
+      "processing": {
+        "decode": 7.425299001624808,
+        "predict": 33.44840899808332,
+        "render": 0,
+        "encode": 0,
+        "total": 40.87370799970813,
+        "request_total": 41.42832598881796,
+        "queue_and_dispatch": 0.5546179891098291
+      },
+      "response_bytes": 1083,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1368.5999999940395,
+      "frame_id": 7,
+      "inference": 13.490650017047301,
+      "processing": {
+        "decode": 6.199683004524559,
+        "predict": 33.25190700707026,
+        "render": 0,
+        "encode": 0,
+        "total": 39.45159001159482,
+        "request_total": 39.90452698781155,
+        "queue_and_dispatch": 0.45293697621673346
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1418.9000000059605,
+      "frame_id": 8,
+      "inference": 12.659820000408217,
+      "processing": {
+        "decode": 6.454745976952836,
+        "predict": 35.03013699082658,
+        "render": 0,
+        "encode": 0,
+        "total": 41.48488296777941,
+        "request_total": 42.0418249850627,
+        "queue_and_dispatch": 0.5569420172832906
+      },
+      "response_bytes": 1075,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1486.199999988079,
+      "frame_id": 9,
+      "inference": 13.91823700396344,
+      "processing": {
+        "decode": 6.1738049844279885,
+        "predict": 35.9165420231875,
+        "render": 0,
+        "encode": 0,
+        "total": 42.09034700761549,
+        "request_total": 42.71043898188509,
+        "queue_and_dispatch": 0.6200919742695987
+      },
+      "response_bytes": 1080,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1545.2999999821186,
+      "frame_id": 10,
+      "inference": 13.790866010822356,
+      "processing": {
+        "decode": 7.419839006615803,
+        "predict": 33.703761000651866,
+        "render": 0,
+        "encode": 0,
+        "total": 41.12360000726767,
+        "request_total": 41.66729701682925,
+        "queue_and_dispatch": 0.5436970095615834
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1607.5,
+      "frame_id": 11,
+      "inference": 15.276994003215805,
+      "processing": {
+        "decode": 8.392646996071562,
+        "predict": 36.41591500490904,
+        "render": 0,
+        "encode": 0,
+        "total": 44.8085620009806,
+        "request_total": 45.597193005960435,
+        "queue_and_dispatch": 0.788631004979834
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1660.5999999940395,
+      "frame_id": 12,
+      "inference": 17.52772700274363,
+      "processing": {
+        "decode": 6.62176200421527,
+        "predict": 38.02933401311748,
+        "render": 0,
+        "encode": 0,
+        "total": 44.65109601733275,
+        "request_total": 45.20762598258443,
+        "queue_and_dispatch": 0.5565299652516842
+      },
+      "response_bytes": 1082,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1719.5,
+      "frame_id": 13,
+      "inference": 15.164462005486712,
+      "processing": {
+        "decode": 5.96775600570254,
+        "predict": 40.03940100665204,
+        "render": 0,
+        "encode": 0,
+        "total": 46.00715701235458,
+        "request_total": 46.50423600105569,
+        "queue_and_dispatch": 0.4970789887011051
+      },
+      "response_bytes": 1082,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1793.2999999821186,
+      "frame_id": 14,
+      "inference": 15.31711098505184,
+      "processing": {
+        "decode": 9.180085005937144,
+        "predict": 37.647132005076855,
+        "render": 0,
+        "encode": 0,
+        "total": 46.827217011014,
+        "request_total": 47.48734401073307,
+        "queue_and_dispatch": 0.6601269997190684
+      },
+      "response_bytes": 1079,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1850.5,
+      "frame_id": 15,
+      "inference": 15.285321016563103,
+      "processing": {
+        "decode": 5.831518006743863,
+        "predict": 37.73921600077301,
+        "render": 0,
+        "encode": 0,
+        "total": 43.570734007516876,
+        "request_total": 44.094714015955105,
+        "queue_and_dispatch": 0.5239800084382296
+      },
+      "response_bytes": 1074,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1908.0999999940395,
+      "frame_id": 16,
+      "inference": 13.742586015723646,
+      "processing": {
+        "decode": 8.595281018642709,
+        "predict": 35.47394499764778,
+        "render": 0,
+        "encode": 0,
+        "total": 44.069226016290486,
+        "request_total": 44.56999199464917,
+        "queue_and_dispatch": 0.500765978358686
+      },
+      "response_bytes": 1083,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1963.5999999940395,
+      "frame_id": 17,
+      "inference": 15.453419007826596,
+      "processing": {
+        "decode": 9.245458990335464,
+        "predict": 38.79266601870768,
+        "render": 0,
+        "encode": 0,
+        "total": 48.03812500904314,
+        "request_total": 48.54167700977996,
+        "queue_and_dispatch": 0.5035520007368177
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2021.4000000059605,
+      "frame_id": 18,
+      "inference": 16.764855972724035,
+      "processing": {
+        "decode": 7.544624008005485,
+        "predict": 41.29882200504653,
+        "render": 0,
+        "encode": 0,
+        "total": 48.84344601305202,
+        "request_total": 50.339632987743244,
+        "queue_and_dispatch": 1.496186974691227
+      },
+      "response_bytes": 1080,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2085.0999999940395,
+      "frame_id": 19,
+      "inference": 14.79371200548485,
+      "processing": {
+        "decode": 6.280175992287695,
+        "predict": 38.30994400777854,
+        "render": 0,
+        "encode": 0,
+        "total": 44.590120000066236,
+        "request_total": 45.19530400284566,
+        "queue_and_dispatch": 0.6051840027794242
+      },
+      "response_bytes": 1081,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2142.9000000059605,
+      "frame_id": 20,
+      "inference": 15.133954002521932,
+      "processing": {
+        "decode": 7.044600002700463,
+        "predict": 35.30081899953075,
+        "render": 0,
+        "encode": 0,
+        "total": 42.34541900223121,
+        "request_total": 43.518045014934614,
+        "queue_and_dispatch": 1.1726260127034038
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2199.9000000059605,
+      "frame_id": 21,
+      "inference": 16.31041700602509,
+      "processing": {
+        "decode": 6.19085700600408,
+        "predict": 35.18307599006221,
+        "render": 0,
+        "encode": 0,
+        "total": 41.37393299606629,
+        "request_total": 41.87899699900299,
+        "queue_and_dispatch": 0.505064002936706
+      },
+      "response_bytes": 1080,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2245.5999999940395,
+      "frame_id": 22,
+      "inference": 12.67757301684469,
+      "processing": {
+        "decode": 4.4681819854304194,
+        "predict": 33.34359999280423,
+        "render": 0,
+        "encode": 0,
+        "total": 37.81178197823465,
+        "request_total": 39.811541995732114,
+        "queue_and_dispatch": 1.999760017497465
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2295,
+      "frame_id": 23,
+      "inference": 13.77675001276657,
+      "processing": {
+        "decode": 5.5888099886942655,
+        "predict": 32.21107099670917,
+        "render": 0,
+        "encode": 0,
+        "total": 37.79988098540343,
+        "request_total": 38.310534990159795,
+        "queue_and_dispatch": 0.5106540047563612
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2339.0999999940395,
+      "frame_id": 24,
+      "inference": 13.287384994328022,
+      "processing": {
+        "decode": 5.625568999676034,
+        "predict": 31.783231999725103,
+        "render": 0,
+        "encode": 0,
+        "total": 37.40880099940114,
+        "request_total": 37.8385029907804,
+        "queue_and_dispatch": 0.429701991379261
+      },
+      "response_bytes": 1083,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2388.4000000059605,
+      "frame_id": 25,
+      "inference": 13.444822980090976,
+      "processing": {
+        "decode": 7.708143995841965,
+        "predict": 31.48830498685129,
+        "render": 0,
+        "encode": 0,
+        "total": 39.196448982693255,
+        "request_total": 39.684000017587095,
+        "queue_and_dispatch": 0.48755103489384055
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2432.0999999940395,
+      "frame_id": 26,
+      "inference": 13.18055298179388,
+      "processing": {
+        "decode": 6.22015300905332,
+        "predict": 31.532197986962274,
+        "render": 0,
+        "encode": 0,
+        "total": 37.75235099601559,
+        "request_total": 38.204875017981976,
+        "queue_and_dispatch": 0.45252402196638286
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2474.5,
+      "frame_id": 27,
+      "inference": 13.928336993558332,
+      "processing": {
+        "decode": 5.300193995935842,
+        "predict": 31.604274990968406,
+        "render": 0,
+        "encode": 0,
+        "total": 36.90446898690425,
+        "request_total": 37.29141899384558,
+        "queue_and_dispatch": 0.3869500069413334
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2522.5,
+      "frame_id": 28,
+      "inference": 14.120489999186248,
+      "processing": {
+        "decode": 6.602355017093942,
+        "predict": 32.19637298025191,
+        "render": 0,
+        "encode": 0,
+        "total": 38.79872799734585,
+        "request_total": 39.329020015429705,
+        "queue_and_dispatch": 0.5302920180838555
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2567.4000000059605,
+      "frame_id": 29,
+      "inference": 12.459140009013936,
+      "processing": {
+        "decode": 7.634775014594197,
+        "predict": 30.974914989201352,
+        "render": 0,
+        "encode": 0,
+        "total": 38.60969000379555,
+        "request_total": 39.431343000615016,
+        "queue_and_dispatch": 0.8216529968194664
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2610,
+      "frame_id": 30,
+      "inference": 12.39180300035514,
+      "processing": {
+        "decode": 5.789057991933078,
+        "predict": 30.66679200856015,
+        "render": 0,
+        "encode": 0,
+        "total": 36.45585000049323,
+        "request_total": 36.953861999791116,
+        "queue_and_dispatch": 0.4980119992978871
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2672.0999999940395,
+      "frame_id": 31,
+      "inference": 14.579006005078554,
+      "processing": {
+        "decode": 10.026254021795467,
+        "predict": 38.58380200108513,
+        "render": 0,
+        "encode": 0,
+        "total": 48.6100560228806,
+        "request_total": 49.19245600467548,
+        "queue_and_dispatch": 0.5823999817948788
+      },
+      "response_bytes": 1083,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2724.2999999821186,
+      "frame_id": 32,
+      "inference": 12.582733994349837,
+      "processing": {
+        "decode": 10.265045013511553,
+        "predict": 33.54269699775614,
+        "render": 0,
+        "encode": 0,
+        "total": 43.80774201126769,
+        "request_total": 44.43991600419395,
+        "queue_and_dispatch": 0.6321739929262549
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2774.199999988079,
+      "frame_id": 33,
+      "inference": 14.044255978660658,
+      "processing": {
+        "decode": 7.978233974426985,
+        "predict": 35.17901900340803,
+        "render": 0,
+        "encode": 0,
+        "total": 43.157252977835014,
+        "request_total": 43.68662301567383,
+        "queue_and_dispatch": 0.5293700378388166
+      },
+      "response_bytes": 1082,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2827.199999988079,
+      "frame_id": 34,
+      "inference": 12.856571993324906,
+      "processing": {
+        "decode": 6.015204999130219,
+        "predict": 34.45197400287725,
+        "render": 0,
+        "encode": 0,
+        "total": 40.46717900200747,
+        "request_total": 40.98419699585065,
+        "queue_and_dispatch": 0.5170179938431829
+      },
+      "response_bytes": 1082,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2876.7999999821186,
+      "frame_id": 35,
+      "inference": 13.079192984150723,
+      "processing": {
+        "decode": 6.915295991348103,
+        "predict": 32.55955898202956,
+        "render": 0,
+        "encode": 0,
+        "total": 39.47485497337766,
+        "request_total": 40.27869398123585,
+        "queue_and_dispatch": 0.803839007858187
+      },
+      "response_bytes": 1080,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2933.199999988079,
+      "frame_id": 36,
+      "inference": 11.310078989481553,
+      "processing": {
+        "decode": 7.137515989597887,
+        "predict": 32.0272030076012,
+        "render": 0,
+        "encode": 0,
+        "total": 39.16471899719909,
+        "request_total": 39.7617669950705,
+        "queue_and_dispatch": 0.5970479978714138
+      },
+      "response_bytes": 1078,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2984.2999999821186,
+      "frame_id": 37,
+      "inference": 10.553931002505124,
+      "processing": {
+        "decode": 8.298168977489695,
+        "predict": 32.92964800493792,
+        "render": 0,
+        "encode": 0,
+        "total": 41.22781698242761,
+        "request_total": 41.7862219910603,
+        "queue_and_dispatch": 0.5584050086326897
+      },
+      "response_bytes": 1080,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3040.0999999940395,
+      "frame_id": 38,
+      "inference": 11.439354013418779,
+      "processing": {
+        "decode": 7.58525199489668,
+        "predict": 31.440254009794444,
+        "render": 0,
+        "encode": 0,
+        "total": 39.025506004691124,
+        "request_total": 40.41777702514082,
+        "queue_and_dispatch": 1.392271020449698
+      },
+      "response_bytes": 1080,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3093.9000000059605,
+      "frame_id": 39,
+      "inference": 11.53163900016807,
+      "processing": {
+        "decode": 9.489479998592287,
+        "predict": 32.94017800362781,
+        "render": 0,
+        "encode": 0,
+        "total": 42.429658002220094,
+        "request_total": 43.22872799821198,
+        "queue_and_dispatch": 0.7990699959918857
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3142.5999999940395,
+      "frame_id": 40,
+      "inference": 12.079423002433032,
+      "processing": {
+        "decode": 5.364917014958337,
+        "predict": 32.69130800617859,
+        "render": 0,
+        "encode": 0,
+        "total": 38.056225021136925,
+        "request_total": 39.17735299910419,
+        "queue_and_dispatch": 1.1211279779672623
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3190.9000000059605,
+      "frame_id": 41,
+      "inference": 11.399267998058349,
+      "processing": {
+        "decode": 6.830295023974031,
+        "predict": 32.87442401051521,
+        "render": 0,
+        "encode": 0,
+        "total": 39.704719034489244,
+        "request_total": 40.18189100315794,
+        "queue_and_dispatch": 0.47717196866869926
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3242.5,
+      "frame_id": 42,
+      "inference": 13.521216984372586,
+      "processing": {
+        "decode": 8.631167991552502,
+        "predict": 34.96806899784133,
+        "render": 0,
+        "encode": 0,
+        "total": 43.59923698939383,
+        "request_total": 44.482897996203974,
+        "queue_and_dispatch": 0.8836610068101436
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3295.9000000059605,
+      "frame_id": 43,
+      "inference": 10.67631199839525,
+      "processing": {
+        "decode": 6.4678700000513345,
+        "predict": 31.055336992722005,
+        "render": 0,
+        "encode": 0,
+        "total": 37.52320699277334,
+        "request_total": 38.100328005384654,
+        "queue_and_dispatch": 0.5771210126113147
+      },
+      "response_bytes": 1088,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3342.7999999821186,
+      "frame_id": 44,
+      "inference": 13.173370010918006,
+      "processing": {
+        "decode": 6.56732902280055,
+        "predict": 33.5565629939083,
+        "render": 0,
+        "encode": 0,
+        "total": 40.12389201670885,
+        "request_total": 40.556879015639424,
+        "queue_and_dispatch": 0.43298699893057346
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3390,
+      "frame_id": 45,
+      "inference": 13.54082499165088,
+      "processing": {
+        "decode": 6.021217006491497,
+        "predict": 34.11801301990636,
+        "render": 0,
+        "encode": 0,
+        "total": 40.139230026397854,
+        "request_total": 40.67212701193057,
+        "queue_and_dispatch": 0.5328969855327159
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3439.0999999940395,
+      "frame_id": 46,
+      "inference": 13.521196990041062,
+      "processing": {
+        "decode": 7.06337601877749,
+        "predict": 32.657745003234595,
+        "render": 0,
+        "encode": 0,
+        "total": 39.721121022012085,
+        "request_total": 40.28584700427018,
+        "queue_and_dispatch": 0.5647259822580963
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3491.4000000059605,
+      "frame_id": 47,
+      "inference": 13.447018020087853,
+      "processing": {
+        "decode": 7.774319004965946,
+        "predict": 34.11267400952056,
+        "render": 0,
+        "encode": 0,
+        "total": 41.88699301448651,
+        "request_total": 42.448143009096384,
+        "queue_and_dispatch": 0.5611499946098775
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3538.5,
+      "frame_id": 48,
+      "inference": 11.679026007186621,
+      "processing": {
+        "decode": 6.711400987114757,
+        "predict": 32.57049000239931,
+        "render": 0,
+        "encode": 0,
+        "total": 39.28189098951407,
+        "request_total": 39.82473601354286,
+        "queue_and_dispatch": 0.542845024028793
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3594.2999999821186,
+      "frame_id": 49,
+      "inference": 13.150437007425353,
+      "processing": {
+        "decode": 7.545425993157551,
+        "predict": 34.775515989167616,
+        "render": 0,
+        "encode": 0,
+        "total": 42.32094198232517,
+        "request_total": 42.76933998335153,
+        "queue_and_dispatch": 0.4483980010263622
+      },
+      "response_bytes": 1088,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3645.5999999940395,
+      "frame_id": 50,
+      "inference": 11.755190993426368,
+      "processing": {
+        "decode": 6.147526000859216,
+        "predict": 34.99249598826282,
+        "render": 0,
+        "encode": 0,
+        "total": 41.14002198912203,
+        "request_total": 41.72055798699148,
+        "queue_and_dispatch": 0.5805359978694469
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3710.5,
+      "frame_id": 51,
+      "inference": 14.066086994716898,
+      "processing": {
+        "decode": 10.53565600886941,
+        "predict": 37.93107799720019,
+        "render": 0,
+        "encode": 0,
+        "total": 48.4667340060696,
+        "request_total": 49.04963599983603,
+        "queue_and_dispatch": 0.582901993766427
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3772.5999999940395,
+      "frame_id": 52,
+      "inference": 12.226500984979793,
+      "processing": {
+        "decode": 9.234498022124171,
+        "predict": 31.66237400728278,
+        "render": 0,
+        "encode": 0,
+        "total": 40.89687202940695,
+        "request_total": 41.432263009482995,
+        "queue_and_dispatch": 0.5353909800760448
+      },
+      "response_bytes": 1088,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3824.0999999940395,
+      "frame_id": 53,
+      "inference": 11.74889798858203,
+      "processing": {
+        "decode": 8.789516985416412,
+        "predict": 32.40359399933368,
+        "render": 0,
+        "encode": 0,
+        "total": 41.19311098475009,
+        "request_total": 42.53194201737642,
+        "queue_and_dispatch": 1.3388310326263309
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3870.9000000059605,
+      "frame_id": 54,
+      "inference": 11.465463001513854,
+      "processing": {
+        "decode": 8.292178012197837,
+        "predict": 32.33516501495615,
+        "render": 0,
+        "encode": 0,
+        "total": 40.627343027153984,
+        "request_total": 41.14233501604758,
+        "queue_and_dispatch": 0.5149919888935983
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3917.5,
+      "frame_id": 55,
+      "inference": 11.22449798276648,
+      "processing": {
+        "decode": 6.943218992091715,
+        "predict": 31.458860001293942,
+        "render": 0,
+        "encode": 0,
+        "total": 38.40207899338566,
+        "request_total": 38.872626988450065,
+        "queue_and_dispatch": 0.4705479950644076
+      },
+      "response_bytes": 1088,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3969.5999999940395,
+      "frame_id": 56,
+      "inference": 11.274903983576223,
+      "processing": {
+        "decode": 5.609048006590456,
+        "predict": 32.32651902362704,
+        "render": 0,
+        "encode": 0,
+        "total": 37.9355670302175,
+        "request_total": 38.438897987362,
+        "queue_and_dispatch": 0.5033309571444988
+      },
+      "response_bytes": 1080,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4019.0999999940395,
+      "frame_id": 57,
+      "inference": 10.89915301417932,
+      "processing": {
+        "decode": 8.254285989096388,
+        "predict": 32.73749499931,
+        "render": 0,
+        "encode": 0,
+        "total": 40.99178098840639,
+        "request_total": 41.58367999480106,
+        "queue_and_dispatch": 0.5918990063946694
+      },
+      "response_bytes": 1082,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4074.699999988079,
+      "frame_id": 58,
+      "inference": 11.31091100978665,
+      "processing": {
+        "decode": 6.691563001368195,
+        "predict": 32.06368300016038,
+        "render": 0,
+        "encode": 0,
+        "total": 38.755246001528576,
+        "request_total": 39.20476499479264,
+        "queue_and_dispatch": 0.4495189932640642
+      },
+      "response_bytes": 1082,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4124.199999988079,
+      "frame_id": 59,
+      "inference": 11.704805016051978,
+      "processing": {
+        "decode": 7.102909992681816,
+        "predict": 31.797539006220177,
+        "render": 0,
+        "encode": 0,
+        "total": 38.90044899890199,
+        "request_total": 39.427885989425704,
+        "queue_and_dispatch": 0.5274369905237108
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4171.799999982119,
+      "frame_id": 60,
+      "inference": 11.437459994340315,
+      "processing": {
+        "decode": 7.997891982086003,
+        "predict": 32.14600798673928,
+        "render": 0,
+        "encode": 0,
+        "total": 40.14389996882528,
+        "request_total": 40.740377007750794,
+        "queue_and_dispatch": 0.5964770389255136
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4231.0999999940395,
+      "frame_id": 61,
+      "inference": 10.751244000857696,
+      "processing": {
+        "decode": 7.215724006528035,
+        "predict": 29.190724017098546,
+        "render": 0,
+        "encode": 0,
+        "total": 36.40644802362658,
+        "request_total": 36.827052012085915,
+        "queue_and_dispatch": 0.4206039884593338
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4273.699999988079,
+      "frame_id": 62,
+      "inference": 11.616328003583476,
+      "processing": {
+        "decode": 6.768649007426575,
+        "predict": 30.627969012130052,
+        "render": 0,
+        "encode": 0,
+        "total": 37.39661801955663,
+        "request_total": 37.842650985112414,
+        "queue_and_dispatch": 0.4460329655557871
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4323.0999999940395,
+      "frame_id": 63,
+      "inference": 12.603734008735046,
+      "processing": {
+        "decode": 6.692995986668393,
+        "predict": 31.566793011734262,
+        "render": 0,
+        "encode": 0,
+        "total": 38.259788998402655,
+        "request_total": 38.79387798951939,
+        "queue_and_dispatch": 0.5340889911167324
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4366.799999982119,
+      "frame_id": 64,
+      "inference": 11.761914007365704,
+      "processing": {
+        "decode": 7.1557310002390295,
+        "predict": 30.620445002568886,
+        "render": 0,
+        "encode": 0,
+        "total": 37.776176002807915,
+        "request_total": 38.24920899933204,
+        "queue_and_dispatch": 0.47303299652412534
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4411.299999982119,
+      "frame_id": 65,
+      "inference": 12.346867995802313,
+      "processing": {
+        "decode": 6.7260290088597685,
+        "predict": 30.88740899693221,
+        "render": 0,
+        "encode": 0,
+        "total": 37.61343800579198,
+        "request_total": 39.03271901072003,
+        "queue_and_dispatch": 1.4192810049280524
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4461.0999999940395,
+      "frame_id": 66,
+      "inference": 10.902058013016358,
+      "processing": {
+        "decode": 6.386345979990438,
+        "predict": 30.504536000080407,
+        "render": 0,
+        "encode": 0,
+        "total": 36.890881980070844,
+        "request_total": 37.399644003016874,
+        "queue_and_dispatch": 0.5087620229460299
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4506.0999999940395,
+      "frame_id": 67,
+      "inference": 12.477434996981174,
+      "processing": {
+        "decode": 4.988404980394989,
+        "predict": 31.896105996565893,
+        "render": 0,
+        "encode": 0,
+        "total": 36.88451097696088,
+        "request_total": 37.34288699342869,
+        "queue_and_dispatch": 0.4583760164678097
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4551,
+      "frame_id": 68,
+      "inference": 10.90216898592189,
+      "processing": {
+        "decode": 7.129620993509889,
+        "predict": 29.871170001570135,
+        "render": 0,
+        "encode": 0,
+        "total": 37.000790995080024,
+        "request_total": 37.57510500145145,
+        "queue_and_dispatch": 0.5743140063714236
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4600.699999988079,
+      "frame_id": 69,
+      "inference": 11.155917978612706,
+      "processing": {
+        "decode": 7.6216000015847385,
+        "predict": 30.320137972012162,
+        "render": 0,
+        "encode": 0,
+        "total": 37.9417379735969,
+        "request_total": 38.39475498534739,
+        "queue_and_dispatch": 0.4530170117504895
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4644.199999988079,
+      "frame_id": 70,
+      "inference": 11.123506992589682,
+      "processing": {
+        "decode": 5.25692300288938,
+        "predict": 31.317401997512206,
+        "render": 0,
+        "encode": 0,
+        "total": 36.574325000401586,
+        "request_total": 37.13367201271467,
+        "queue_and_dispatch": 0.5593470123130828
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4696.5999999940395,
+      "frame_id": 71,
+      "inference": 11.432811996201053,
+      "processing": {
+        "decode": 6.679350975900888,
+        "predict": 31.012456020107493,
+        "render": 0,
+        "encode": 0,
+        "total": 37.69180699600838,
+        "request_total": 38.20899402489886,
+        "queue_and_dispatch": 0.5171870288904756
+      },
+      "response_bytes": 1082,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4737.199999988079,
+      "frame_id": 72,
+      "inference": 12.397303013131022,
+      "processing": {
+        "decode": 4.730408021714538,
+        "predict": 30.367157014552504,
+        "render": 0,
+        "encode": 0,
+        "total": 35.09756503626704,
+        "request_total": 35.51980201154947,
+        "queue_and_dispatch": 0.42223697528243065
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4790.4000000059605,
+      "frame_id": 73,
+      "inference": 14.522017998388037,
+      "processing": {
+        "decode": 7.109201978892088,
+        "predict": 34.557894978206605,
+        "render": 0,
+        "encode": 0,
+        "total": 41.66709695709869,
+        "request_total": 42.18261098139919,
+        "queue_and_dispatch": 0.5155140243005008
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4838,
+      "frame_id": 74,
+      "inference": 14.400549000129104,
+      "processing": {
+        "decode": 8.01852100994438,
+        "predict": 34.022281994111836,
+        "render": 0,
+        "encode": 0,
+        "total": 42.040803004056215,
+        "request_total": 42.43724199477583,
+        "queue_and_dispatch": 0.3964389907196164
+      },
+      "response_bytes": 1083,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4891,
+      "frame_id": 75,
+      "inference": 12.668735987972468,
+      "processing": {
+        "decode": 6.928721006261185,
+        "predict": 35.05055600544438,
+        "render": 0,
+        "encode": 0,
+        "total": 41.97927701170556,
+        "request_total": 42.50691400375217,
+        "queue_and_dispatch": 0.5276369920466095
+      },
+      "response_bytes": 1083,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4939.0999999940395,
+      "frame_id": 76,
+      "inference": 15.387172985356301,
+      "processing": {
+        "decode": 5.5650449940003455,
+        "predict": 35.71087299496867,
+        "render": 0,
+        "encode": 0,
+        "total": 41.27591798896901,
+        "request_total": 42.02405200339854,
+        "queue_and_dispatch": 0.7481340144295245
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4985,
+      "frame_id": 77,
+      "inference": 12.499497010139748,
+      "processing": {
+        "decode": 7.3272750014439225,
+        "predict": 32.608100009383634,
+        "render": 0,
+        "encode": 0,
+        "total": 39.935375010827556,
+        "request_total": 40.47684901161119,
+        "queue_and_dispatch": 0.5414740007836372
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5041.199999988079,
+      "frame_id": 78,
+      "inference": 14.416638994589448,
+      "processing": {
+        "decode": 6.796180998208001,
+        "predict": 34.359040000708774,
+        "render": 0,
+        "encode": 0,
+        "total": 41.155220998916775,
+        "request_total": 41.6735089966096,
+        "queue_and_dispatch": 0.5182879976928234
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5090,
+      "frame_id": 79,
+      "inference": 14.4758110109251,
+      "processing": {
+        "decode": 7.107979996362701,
+        "predict": 33.93866500118747,
+        "render": 0,
+        "encode": 0,
+        "total": 41.046644997550175,
+        "request_total": 41.68672501691617,
+        "queue_and_dispatch": 0.6400800193659961
+      },
+      "response_bytes": 1083,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5137.4000000059605,
+      "frame_id": 80,
+      "inference": 15.75521900667809,
+      "processing": {
+        "decode": 6.880300003103912,
+        "predict": 34.19629199197516,
+        "render": 0,
+        "encode": 0,
+        "total": 41.07659199507907,
+        "request_total": 41.66257899487391,
+        "queue_and_dispatch": 0.5859869997948408
+      },
+      "response_bytes": 1080,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5184.199999988079,
+      "frame_id": 81,
+      "inference": 12.400048988638446,
+      "processing": {
+        "decode": 7.747729017864913,
+        "predict": 30.603452993091196,
+        "render": 0,
+        "encode": 0,
+        "total": 38.35118201095611,
+        "request_total": 38.798427005531266,
+        "queue_and_dispatch": 0.44724499457515776
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5229.699999988079,
+      "frame_id": 82,
+      "inference": 10.542659991187975,
+      "processing": {
+        "decode": 5.7747410028241575,
+        "predict": 28.61264199600555,
+        "render": 0,
+        "encode": 0,
+        "total": 34.38738299882971,
+        "request_total": 34.90387901547365,
+        "queue_and_dispatch": 0.5164960166439414
+      },
+      "response_bytes": 1082,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5273.299999982119,
+      "frame_id": 83,
+      "inference": 13.135949004208669,
+      "processing": {
+        "decode": 5.870902998140082,
+        "predict": 31.036059983307496,
+        "render": 0,
+        "encode": 0,
+        "total": 36.90696298144758,
+        "request_total": 37.38908399827778,
+        "queue_and_dispatch": 0.4821210168302059
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5317.299999982119,
+      "frame_id": 84,
+      "inference": 12.994493008591235,
+      "processing": {
+        "decode": 6.724264996591955,
+        "predict": 30.820513027720153,
+        "render": 0,
+        "encode": 0,
+        "total": 37.54477802431211,
+        "request_total": 37.997965002432466,
+        "queue_and_dispatch": 0.4531869781203568
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5366.799999982119,
+      "frame_id": 85,
+      "inference": 12.65395901282318,
+      "processing": {
+        "decode": 7.222296000691131,
+        "predict": 30.52432299591601,
+        "render": 0,
+        "encode": 0,
+        "total": 37.74661899660714,
+        "request_total": 38.15999100334011,
+        "queue_and_dispatch": 0.4133720067329705
+      },
+      "response_bytes": 1083,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5408.5999999940395,
+      "frame_id": 86,
+      "inference": 12.70524601568468,
+      "processing": {
+        "decode": 6.652389973169193,
+        "predict": 30.106434016488492,
+        "render": 0,
+        "encode": 0,
+        "total": 36.758823989657685,
+        "request_total": 37.30585699668154,
+        "queue_and_dispatch": 0.547033007023856
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5456.4000000059605,
+      "frame_id": 87,
+      "inference": 13.078852003673092,
+      "processing": {
+        "decode": 5.777646001661196,
+        "predict": 30.373898975085467,
+        "render": 0,
+        "encode": 0,
+        "total": 36.15154497674666,
+        "request_total": 36.635579977883026,
+        "queue_and_dispatch": 0.48403500113636255
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5502.299999982119,
+      "frame_id": 88,
+      "inference": 14.889373007463291,
+      "processing": {
+        "decode": 6.851826008642092,
+        "predict": 33.455311990110204,
+        "render": 0,
+        "encode": 0,
+        "total": 40.307137998752296,
+        "request_total": 40.83015600917861,
+        "queue_and_dispatch": 0.5230180104263127
+      },
+      "response_bytes": 1082,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5546,
+      "frame_id": 89,
+      "inference": 12.989643000764772,
+      "processing": {
+        "decode": 6.041014014044777,
+        "predict": 30.878774006851017,
+        "render": 0,
+        "encode": 0,
+        "total": 36.919788020895794,
+        "request_total": 37.35491001862101,
+        "queue_and_dispatch": 0.43512199772521853
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5593,
+      "frame_id": 90,
+      "inference": 11.684447003062814,
+      "processing": {
+        "decode": 5.892533983569592,
+        "predict": 29.727898974670097,
+        "render": 0,
+        "encode": 0,
+        "total": 35.62043295823969,
+        "request_total": 36.097995005548,
+        "queue_and_dispatch": 0.47756204730831087
+      },
+      "response_bytes": 1082,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5639.4000000059605,
+      "frame_id": 91,
+      "inference": 11.958124028751627,
+      "processing": {
+        "decode": 5.376499000703916,
+        "predict": 31.57996799563989,
+        "render": 0,
+        "encode": 0,
+        "total": 36.956466996343806,
+        "request_total": 37.44188399286941,
+        "queue_and_dispatch": 0.48541699652560055
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5689.199999988079,
+      "frame_id": 92,
+      "inference": 12.63810897944495,
+      "processing": {
+        "decode": 6.481946998974308,
+        "predict": 32.864706008695066,
+        "render": 0,
+        "encode": 0,
+        "total": 39.346653007669374,
+        "request_total": 39.84462399967015,
+        "queue_and_dispatch": 0.49797099200077355
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5734.199999988079,
+      "frame_id": 93,
+      "inference": 13.540082989493385,
+      "processing": {
+        "decode": 6.614947982598096,
+        "predict": 32.372034998843446,
+        "render": 0,
+        "encode": 0,
+        "total": 38.98698298144154,
+        "request_total": 39.488239999627694,
+        "queue_and_dispatch": 0.501257018186152
+      },
+      "response_bytes": 1083,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5775.4000000059605,
+      "frame_id": 94,
+      "inference": 11.718991998350248,
+      "processing": {
+        "decode": 4.949983005644754,
+        "predict": 30.228676012484357,
+        "render": 0,
+        "encode": 0,
+        "total": 35.17865901812911,
+        "request_total": 35.77335100271739,
+        "queue_and_dispatch": 0.5946919845882803
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5817.299999982119,
+      "frame_id": 95,
+      "inference": 10.599346976960078,
+      "processing": {
+        "decode": 6.796852016123012,
+        "predict": 28.607921994989738,
+        "render": 0,
+        "encode": 0,
+        "total": 35.40477401111275,
+        "request_total": 35.86710800300352,
+        "queue_and_dispatch": 0.4623339918907732
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5867.5999999940395,
+      "frame_id": 96,
+      "inference": 12.812088010832667,
+      "processing": {
+        "decode": 5.6036080059129745,
+        "predict": 31.944085989380255,
+        "render": 0,
+        "encode": 0,
+        "total": 37.54769399529323,
+        "request_total": 37.97878901241347,
+        "queue_and_dispatch": 0.4310950171202421
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5909,
+      "frame_id": 97,
+      "inference": 10.219037998467684,
+      "processing": {
+        "decode": 5.301327008055523,
+        "predict": 29.52000600635074,
+        "render": 0,
+        "encode": 0,
+        "total": 34.821333014406264,
+        "request_total": 35.443939006654546,
+        "queue_and_dispatch": 0.6226059922482818
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5956.4000000059605,
+      "frame_id": 98,
+      "inference": 12.194130016723648,
+      "processing": {
+        "decode": 6.176930997753516,
+        "predict": 29.75466998759657,
+        "render": 0,
+        "encode": 0,
+        "total": 35.93160098535009,
+        "request_total": 36.41074598999694,
+        "queue_and_dispatch": 0.4791450046468526
+      },
+      "response_bytes": 1083,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5998.799999982119,
+      "frame_id": 99,
+      "inference": 11.444433010183275,
+      "processing": {
+        "decode": 5.833292001625523,
+        "predict": 30.75367701239884,
+        "render": 0,
+        "encode": 0,
+        "total": 36.58696901402436,
+        "request_total": 37.002413999289274,
+        "queue_and_dispatch": 0.41544498526491225
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6040,
+      "frame_id": 100,
+      "inference": 11.13878600881435,
+      "processing": {
+        "decode": 5.114143015816808,
+        "predict": 30.006234999746084,
+        "render": 0,
+        "encode": 0,
+        "total": 35.12037801556289,
+        "request_total": 35.629449994303286,
+        "queue_and_dispatch": 0.5090719787403941
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6084.0999999940395,
+      "frame_id": 101,
+      "inference": 11.450113990576938,
+      "processing": {
+        "decode": 6.471407017670572,
+        "predict": 29.611759004183114,
+        "render": 0,
+        "encode": 0,
+        "total": 36.083166021853685,
+        "request_total": 36.560518987243995,
+        "queue_and_dispatch": 0.4773529653903097
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6130.4000000059605,
+      "frame_id": 102,
+      "inference": 10.642829001881182,
+      "processing": {
+        "decode": 5.637902999296784,
+        "predict": 29.134267009794712,
+        "render": 0,
+        "encode": 0,
+        "total": 34.7721700090915,
+        "request_total": 35.24157698848285,
+        "queue_and_dispatch": 0.46940697939135134
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6170.699999988079,
+      "frame_id": 103,
+      "inference": 11.848256981465966,
+      "processing": {
+        "decode": 4.611062002368271,
+        "predict": 30.174693005392328,
+        "render": 0,
+        "encode": 0,
+        "total": 34.7857550077606,
+        "request_total": 35.16477099037729,
+        "queue_and_dispatch": 0.3790159826166928
+      },
+      "response_bytes": 1083,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6218,
+      "frame_id": 104,
+      "inference": 10.900616005528718,
+      "processing": {
+        "decode": 7.009533990640193,
+        "predict": 30.420527997193858,
+        "render": 0,
+        "encode": 0,
+        "total": 37.43006198783405,
+        "request_total": 37.919426016742364,
+        "queue_and_dispatch": 0.4893640289083123
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6268.299999982119,
+      "frame_id": 105,
+      "inference": 10.653388977516443,
+      "processing": {
+        "decode": 6.396556011168286,
+        "predict": 31.353570986539125,
+        "render": 0,
+        "encode": 0,
+        "total": 37.75012699770741,
+        "request_total": 38.27296398230828,
+        "queue_and_dispatch": 0.5228369846008718
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6326.199999988079,
+      "frame_id": 106,
+      "inference": 10.861501999897882,
+      "processing": {
+        "decode": 14.519624004606158,
+        "predict": 34.28488899953663,
+        "render": 0,
+        "encode": 0,
+        "total": 48.80451300414279,
+        "request_total": 49.61443302454427,
+        "queue_and_dispatch": 0.8099200204014778
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6368.5999999940395,
+      "frame_id": 107,
+      "inference": 10.968503978801891,
+      "processing": {
+        "decode": 5.818993988214061,
+        "predict": 30.97418398829177,
+        "render": 0,
+        "encode": 0,
+        "total": 36.79317797650583,
+        "request_total": 37.26219499367289,
+        "queue_and_dispatch": 0.46901701716706157
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6417.0999999940395,
+      "frame_id": 108,
+      "inference": 12.628309981664643,
+      "processing": {
+        "decode": 7.317926996620372,
+        "predict": 32.68970499630086,
+        "render": 0,
+        "encode": 0,
+        "total": 40.00763199292123,
+        "request_total": 40.57790001388639,
+        "queue_and_dispatch": 0.5702680209651589
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6464.4000000059605,
+      "frame_id": 109,
+      "inference": 12.557455978821963,
+      "processing": {
+        "decode": 5.594971007667482,
+        "predict": 30.498854990582913,
+        "render": 0,
+        "encode": 0,
+        "total": 36.093825998250395,
+        "request_total": 36.56385498470627,
+        "queue_and_dispatch": 0.47002898645587265
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6506.0999999940395,
+      "frame_id": 110,
+      "inference": 13.369802007218823,
+      "processing": {
+        "decode": 4.447543004062027,
+        "predict": 30.964245001086965,
+        "render": 0,
+        "encode": 0,
+        "total": 35.41178800514899,
+        "request_total": 35.85796101833694,
+        "queue_and_dispatch": 0.4461730131879449
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6551.0999999940395,
+      "frame_id": 111,
+      "inference": 10.935332014923915,
+      "processing": {
+        "decode": 6.390254013240337,
+        "predict": 30.472315003862604,
+        "render": 0,
+        "encode": 0,
+        "total": 36.86256901710294,
+        "request_total": 37.29666999424808,
+        "queue_and_dispatch": 0.4341009771451354
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6601.4000000059605,
+      "frame_id": 112,
+      "inference": 13.004470994928852,
+      "processing": {
+        "decode": 5.848190019605681,
+        "predict": 32.826754002599046,
+        "render": 0,
+        "encode": 0,
+        "total": 38.67494402220473,
+        "request_total": 39.111758989747614,
+        "queue_and_dispatch": 0.43681496754288673
+      },
+      "response_bytes": 1088,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6642.299999982119,
+      "frame_id": 113,
+      "inference": 10.82985199172981,
+      "processing": {
+        "decode": 4.6439940051641315,
+        "predict": 30.63124601612799,
+        "render": 0,
+        "encode": 0,
+        "total": 35.27524002129212,
+        "request_total": 35.65924600115977,
+        "queue_and_dispatch": 0.38400597986765206
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6689.4000000059605,
+      "frame_id": 114,
+      "inference": 11.337590985931456,
+      "processing": {
+        "decode": 5.400653986725956,
+        "predict": 30.181576003087685,
+        "render": 0,
+        "encode": 0,
+        "total": 35.58222998981364,
+        "request_total": 36.14363100496121,
+        "queue_and_dispatch": 0.5614010151475668
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6730.5,
+      "frame_id": 115,
+      "inference": 12.524593999842182,
+      "processing": {
+        "decode": 5.870452005183324,
+        "predict": 29.736775992205366,
+        "render": 0,
+        "encode": 0,
+        "total": 35.60722799738869,
+        "request_total": 36.07666501193307,
+        "queue_and_dispatch": 0.4694370145443827
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6771.4000000059605,
+      "frame_id": 116,
+      "inference": 13.001665996853262,
+      "processing": {
+        "decode": 4.746808990603313,
+        "predict": 30.331529007526115,
+        "render": 0,
+        "encode": 0,
+        "total": 35.07833799812943,
+        "request_total": 35.52281798329204,
+        "queue_and_dispatch": 0.4444799851626158
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6812.199999988079,
+      "frame_id": 117,
+      "inference": 11.839720013085753,
+      "processing": {
+        "decode": 5.561678990488872,
+        "predict": 29.322742979275063,
+        "render": 0,
+        "encode": 0,
+        "total": 34.884421969763935,
+        "request_total": 35.35362798720598,
+        "queue_and_dispatch": 0.4692060174420476
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6860.9000000059605,
+      "frame_id": 118,
+      "inference": 11.018268996849656,
+      "processing": {
+        "decode": 7.592275011120364,
+        "predict": 28.836604993557557,
+        "render": 0,
+        "encode": 0,
+        "total": 36.42888000467792,
+        "request_total": 36.897004989441484,
+        "queue_and_dispatch": 0.4681249847635627
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6902.5,
+      "frame_id": 119,
+      "inference": 11.477396008558571,
+      "processing": {
+        "decode": 5.058196984464303,
+        "predict": 28.508785995654762,
+        "render": 0,
+        "encode": 0,
+        "total": 33.566982980119064,
+        "request_total": 34.037060977425426,
+        "queue_and_dispatch": 0.4700779973063618
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6943.699999988079,
+      "frame_id": 120,
+      "inference": 11.856972996611148,
+      "processing": {
+        "decode": 6.539797002915293,
+        "predict": 29.233734996523708,
+        "render": 0,
+        "encode": 0,
+        "total": 35.773531999439,
+        "request_total": 36.25712497159839,
+        "queue_and_dispatch": 0.4835929721593857
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6992.699999988079,
+      "frame_id": 121,
+      "inference": 12.52208001096733,
+      "processing": {
+        "decode": 5.507335998117924,
+        "predict": 30.619041994214058,
+        "render": 0,
+        "encode": 0,
+        "total": 36.12637799233198,
+        "request_total": 36.63428800064139,
+        "queue_and_dispatch": 0.507910008309409
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7035.9000000059605,
+      "frame_id": 122,
+      "inference": 12.87887297803536,
+      "processing": {
+        "decode": 5.658441019477323,
+        "predict": 31.316030013840646,
+        "render": 0,
+        "encode": 0,
+        "total": 36.97447103331797,
+        "request_total": 37.379536021035165,
+        "queue_and_dispatch": 0.40506498771719635
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7089.799999982119,
+      "frame_id": 123,
+      "inference": 10.639051994075999,
+      "processing": {
+        "decode": 8.38748799287714,
+        "predict": 34.600304992636666,
+        "render": 0,
+        "encode": 0,
+        "total": 42.987792985513806,
+        "request_total": 43.53435599477962,
+        "queue_and_dispatch": 0.5465630092658103
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7128.4000000059605,
+      "frame_id": 124,
+      "inference": 10.614875995088369,
+      "processing": {
+        "decode": 5.098752997582778,
+        "predict": 27.96909600147046,
+        "render": 0,
+        "encode": 0,
+        "total": 33.06784899905324,
+        "request_total": 33.49439601879567,
+        "queue_and_dispatch": 0.42654701974242926
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7169,
+      "frame_id": 125,
+      "inference": 11.345576000167057,
+      "processing": {
+        "decode": 4.872315999818966,
+        "predict": 28.89345199218951,
+        "render": 0,
+        "encode": 0,
+        "total": 33.76576799200848,
+        "request_total": 34.181393013568595,
+        "queue_and_dispatch": 0.4156250215601176
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7208.5,
+      "frame_id": 126,
+      "inference": 11.378839990356937,
+      "processing": {
+        "decode": 5.112168990308419,
+        "predict": 28.718741988996044,
+        "render": 0,
+        "encode": 0,
+        "total": 33.83091097930446,
+        "request_total": 34.39539799001068,
+        "queue_and_dispatch": 0.5644870107062161
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7250.799999982119,
+      "frame_id": 127,
+      "inference": 11.508355004480109,
+      "processing": {
+        "decode": 5.533505987841636,
+        "predict": 28.51312400889583,
+        "render": 0,
+        "encode": 0,
+        "total": 34.046629996737465,
+        "request_total": 34.567091992357746,
+        "queue_and_dispatch": 0.5204619956202805
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7298.199999988079,
+      "frame_id": 128,
+      "inference": 12.673606019234285,
+      "processing": {
+        "decode": 6.23943901155144,
+        "predict": 30.09358001872897,
+        "render": 0,
+        "encode": 0,
+        "total": 36.33301903028041,
+        "request_total": 36.81743398192339,
+        "queue_and_dispatch": 0.4844149516429752
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7337.5,
+      "frame_id": 129,
+      "inference": 11.256138008320704,
+      "processing": {
+        "decode": 4.844413022510707,
+        "predict": 28.54185798787512,
+        "render": 0,
+        "encode": 0,
+        "total": 33.386271010385826,
+        "request_total": 33.779654011595994,
+        "queue_and_dispatch": 0.393383001210168
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7376.9000000059605,
+      "frame_id": 130,
+      "inference": 10.711768991313875,
+      "processing": {
+        "decode": 6.188252009451389,
+        "predict": 27.684817992849275,
+        "render": 0,
+        "encode": 0,
+        "total": 33.873070002300665,
+        "request_total": 34.27291600382887,
+        "queue_and_dispatch": 0.3998460015282035
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7422.5,
+      "frame_id": 131,
+      "inference": 11.491472978377715,
+      "processing": {
+        "decode": 4.840846988372505,
+        "predict": 28.894264018163085,
+        "render": 0,
+        "encode": 0,
+        "total": 33.73511100653559,
+        "request_total": 34.11013897857629,
+        "queue_and_dispatch": 0.37502797204069793
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7461.799999982119,
+      "frame_id": 132,
+      "inference": 10.84578299196437,
+      "processing": {
+        "decode": 5.283723003230989,
+        "predict": 27.737397991586477,
+        "render": 0,
+        "encode": 0,
+        "total": 33.021120994817466,
+        "request_total": 33.485858992207795,
+        "queue_and_dispatch": 0.46473799739032984
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7500.299999982119,
+      "frame_id": 133,
+      "inference": 10.86177199613303,
+      "processing": {
+        "decode": 4.380216007120907,
+        "predict": 27.82742798444815,
+        "render": 0,
+        "encode": 0,
+        "total": 32.20764399156906,
+        "request_total": 32.593473995802924,
+        "queue_and_dispatch": 0.38583000423386693
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7538.799999982119,
+      "frame_id": 134,
+      "inference": 11.389470018912107,
+      "processing": {
+        "decode": 4.85194698558189,
+        "predict": 28.3754029951524,
+        "render": 0,
+        "encode": 0,
+        "total": 33.22734998073429,
+        "request_total": 33.64045199123211,
+        "queue_and_dispatch": 0.41310201049782336
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7577.799999982119,
+      "frame_id": 135,
+      "inference": 10.647949005942792,
+      "processing": {
+        "decode": 5.854270973941311,
+        "predict": 27.776641974924132,
+        "render": 0,
+        "encode": 0,
+        "total": 33.63091294886544,
+        "request_total": 34.06092498335056,
+        "queue_and_dispatch": 0.4300120344851166
+      },
+      "response_bytes": 1083,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7623.4000000059605,
+      "frame_id": 136,
+      "inference": 11.32076999056153,
+      "processing": {
+        "decode": 4.562330985208973,
+        "predict": 29.019010020419955,
+        "render": 0,
+        "encode": 0,
+        "total": 33.58134100562893,
+        "request_total": 33.962520014028996,
+        "queue_and_dispatch": 0.3811790084000677
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7663.5,
+      "frame_id": 137,
+      "inference": 11.253462987951934,
+      "processing": {
+        "decode": 6.108241010224447,
+        "predict": 28.687704005278647,
+        "render": 0,
+        "encode": 0,
+        "total": 34.795945015503094,
+        "request_total": 35.208633984439075,
+        "queue_and_dispatch": 0.4126889689359814
+      },
+      "response_bytes": 1088,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7704.299999982119,
+      "frame_id": 138,
+      "inference": 12.016664986731485,
+      "processing": {
+        "decode": 4.35468801879324,
+        "predict": 30.85157199529931,
+        "render": 0,
+        "encode": 0,
+        "total": 35.20626001409255,
+        "request_total": 35.578443988924846,
+        "queue_and_dispatch": 0.37218397483229637
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7750.5999999940395,
+      "frame_id": 139,
+      "inference": 11.527049995493144,
+      "processing": {
+        "decode": 5.947437020950019,
+        "predict": 30.195681989425793,
+        "render": 0,
+        "encode": 0,
+        "total": 36.14311901037581,
+        "request_total": 36.515052983304486,
+        "queue_and_dispatch": 0.37193397292867303
+      },
+      "response_bytes": 1088,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7796.9000000059605,
+      "frame_id": 140,
+      "inference": 10.797100985655561,
+      "processing": {
+        "decode": 6.421644007787108,
+        "predict": 28.01607400760986,
+        "render": 0,
+        "encode": 0,
+        "total": 34.43771801539697,
+        "request_total": 34.888780006440356,
+        "queue_and_dispatch": 0.45106199104338884
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7836.4000000059605,
+      "frame_id": 141,
+      "inference": 11.936903989408165,
+      "processing": {
+        "decode": 4.647099995054305,
+        "predict": 29.103048000251874,
+        "render": 0,
+        "encode": 0,
+        "total": 33.75014799530618,
+        "request_total": 34.14128700387664,
+        "queue_and_dispatch": 0.39113900857046247
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7876.0999999940395,
+      "frame_id": 142,
+      "inference": 11.819923005532473,
+      "processing": {
+        "decode": 5.510451999725774,
+        "predict": 28.8970890105702,
+        "render": 0,
+        "encode": 0,
+        "total": 34.40754101029597,
+        "request_total": 34.83304497785866,
+        "queue_and_dispatch": 0.4255039675626904
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7922.4000000059605,
+      "frame_id": 143,
+      "inference": 12.449752975953743,
+      "processing": {
+        "decode": 6.624756992096081,
+        "predict": 29.871930979425088,
+        "render": 0,
+        "encode": 0,
+        "total": 36.49668797152117,
+        "request_total": 36.96571500040591,
+        "queue_and_dispatch": 0.4690270288847387
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7963,
+      "frame_id": 144,
+      "inference": 10.505589976673946,
+      "processing": {
+        "decode": 6.261210015509278,
+        "predict": 28.556596022099257,
+        "render": 0,
+        "encode": 0,
+        "total": 34.817806037608534,
+        "request_total": 35.280540003441274,
+        "queue_and_dispatch": 0.46273396583274007
+      },
+      "response_bytes": 1089,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8004.699999988079,
+      "frame_id": 145,
+      "inference": 11.559881997527555,
+      "processing": {
+        "decode": 5.491526011610404,
+        "predict": 31.00259799975902,
+        "render": 0,
+        "encode": 0,
+        "total": 36.49412401136942,
+        "request_total": 36.884800996631384,
+        "queue_and_dispatch": 0.3906769852619618
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8050.299999982119,
+      "frame_id": 146,
+      "inference": 11.109010025393218,
+      "processing": {
+        "decode": 6.5315410029143095,
+        "predict": 30.270805000327528,
+        "render": 0,
+        "encode": 0,
+        "total": 36.80234600324184,
+        "request_total": 37.214885000139475,
+        "queue_and_dispatch": 0.41253899689763784
+      },
+      "response_bytes": 1088,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8098.199999988079,
+      "frame_id": 147,
+      "inference": 11.334837006870657,
+      "processing": {
+        "decode": 6.589971017092466,
+        "predict": 29.832706990418956,
+        "render": 0,
+        "encode": 0,
+        "total": 36.42267800751142,
+        "request_total": 36.97571298107505,
+        "queue_and_dispatch": 0.5530349735636264
+      },
+      "response_bytes": 1083,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8141.0999999940395,
+      "frame_id": 148,
+      "inference": 13.33246097783558,
+      "processing": {
+        "decode": 5.823974002851173,
+        "predict": 31.57935698982328,
+        "render": 0,
+        "encode": 0,
+        "total": 37.403330992674455,
+        "request_total": 37.82925600535236,
+        "queue_and_dispatch": 0.42592501267790794
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8184.0999999940395,
+      "frame_id": 149,
+      "inference": 11.468357988633215,
+      "processing": {
+        "decode": 7.040472992230207,
+        "predict": 28.771732992026955,
+        "render": 0,
+        "encode": 0,
+        "total": 35.81220598425716,
+        "request_total": 36.42166598001495,
+        "queue_and_dispatch": 0.6094599957577884
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8232.90000000596,
+      "frame_id": 150,
+      "inference": 12.11339799920097,
+      "processing": {
+        "decode": 6.259526999201626,
+        "predict": 30.538781022187322,
+        "render": 0,
+        "encode": 0,
+        "total": 36.79830802138895,
+        "request_total": 37.24787800456397,
+        "queue_and_dispatch": 0.4495699831750244
+      },
+      "response_bytes": 1084,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8274,
+      "frame_id": 151,
+      "inference": 13.37643398437649,
+      "processing": {
+        "decode": 4.882295004790649,
+        "predict": 30.79796099336818,
+        "render": 0,
+        "encode": 0,
+        "total": 35.68025599815883,
+        "request_total": 36.112102010520175,
+        "queue_and_dispatch": 0.4318460123613477
+      },
+      "response_bytes": 1082,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8317,
+      "frame_id": 152,
+      "inference": 12.7255650004372,
+      "processing": {
+        "decode": 6.620649015530944,
+        "predict": 29.820152994943783,
+        "render": 0,
+        "encode": 0,
+        "total": 36.44080201047473,
+        "request_total": 36.85685800155625,
+        "queue_and_dispatch": 0.4160559910815209
+      },
+      "response_bytes": 1082,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8365.5,
+      "frame_id": 153,
+      "inference": 11.684728000545874,
+      "processing": {
+        "decode": 6.248215999221429,
+        "predict": 30.713721993379295,
+        "render": 0,
+        "encode": 0,
+        "total": 36.961937992600724,
+        "request_total": 37.42082399548963,
+        "queue_and_dispatch": 0.458886002888903
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8406.59999999404,
+      "frame_id": 154,
+      "inference": 12.509355990914628,
+      "processing": {
+        "decode": 4.931638017296791,
+        "predict": 30.355053982930258,
+        "render": 0,
+        "encode": 0,
+        "total": 35.28669200022705,
+        "request_total": 35.70039398618974,
+        "queue_and_dispatch": 0.4137019859626889
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8450.90000000596,
+      "frame_id": 155,
+      "inference": 13.200331013649702,
+      "processing": {
+        "decode": 5.9310770011506975,
+        "predict": 30.802028020843863,
+        "render": 0,
+        "encode": 0,
+        "total": 36.73310502199456,
+        "request_total": 37.25625301012769,
+        "queue_and_dispatch": 0.5231479881331325
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8501.5,
+      "frame_id": 156,
+      "inference": 14.237821014830843,
+      "processing": {
+        "decode": 6.070158997317776,
+        "predict": 32.59094798704609,
+        "render": 0,
+        "encode": 0,
+        "total": 38.66110698436387,
+        "request_total": 39.141115004895255,
+        "queue_and_dispatch": 0.48000802053138614
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8542.799999982119,
+      "frame_id": 157,
+      "inference": 13.060346973361447,
+      "processing": {
+        "decode": 4.564273986034095,
+        "predict": 31.29767399514094,
+        "render": 0,
+        "encode": 0,
+        "total": 35.861947981175035,
+        "request_total": 36.30909402272664,
+        "queue_and_dispatch": 0.44714604155160487
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8589.59999999404,
+      "frame_id": 158,
+      "inference": 13.218865991802886,
+      "processing": {
+        "decode": 6.242825998924673,
+        "predict": 30.83095300826244,
+        "render": 0,
+        "encode": 0,
+        "total": 37.07377900718711,
+        "request_total": 37.579875002847984,
+        "queue_and_dispatch": 0.5060959956608713
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8631.90000000596,
+      "frame_id": 159,
+      "inference": 11.865409003803506,
+      "processing": {
+        "decode": 6.484482000814751,
+        "predict": 29.8642769921571,
+        "render": 0,
+        "encode": 0,
+        "total": 36.34875899297185,
+        "request_total": 36.805501993512735,
+        "queue_and_dispatch": 0.45674300054088235
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8677.5,
+      "frame_id": 160,
+      "inference": 14.936891995603219,
+      "processing": {
+        "decode": 6.628374016145244,
+        "predict": 33.472434006398544,
+        "render": 0,
+        "encode": 0,
+        "total": 40.10080802254379,
+        "request_total": 40.53559902240522,
+        "queue_and_dispatch": 0.4347909998614341
+      },
+      "response_bytes": 1085,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8730.40000000596,
+      "frame_id": 161,
+      "inference": 12.578997004311532,
+      "processing": {
+        "decode": 7.393118983600289,
+        "predict": 31.1930570169352,
+        "render": 0,
+        "encode": 0,
+        "total": 38.58617600053549,
+        "request_total": 39.11968399188481,
+        "queue_and_dispatch": 0.5335079913493246
+      },
+      "response_bytes": 1082,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8772,
+      "frame_id": 162,
+      "inference": 13.233603996923193,
+      "processing": {
+        "decode": 4.111377988010645,
+        "predict": 31.551884982036427,
+        "render": 0,
+        "encode": 0,
+        "total": 35.66326297004707,
+        "request_total": 36.103555001318455,
+        "queue_and_dispatch": 0.44029203127138317
+      },
+      "response_bytes": 1088,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8817,
+      "frame_id": 163,
+      "inference": 11.250858020503074,
+      "processing": {
+        "decode": 5.926628015004098,
+        "predict": 30.350805987836793,
+        "render": 0,
+        "encode": 0,
+        "total": 36.27743400284089,
+        "request_total": 36.76342201652005,
+        "queue_and_dispatch": 0.48598801367916167
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8865.199999988079,
+      "frame_id": 164,
+      "inference": 12.893420993350446,
+      "processing": {
+        "decode": 6.288500997470692,
+        "predict": 30.061580007895827,
+        "render": 0,
+        "encode": 0,
+        "total": 36.35008100536652,
+        "request_total": 36.856738006463274,
+        "queue_and_dispatch": 0.5066570010967553
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8906.09999999404,
+      "frame_id": 165,
+      "inference": 11.825823981780559,
+      "processing": {
+        "decode": 4.751256987219676,
+        "predict": 30.395980982575566,
+        "render": 0,
+        "encode": 0,
+        "total": 35.14723796979524,
+        "request_total": 35.583613003836945,
+        "queue_and_dispatch": 0.43637503404170275
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8950.299999982119,
+      "frame_id": 166,
+      "inference": 11.285713000688702,
+      "processing": {
+        "decode": 5.864480015588924,
+        "predict": 30.279652011813596,
+        "render": 0,
+        "encode": 0,
+        "total": 36.14413202740252,
+        "request_total": 36.638977006077766,
+        "queue_and_dispatch": 0.49484497867524624
+      },
+      "response_bytes": 1088,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8997.09999999404,
+      "frame_id": 167,
+      "inference": 10.651515010977164,
+      "processing": {
+        "decode": 6.280055997194722,
+        "predict": 29.887349985074252,
+        "render": 0,
+        "encode": 0,
+        "total": 36.167405982268974,
+        "request_total": 36.58555599395186,
+        "queue_and_dispatch": 0.4181500116828829
+      },
+      "response_bytes": 1086,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 9037.299999982119,
+      "frame_id": 168,
+      "inference": 11.539753002580255,
+      "processing": {
+        "decode": 5.107890989165753,
+        "predict": 28.495008999016136,
+        "render": 0,
+        "encode": 0,
+        "total": 33.60289998818189,
+        "request_total": 33.98962100618519,
+        "queue_and_dispatch": 0.38672101800329983
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 9077.90000000596,
+      "frame_id": 169,
+      "inference": 10.917177016381174,
+      "processing": {
+        "decode": 6.237836001673713,
+        "predict": 27.872263017343357,
+        "render": 0,
+        "encode": 0,
+        "total": 34.11009901901707,
+        "request_total": 34.574596997117624,
+        "queue_and_dispatch": 0.46449797810055315
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 9123.5,
+      "frame_id": 170,
+      "inference": 11.553328979061916,
+      "processing": {
+        "decode": 5.284104001475498,
+        "predict": 28.343152021989226,
+        "render": 0,
+        "encode": 0,
+        "total": 33.627256023464724,
+        "request_total": 34.08871899591759,
+        "queue_and_dispatch": 0.46146297245286405
+      },
+      "response_bytes": 1088,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 9164.5,
+      "frame_id": 171,
+      "inference": 10.632869991241023,
+      "processing": {
+        "decode": 6.918892002431676,
+        "predict": 28.699015005258843,
+        "render": 0,
+        "encode": 0,
+        "total": 35.61790700769052,
+        "request_total": 36.09937700093724,
+        "queue_and_dispatch": 0.48146999324671924
+      },
+      "response_bytes": 1087,
+      "images_returned": false,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    }
+  ]
+}

@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+# 线程和自动安装环境必须在导入数值库、推理模块前设置。
+# ruff: noqa: E402
+
 import base64
 import functools
 import os
@@ -12,16 +15,17 @@ os.environ["YOLO_AUTOINSTALL"] = "false"
 
 import anyio
 import cv2
+import numpy as np
 import torch
 
-from mask_detection import AnnotationRenderer, ImageCodec, InferenceService, ModelCatalog, ModelInfo, ModelManager, ModelProfile
+from mask_detection import AnnotationRenderer, DetectionResult, ImageCodec, InferenceService, ModelCatalog, ModelInfo, ModelManager, ModelProfile
 
 from .errors import APIError
 from .settings import Settings
 
 
 class InferenceGateway:
-    """Bound accepted work and serialize the shared predictor off the event loop."""
+    """有界并行处理 CPU 阶段，只串行共享模型推理和切换。"""
 
     def __init__(self, manager: ModelManager, settings: Settings, catalog: ModelCatalog):
         self.manager = manager
@@ -33,6 +37,8 @@ class InferenceGateway:
         self.frame_codec = ImageCodec(settings.max_frame_bytes, settings.max_frame_pixels)
         self.renderer = AnnotationRenderer()
         self.limiter = anyio.CapacityLimiter(1)
+        self.cpu_limiter = anyio.CapacityLimiter(settings.max_pending_predictions)
+        self.admission = anyio.CapacityLimiter(settings.max_pending_predictions)
         self.pending = 0
         self.websocket_count = 0
         self._state_lock = threading.RLock()
@@ -70,40 +76,35 @@ class InferenceGateway:
             manager.verify_weights()
             return manager, self.info, manager.profile
 
-    def _execute(self, data: bytes, conf: float, iou: float, request_id: str, include_original: bool, frame: bool) -> dict:
+    def _decode(self, data: bytes, frame: bool) -> tuple[np.ndarray, float]:
         started = time.perf_counter()
         codec = self.frame_codec if frame else self.codec
         image = codec.decode(data)
-        decoded = time.perf_counter()
-        result = self.service.predict_image(image, conf, iou)
-        inferred = time.perf_counter()
+        return image, (time.perf_counter() - started) * 1000
+
+    def _predict(self, image: np.ndarray, conf: float, iou: float) -> tuple[DetectionResult, ModelInfo, float]:
+        started = time.perf_counter()
+        with self._state_lock:
+            service, info = self.service, self.info
+        result = service.predict_image(image, conf, iou)
+        return result, info, (time.perf_counter() - started) * 1000
+
+    def _outputs(self, image: np.ndarray, result: DetectionResult, include_original: bool) -> tuple[dict, dict | None, float, float]:
+        started = time.perf_counter()
         annotated = self.renderer.render(image, result)
         rendered = time.perf_counter()
         annotation = {
             "mime_type": "image/png", "filename": "mask_detection.png",
-            "data_url": "data:image/png;base64," + base64.b64encode(codec.encode_png(annotated)).decode("ascii"),
+            "data_url": "data:image/png;base64," + base64.b64encode(self.codec.encode_png(annotated)).decode("ascii"),
         }
         original = None
         if include_original:
             original = {
                 "mime_type": "image/png", "filename": "original.png",
-                "data_url": "data:image/png;base64," + base64.b64encode(codec.encode_png(image)).decode("ascii"),
+                "data_url": "data:image/png;base64," + base64.b64encode(self.codec.encode_png(image)).decode("ascii"),
             }
         encoded = time.perf_counter()
-        return {
-            **result.to_dict(), "request_id": request_id, "counting_unit": "detection_boxes",
-            "model_id": self.info.model_id, "model_label": self.info.display_name,
-            "engine": self.info.engine, "contract_id": self.info.contract_id,
-            "parameters": {"conf": conf, "iou": iou, "input_size": 640},
-            "processing_ms": {
-                "decode": (decoded - started) * 1000,
-                "predict": (inferred - decoded) * 1000,
-                "render": (rendered - inferred) * 1000,
-                "encode": (encoded - rendered) * 1000,
-                "total": (encoded - started) * 1000,
-            },
-            "annotation": annotation, "original": original,
-        }
+        return annotation, original, (rendered - started) * 1000, (encoded - rendered) * 1000
 
     async def predict(self, data: bytes, conf: float, iou: float, request_id: str,
                       include_original: bool = True, frame: bool = False) -> dict:
@@ -112,20 +113,47 @@ class InferenceGateway:
             raise APIError("empty_image", "图片内容为空，请重新选择图片。")
         if len(data) > max_bytes:
             raise APIError("image_too_large", f"图片超过 {max_bytes // (1024 * 1024)} MB 上限。", 413)
-        # These operations execute on the single event-loop thread before yielding.
-        if self.pending >= self.settings.max_pending_predictions:
-            raise APIError("inference_busy", "推理服务忙，请等待当前检测完成后重试。", 429)
-        self.pending += 1
         started = time.perf_counter()
+        if frame:
+            # 等待者数量受 WebSocket 连接上限约束，CapacityLimiter 按等待顺序分配。
+            await self.admission.acquire()
+        else:
+            try:
+                self.admission.acquire_nowait()
+            except anyio.WouldBlock as exc:
+                raise APIError("inference_busy", "推理服务忙，请等待当前检测完成后重试。", 429) from exc
+        self.pending += 1
         try:
-            response = await anyio.to_thread.run_sync(
-                functools.partial(self._execute, data, conf, iou, request_id, include_original, frame),
+            image, decode_ms = await anyio.to_thread.run_sync(
+                functools.partial(self._decode, data, frame), limiter=self.cpu_limiter,
+            )
+            result, info, predict_ms = await anyio.to_thread.run_sync(
+                functools.partial(self._predict, image, conf, iou),
                 limiter=self.limiter,
             )
-            response["processing_ms"]["request_total"] = (time.perf_counter() - started) * 1000
+            response = {
+                **result.to_dict(), "request_id": request_id, "counting_unit": "detection_boxes",
+                "model_id": info.model_id, "model_label": info.display_name,
+                "engine": info.engine, "contract_id": info.contract_id,
+                "parameters": {"conf": conf, "iou": iou, "input_size": info.input_shape[-1]},
+            }
+            render_ms = encode_ms = 0.0
+            if not frame:
+                annotation, original, render_ms, encode_ms = await anyio.to_thread.run_sync(
+                    functools.partial(self._outputs, image, result, include_original), limiter=self.cpu_limiter,
+                )
+                response.update(annotation=annotation, original=original)
+            total_ms = decode_ms + predict_ms + render_ms + encode_ms
+            request_ms = (time.perf_counter() - started) * 1000
+            response["processing_ms"] = {
+                "decode": decode_ms, "predict": predict_ms, "render": render_ms, "encode": encode_ms,
+                "total": total_ms, "request_total": request_ms,
+                "queue_and_dispatch": max(0.0, request_ms - total_ms),
+            }
             return response
         finally:
             self.pending -= 1
+            self.admission.release()
 
 
 def configure_threads(settings: Settings) -> None:

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Camera, Clock3, Gauge, Pause, Play, Square, Upload, Video } from 'lucide-react'
 import { useCamera } from '@/hooks/useCamera'
 import { useFrameStream } from '@/hooks/useFrameStream'
-import { mediaTime } from '@/lib/media'
+import { downloadFrame, mediaTime } from '@/lib/media'
 import { errorMessage } from '@/lib/api'
 import { milliseconds } from '@/lib/classes'
 import type { ModelInfo, Thresholds } from '@/lib/types'
@@ -20,9 +20,10 @@ interface Props {
 
 export default function LivePage({ model, thresholds, onThresholds, ready }: Props) {
   const videoRef = useRef<HTMLVideoElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const camera = useCamera(videoRef)
-  const stream = useFrameStream(videoRef, thresholds)
+  const stream = useFrameStream(videoRef, canvasRef, thresholds)
   const [source, setSource] = useState<'none' | 'video' | 'camera'>('none')
   const [videoFile, setVideoFile] = useState<File | null>(null)
   const [videoUrl, setVideoUrl] = useState('')
@@ -117,7 +118,8 @@ export default function LivePage({ model, thresholds, onThresholds, ready }: Pro
             onEnded={() => stream.stop('paused')}
             onError={() => { if (source === 'video') { stream.stop(); setVideoReady(false); setError('浏览器无法解码此视频，请转换为 H.264 MP4 或 WebM 后重试。') } }}
             className="live-preview" hidden={source === 'none' || (source === 'camera' && camera.status !== 'ready')} />
-          {stream.result && showAnnotation && <img className="live-annotation" src={stream.result.annotation.data_url} alt="最近完成帧的三分类检测标注" />}
+          <canvas ref={canvasRef} className="live-annotation" role="img" aria-label="最近完成帧的三分类检测标注"
+            hidden={!stream.result || !showAnnotation} />
           {(source === 'none' || (source === 'camera' && camera.status !== 'ready')) && !stream.result && <div className="stage-empty"><Video size={48} /><h3>选择视频或开启摄像头</h3><p>检测结果随实际处理帧更新</p><div><Button className="pill-button shadow-none" onClick={() => inputRef.current?.click()}><Upload />上传本地视频</Button><Button variant="outline" className="stage-outline" onClick={openCamera}><Camera />打开摄像头</Button></div></div>}
           {stream.status === 'connecting' && <div className="stage-loading"><Loading text="正在建立实时检测连接" /></div>}
         </div>
@@ -131,7 +133,7 @@ export default function LivePage({ model, thresholds, onThresholds, ready }: Pro
           <span>{source === 'video' ? `${mediaTime(position)} / ${mediaTime(duration)}` : '实时摄像头'}</span>
         </div>
       </section>
-      <aside className="panel media-controls live-controls"><div className="panel-heading"><div><h2>实时状态</h2><p>检测数值随完成帧更新</p></div></div>
+      <aside className="panel media-controls live-controls"><div className="panel-heading"><div><h2>实时状态</h2><p>帧率统计最近 2 秒的完成帧</p></div></div>
         <div className="live-metrics"><div className="metric-tile"><span><Gauge size={14} />处理帧率</span><strong>{stream.fps === null ? '—' : stream.fps.toFixed(1)}<small>FPS</small></strong></div>
           <div className="metric-tile"><span><Clock3 size={14} />推理耗时</span><strong>{stream.result ? stream.result.timing_ms.inference.toFixed(1) : '—'}<small>ms</small></strong></div></div>
         <section><h3 className="section-label">输入源</h3><div className="live-source-actions"><Button variant="secondary" size="sm" onClick={() => inputRef.current?.click()}><Upload />上传本地视频</Button><Button variant="secondary" size="sm" onClick={openCamera}><Camera />浏览器摄像头</Button></div>
@@ -142,7 +144,10 @@ export default function LivePage({ model, thresholds, onThresholds, ready }: Pro
         <section><h3 className="section-label">实时分类</h3><ClassCounts result={stream.result} /><p className="counting-note">当前帧检测框 · 已完成 {stream.frames} 帧</p></section>
         <ThresholdControls value={thresholds} onChange={onThresholds} />
         <div className="media-controls-bottom"><Button variant="destructive" className="pill-button shadow-none" disabled={!active && stream.status !== 'paused' && camera.status !== 'ready'} onClick={stop}><Square />停止检测</Button>
-          {stream.result && <><ResultDownloads result={stream.result} /><p>最近完成帧 · 完整往返 {milliseconds(stream.result.client_elapsed_ms)}</p></>}
+          {stream.result && <><ResultDownloads result={stream.result} onDownloadImage={() => {
+            if (canvasRef.current) void downloadFrame(canvasRef.current).catch(error => setError(errorMessage(error)))
+          }} /><p>最近完成帧 · 完整处理 {milliseconds(stream.result.client_elapsed_ms)}</p>
+            {stream.result.client_timing_ms && <p>采集编码 {milliseconds(stream.result.client_timing_ms.capture)} · 等待 {milliseconds(stream.result.client_timing_ms.queue)} · 往返 {milliseconds(stream.result.client_timing_ms.round_trip)}</p>}</>}
           <p>{model?.display_name ?? '等待模型'} · {model?.device ?? '等待设备'} · 帧最长边 1280 px</p></div>
       </aside>
     </div>

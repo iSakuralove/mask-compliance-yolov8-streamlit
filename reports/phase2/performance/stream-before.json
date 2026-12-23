@@ -1,0 +1,968 @@
+{
+  "base_url": "http://127.0.0.1:8000",
+  "browser": "149.0.7827.55",
+  "scope": "headless Chromium, fixed 1280px/30fps local WebM, first 2 completed frames excluded",
+  "frames": 41,
+  "observed_seconds": 8.11919999998808,
+  "completed_fps": 4.926593753086355,
+  "median_inference_ms": 13.160448026610538,
+  "median_processing_ms": {
+    "decode": 5.124654009705409,
+    "predict": 30.641240009572357,
+    "render": 2.315935998922214,
+    "encode": 22.671749989967793,
+    "total": 61.32017899653874,
+    "request_total": 61.58119300380349
+  },
+  "median_response_bytes": 1182670,
+  "images_returned": true,
+  "page_errors": [],
+  "samples": [
+    {
+      "at": 785.4000000059605,
+      "frame_id": 0,
+      "inference": 14.273381006205454,
+      "processing": {
+        "decode": 17.386153020197526,
+        "predict": 41.6298029886093,
+        "render": 2.7556869899854064,
+        "encode": 22.054294007830322,
+        "total": 83.82593700662255,
+        "request_total": 174.61493099108338
+      },
+      "response_bytes": 1014851,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1085.5,
+      "frame_id": 1,
+      "inference": 13.865690998500213,
+      "processing": {
+        "decode": 7.7579089847858995,
+        "predict": 34.33546001906507,
+        "render": 2.780073002213612,
+        "encode": 21.79882099153474,
+        "total": 66.67226299759932,
+        "request_total": 131.59864698536694
+      },
+      "response_bytes": 1021987,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1318.5999999940395,
+      "frame_id": 2,
+      "inference": 13.891880022129044,
+      "processing": {
+        "decode": 8.555295993573964,
+        "predict": 36.88950600917451,
+        "render": 3.501876984955743,
+        "encode": 23.325456015300006,
+        "total": 72.27213500300422,
+        "request_total": 72.58177999756299
+      },
+      "response_bytes": 1030287,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1535.199999988079,
+      "frame_id": 3,
+      "inference": 13.143124990165234,
+      "processing": {
+        "decode": 5.373744003009051,
+        "predict": 30.638034018920735,
+        "render": 2.059761987766251,
+        "encode": 21.836511994479224,
+        "total": 59.90805200417526,
+        "request_total": 60.30442100018263
+      },
+      "response_bytes": 1053892,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1758.5999999940395,
+      "frame_id": 4,
+      "inference": 13.825423986418173,
+      "processing": {
+        "decode": 7.197139027994126,
+        "predict": 32.70325597259216,
+        "render": 1.8776680226437747,
+        "encode": 22.476260986877605,
+        "total": 64.25432401010767,
+        "request_total": 65.2187569939997
+      },
+      "response_bytes": 1130975,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 1989.699999988079,
+      "frame_id": 5,
+      "inference": 14.634082006523386,
+      "processing": {
+        "decode": 4.995269002392888,
+        "predict": 31.74857099656947,
+        "render": 2.554528007749468,
+        "encode": 23.079559992766008,
+        "total": 62.37792799947783,
+        "request_total": 62.66885800869204
+      },
+      "response_bytes": 1184987,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2218.699999988079,
+      "frame_id": 6,
+      "inference": 12.529005005490035,
+      "processing": {
+        "decode": 5.589111999142915,
+        "predict": 29.735466989222914,
+        "render": 2.7022860012948513,
+        "encode": 23.46266500535421,
+        "total": 61.48952999501489,
+        "request_total": 61.804905999451876
+      },
+      "response_bytes": 1184758,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2450.9000000059605,
+      "frame_id": 7,
+      "inference": 13.084074016660452,
+      "processing": {
+        "decode": 6.432013993617147,
+        "predict": 30.641240009572357,
+        "render": 2.202331001171842,
+        "encode": 23.280180001165718,
+        "total": 62.555765005527064,
+        "request_total": 62.91665701428428
+      },
+      "response_bytes": 1184639,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2682.2999999821186,
+      "frame_id": 8,
+      "inference": 12.040039990097284,
+      "processing": {
+        "decode": 6.866043986519799,
+        "predict": 29.78488101507537,
+        "render": 2.325915003893897,
+        "encode": 22.373686981154606,
+        "total": 61.35052698664367,
+        "request_total": 61.62060800124891
+      },
+      "response_bytes": 1184601,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 2922.2999999821186,
+      "frame_id": 9,
+      "inference": 13.556024990975857,
+      "processing": {
+        "decode": 6.226616009371355,
+        "predict": 31.599809997715056,
+        "render": 2.6432749873492867,
+        "encode": 22.591087996261194,
+        "total": 63.06078899069689,
+        "request_total": 63.43446500250138
+      },
+      "response_bytes": 1184603,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3116,
+      "frame_id": 10,
+      "inference": 13.008822017582133,
+      "processing": {
+        "decode": 4.970462003257126,
+        "predict": 30.60019199620001,
+        "render": 2.142337994882837,
+        "encode": 22.72733600693755,
+        "total": 60.44032800127752,
+        "request_total": 60.71889298618771
+      },
+      "response_bytes": 1183158,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3341,
+      "frame_id": 11,
+      "inference": 13.43199101393111,
+      "processing": {
+        "decode": 6.186198996147141,
+        "predict": 31.133960001170635,
+        "render": 2.681998012121767,
+        "encode": 23.81658399826847,
+        "total": 63.81874100770801,
+        "request_total": 64.19742701109499
+      },
+      "response_bytes": 1183158,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3535.9000000059605,
+      "frame_id": 12,
+      "inference": 13.612431997898966,
+      "processing": {
+        "decode": 5.969009012915194,
+        "predict": 32.12696698028594,
+        "render": 2.7933779929298908,
+        "encode": 23.626725014764816,
+        "total": 64.51607900089584,
+        "request_total": 64.77631098823622
+      },
+      "response_bytes": 1183160,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3739.4000000059605,
+      "frame_id": 13,
+      "inference": 13.343914994038641,
+      "processing": {
+        "decode": 5.043910990934819,
+        "predict": 31.863239011727273,
+        "render": 2.1763420081697404,
+        "encode": 22.582300996873528,
+        "total": 61.66579300770536,
+        "request_total": 61.9115769804921
+      },
+      "response_bytes": 1183160,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 3928.0999999940395,
+      "frame_id": 14,
+      "inference": 12.733580981148407,
+      "processing": {
+        "decode": 4.571297991788015,
+        "predict": 30.45463701710105,
+        "render": 2.0268390071578324,
+        "encode": 23.086804983904585,
+        "total": 60.13957899995148,
+        "request_total": 60.37928198929876
+      },
+      "response_bytes": 1183132,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4153.4000000059605,
+      "frame_id": 15,
+      "inference": 13.160448026610538,
+      "processing": {
+        "decode": 5.365908989915624,
+        "predict": 30.666628008475527,
+        "render": 1.994157995795831,
+        "encode": 22.36953901592642,
+        "total": 60.3962340101134,
+        "request_total": 60.65750800189562
+      },
+      "response_bytes": 1183130,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4347.299999982119,
+      "frame_id": 16,
+      "inference": 12.072651996277273,
+      "processing": {
+        "decode": 4.843120987061411,
+        "predict": 29.725058004260063,
+        "render": 2.3607310140505433,
+        "encode": 22.659306996501982,
+        "total": 59.588217001874,
+        "request_total": 59.855962987057865
+      },
+      "response_bytes": 1183134,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4548.699999988079,
+      "frame_id": 17,
+      "inference": 12.58925799629651,
+      "processing": {
+        "decode": 4.67951298924163,
+        "predict": 30.000578000908718,
+        "render": 2.3545899894088507,
+        "encode": 22.44885900290683,
+        "total": 59.48353998246603,
+        "request_total": 59.76827800623141
+      },
+      "response_bytes": 1183131,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4741.299999982119,
+      "frame_id": 18,
+      "inference": 13.128677994245663,
+      "processing": {
+        "decode": 5.038580013206229,
+        "predict": 30.716531997313723,
+        "render": 2.0220409787725657,
+        "encode": 22.637065005255863,
+        "total": 60.41421799454838,
+        "request_total": 60.746275004930794
+      },
+      "response_bytes": 1183136,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 4932.299999982119,
+      "frame_id": 19,
+      "inference": 12.84642398240976,
+      "processing": {
+        "decode": 4.392860020743683,
+        "predict": 29.94427300291136,
+        "render": 2.0187039917800575,
+        "encode": 22.671749989967793,
+        "total": 59.02758700540289,
+        "request_total": 59.295523999026045
+      },
+      "response_bytes": 1182670,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5166.5999999940395,
+      "frame_id": 20,
+      "inference": 13.336219009943306,
+      "processing": {
+        "decode": 5.685423006070778,
+        "predict": 30.588689987780526,
+        "render": 2.580426022177562,
+        "encode": 22.248580993618816,
+        "total": 61.10312000964768,
+        "request_total": 61.34760202257894
+      },
+      "response_bytes": 1182669,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5353.799999982119,
+      "frame_id": 21,
+      "inference": 13.80854198941961,
+      "processing": {
+        "decode": 4.339479986811057,
+        "predict": 31.457642005989328,
+        "render": 2.030456002103165,
+        "encode": 22.540331992786378,
+        "total": 60.36790998768993,
+        "request_total": 60.61469699488953
+      },
+      "response_bytes": 1182669,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5543,
+      "frame_id": 22,
+      "inference": 12.099293002393097,
+      "processing": {
+        "decode": 5.244640982709825,
+        "predict": 29.307829012395814,
+        "render": 2.2130820143502206,
+        "encode": 22.603280987823382,
+        "total": 59.36883299727924,
+        "request_total": 59.64390200097114
+      },
+      "response_bytes": 1182671,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5734.799999982119,
+      "frame_id": 23,
+      "inference": 13.209930999437347,
+      "processing": {
+        "decode": 5.124654009705409,
+        "predict": 30.357462994288653,
+        "render": 2.542805013945326,
+        "encode": 23.720280994893983,
+        "total": 61.74520301283337,
+        "request_total": 62.00791001901962
+      },
+      "response_bytes": 1182669,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 5950.699999988079,
+      "frame_id": 24,
+      "inference": 12.069244985468686,
+      "processing": {
+        "decode": 5.400113994255662,
+        "predict": 30.245070985984057,
+        "render": 2.6530830073170364,
+        "encode": 22.995572013314813,
+        "total": 61.29384000087157,
+        "request_total": 61.623874003998935
+      },
+      "response_bytes": 1182672,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6143.699999988079,
+      "frame_id": 25,
+      "inference": 12.049498007399961,
+      "processing": {
+        "decode": 5.415391991846263,
+        "predict": 29.0281219931785,
+        "render": 2.56780200288631,
+        "encode": 22.482653002953157,
+        "total": 59.49396899086423,
+        "request_total": 59.72669899347238
+      },
+      "response_bytes": 1182666,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6336.5,
+      "frame_id": 26,
+      "inference": 13.324638013727963,
+      "processing": {
+        "decode": 5.039062001742423,
+        "predict": 30.44176200637594,
+        "render": 2.9129439790267497,
+        "encode": 22.22957499907352,
+        "total": 60.62334298621863,
+        "request_total": 60.914894012967125
+      },
+      "response_bytes": 1182670,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6533.0999999940395,
+      "frame_id": 27,
+      "inference": 12.37329002469778,
+      "processing": {
+        "decode": 5.450698983622715,
+        "predict": 30.45647099497728,
+        "render": 2.5067160022445023,
+        "encode": 22.384317009709775,
+        "total": 60.79820299055427,
+        "request_total": 61.09021499287337
+      },
+      "response_bytes": 1182668,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6723,
+      "frame_id": 28,
+      "inference": 13.85825700708665,
+      "processing": {
+        "decode": 4.120525991311297,
+        "predict": 31.06445900630206,
+        "render": 1.997775019844994,
+        "encode": 22.804760985309258,
+        "total": 59.98752100276761,
+        "request_total": 60.241090977797285
+      },
+      "response_bytes": 1182669,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 6914.299999982119,
+      "frame_id": 29,
+      "inference": 12.984534987481311,
+      "processing": {
+        "decode": 5.100778013002127,
+        "predict": 30.631160974735394,
+        "render": 2.1877230028621852,
+        "encode": 22.768584021832794,
+        "total": 60.6882460124325,
+        "request_total": 60.95806599478237
+      },
+      "response_bytes": 1182670,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7107.5999999940395,
+      "frame_id": 30,
+      "inference": 13.351467991014943,
+      "processing": {
+        "decode": 4.473042004974559,
+        "predict": 31.219230993883684,
+        "render": 2.2607519931625575,
+        "encode": 23.367154004517943,
+        "total": 61.32017899653874,
+        "request_total": 61.58763502025977
+      },
+      "response_bytes": 1182670,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7311,
+      "frame_id": 31,
+      "inference": 16.471293987706304,
+      "processing": {
+        "decode": 5.138419015565887,
+        "predict": 34.06125199398957,
+        "render": 2.1934050018899143,
+        "encode": 22.478694998426363,
+        "total": 63.871771009871736,
+        "request_total": 64.11442000535317
+      },
+      "response_bytes": 1182669,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7503.4000000059605,
+      "frame_id": 32,
+      "inference": 12.903071998152882,
+      "processing": {
+        "decode": 5.41933998465538,
+        "predict": 29.914526006905362,
+        "render": 2.30201001977548,
+        "encode": 22.395187988877296,
+        "total": 60.03106400021352,
+        "request_total": 60.27592599275522
+      },
+      "response_bytes": 1182667,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7701.5,
+      "frame_id": 33,
+      "inference": 13.203990005422384,
+      "processing": {
+        "decode": 4.509451013291255,
+        "predict": 31.373603007523343,
+        "render": 2.444660000037402,
+        "encode": 23.193536006147042,
+        "total": 61.52125002699904,
+        "request_total": 61.77960798959248
+      },
+      "response_bytes": 1182669,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 7894.5,
+      "frame_id": 34,
+      "inference": 14.242863020626828,
+      "processing": {
+        "decode": 4.855023988056928,
+        "predict": 32.023631007177755,
+        "render": 3.5014970053453,
+        "encode": 23.469085979741067,
+        "total": 63.84923798032105,
+        "request_total": 64.11673399270512
+      },
+      "response_bytes": 1182667,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8087.5999999940395,
+      "frame_id": 35,
+      "inference": 13.493356003891677,
+      "processing": {
+        "decode": 5.804668995551765,
+        "predict": 31.21861000545323,
+        "render": 2.3046249989420176,
+        "encode": 23.09275500010699,
+        "total": 62.420659000054,
+        "request_total": 62.69547899137251
+      },
+      "response_bytes": 1182666,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8282.799999982119,
+      "frame_id": 36,
+      "inference": 12.568609992740676,
+      "processing": {
+        "decode": 4.2290110141038895,
+        "predict": 30.862407002132386,
+        "render": 3.408069984288886,
+        "encode": 23.313884012168273,
+        "total": 61.813372012693435,
+        "request_total": 62.120461981976405
+      },
+      "response_bytes": 1182672,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8476.09999999404,
+      "frame_id": 37,
+      "inference": 12.082972010830417,
+      "processing": {
+        "decode": 6.325291993562132,
+        "predict": 29.63884497876279,
+        "render": 2.315935998922214,
+        "encode": 23.05691802757792,
+        "total": 61.33699099882506,
+        "request_total": 61.58114300342277
+      },
+      "response_bytes": 1182665,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8672.299999982119,
+      "frame_id": 38,
+      "inference": 13.203598995460197,
+      "processing": {
+        "decode": 4.920348001178354,
+        "predict": 30.300284997792915,
+        "render": 2.02579700271599,
+        "encode": 22.19512002193369,
+        "total": 59.44155002362095,
+        "request_total": 59.81044701184146
+      },
+      "response_bytes": 1182668,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 8865.90000000596,
+      "frame_id": 39,
+      "inference": 12.670441996306181,
+      "processing": {
+        "decode": 5.105026008095592,
+        "predict": 30.14014198561199,
+        "render": 2.67390301451087,
+        "encode": 22.488132992293686,
+        "total": 60.40720400051214,
+        "request_total": 60.65544401644729
+      },
+      "response_bytes": 1182668,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 9057.40000000596,
+      "frame_id": 40,
+      "inference": 14.005655015353113,
+      "processing": {
+        "decode": 5.117460008477792,
+        "predict": 32.51943798386492,
+        "render": 2.210697013651952,
+        "encode": 23.891935998108238,
+        "total": 63.7395310041029,
+        "request_total": 63.97471600212157
+      },
+      "response_bytes": 1182668,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 9248,
+      "frame_id": 41,
+      "inference": 13.010755006689578,
+      "processing": {
+        "decode": 5.936758010648191,
+        "predict": 30.693237989908084,
+        "render": 2.055513992672786,
+        "encode": 22.63530102209188,
+        "total": 61.32081101532094,
+        "request_total": 61.58119300380349
+      },
+      "response_bytes": 1182668,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    },
+    {
+      "at": 9437.799999982119,
+      "frame_id": 42,
+      "inference": 13.87131100636907,
+      "processing": {
+        "decode": 4.54382598400116,
+        "predict": 30.64648900181055,
+        "render": 2.895971992984414,
+        "encode": 23.772861022735015,
+        "total": 61.85914800153114,
+        "request_total": 62.09654701524414
+      },
+      "response_bytes": 1182666,
+      "images_returned": true,
+      "summary": {
+        "total": 1,
+        "with_mask": 1,
+        "without_mask": 0,
+        "mask_weared_incorrect": 0
+      },
+      "model_id": "unified_pt"
+    }
+  ]
+}

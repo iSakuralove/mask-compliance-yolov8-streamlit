@@ -1,8 +1,6 @@
 """Local FastAPI service. Run from the repository root: uvicorn backend.app:app."""
 from __future__ import annotations
 
-import base64
-import binascii
 import functools
 import logging
 import mimetypes
@@ -10,24 +8,21 @@ import uuid
 from contextlib import asynccontextmanager
 
 import anyio
-from fastapi import FastAPI, File, Form, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import FastAPI, File, Form, Request, UploadFile, WebSocket
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import ValidationError
 
 from .runtime import InferenceGateway, configure_threads
 from mask_detection import ModelCatalog, ModelManager
-from mask_detection.errors import (
-    FontError, ImageCodecError, ImageValidationError, MaskDetectionError,
-    ModelContractError, ModelLoadError, ParameterValidationError,
-)
+from mask_detection.errors import MaskDetectionError, ModelContractError
 
-from .errors import APIError, error_body
+from .errors import APIError, core_error, error_body
 from .evaluation import EvaluationRepository
-from .schemas import FrameMessage, ModelSelection, PredictParameters, PredictionDTO
+from .schemas import ModelSelection, PredictParameters, PredictionDTO
 from .settings import LEGACY_APP, Settings
+from .stream import serve_frames
 
 LOGGER = logging.getLogger(__name__)
 SAMPLES = (
@@ -38,14 +33,6 @@ SAMPLES = (
     ("demo_nomask_man", "demo_nomask_man.jpg", "未佩戴 · 男生"),
     ("demo_nomask_woman", "demo_nomask_woman.jpg", "未佩戴 · 女生"),
 )
-
-
-def core_error(exc: MaskDetectionError) -> tuple[str, int]:
-    if isinstance(exc, (ModelContractError, ModelLoadError, FontError)):
-        return "model_unavailable", 503
-    if isinstance(exc, (ImageCodecError, ImageValidationError, ParameterValidationError)):
-        return "invalid_image_or_parameters", 422
-    return "inference_failed", 500
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -200,48 +187,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @application.websocket("/api/v1/stream")
     async def stream(websocket: WebSocket):
-        origin = websocket.headers.get("origin")
-        if origin and origin not in settings.allowed_origins:
-            await websocket.close(code=1008, reason="Origin is not allowed")
-            return
-        gateway = websocket.app.state.gateway
-        if gateway.websocket_count >= settings.max_websockets:
-            await websocket.close(code=1013, reason="Too many active streams")
-            return
-        gateway.websocket_count += 1
-        last_frame = -1
-        try:
-            await websocket.accept()
-            await websocket.send_json({"type": "ready", "model": gateway.info.to_dict(), "max_frame_bytes": settings.max_frame_bytes})
-            while True:
-                request_id = uuid.uuid4().hex
-                frame_id = None
-                try:
-                    payload = await websocket.receive_json()
-                    message = FrameMessage.model_validate(payload)
-                    frame_id = message.frame_id
-                    if frame_id <= last_frame:
-                        raise APIError("stale_frame", "帧编号必须严格递增，请重新启动检测。")
-                    last_frame = frame_id
-                    if len(message.image_base64) > ((settings.max_frame_bytes + 2) // 3) * 4:
-                        raise APIError("image_too_large", "视频帧超过 5 MB 上限。", 413)
-                    try:
-                        data = base64.b64decode(message.image_base64, validate=True)
-                    except (binascii.Error, ValueError) as exc:
-                        raise APIError("invalid_base64", "视频帧不是有效的 Base64 图片。") from exc
-                    result = await gateway.predict(data, message.conf, message.iou, request_id, include_original=False, frame=True)
-                    await websocket.send_json({"type": "result", "frame_id": frame_id, "result": PredictionDTO.model_validate(result).model_dump()})
-                except (ValidationError, ValueError) as exc:
-                    await websocket.send_json({"type": "error", "frame_id": frame_id, **error_body("invalid_request", "帧请求无效，请发送 JPG/PNG 帧、递增编号及 0–1 阈值。", request_id)})
-                except APIError as exc:
-                    await websocket.send_json({"type": "error", "frame_id": frame_id, **error_body(exc.code, exc.message, request_id)})
-                except MaskDetectionError as exc:
-                    code, _ = core_error(exc)
-                    await websocket.send_json({"type": "error", "frame_id": frame_id, **error_body(code, str(exc), request_id)})
-        except WebSocketDisconnect:
-            pass
-        finally:
-            gateway.websocket_count -= 1
+        await serve_frames(websocket, websocket.app.state.gateway, settings)
 
     if settings.frontend_dist.is_dir():
         application.mount("/", StaticFiles(directory=settings.frontend_dist, html=True), name="frontend")

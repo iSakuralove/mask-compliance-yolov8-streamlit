@@ -4,15 +4,17 @@ React + FastAPI 控制台提供图片检测、拍照检测、实时媒体和模�
 
 ## 本地 Web 控制台
 
-在已有项目 Python 环境中，从仓库根目录运行以下 PowerShell 命令。首次构建需要 Node.js，已验证版本为 Node.js 24.21.0 和 Python 3.12.3。
+在已有项目 Python 环境中，从仓库根目录构建并启动。Linux 本机使用以下命令；新环境先按下文 CPU/GPU 说明安装推理依赖和 `backend/requirements.txt` 中的 Web 依赖。
 
-```powershell
-npm.cmd --prefix frontend ci
-npm.cmd --prefix frontend run build
-.\.venv\Scripts\python.exe -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+```bash
+npm --prefix frontend ci
+npm --prefix frontend run build
+.venv/bin/python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
 ```
 
 等终端显示服务启动后，打开 [本地控制台](http://127.0.0.1:8000/#/image)。构建产物已存在时可以直接启动 Uvicorn。新环境依赖、开发模式和可复现验证见 [Phase 2 交付说明](docs/phase2.md)。
+
+实时视频使用二进制帧上传和浏览器标注，PNG 在下载时生成。前后端需同步更新；性能对比、协议及验证记录见 [实时媒体性能优化](docs/features/realtime-stream-performance.md)。
 
 ## 一、原 Streamlit 应用
 

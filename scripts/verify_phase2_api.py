@@ -1,13 +1,13 @@
 """Verify the running Phase 2 HTTP and WebSocket adapters with real assets."""
 from __future__ import annotations
 
-import base64
+import argparse
 import json
 import os
 import sys
-import uuid
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import httpx
 import websocket
@@ -55,12 +55,16 @@ def response_summary(response: httpx.Response) -> dict:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base-url", default="http://127.0.0.1:8000")
+    args = parser.parse_args()
+    base_url = args.base_url.rstrip("/")
     os.environ["NO_PROXY"] = "127.0.0.1,localhost"
     timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     output = OUT_ROOT / timestamp
     output.mkdir(parents=True, exist_ok=True)
-    records: dict = {"execution_type": "real_http_and_websocket_against_running_service", "base_url": "http://127.0.0.1:8000", "samples": {}, "checks": {}}
-    with httpx.Client(base_url="http://127.0.0.1:8000", timeout=120) as client:
+    records: dict = {"execution_type": "real_http_and_websocket_against_running_service", "base_url": base_url, "samples": {}, "checks": {}}
+    with httpx.Client(base_url=base_url, timeout=120, trust_env=False) as client:
         health = client.get("/api/v1/health")
         health.raise_for_status()
         model = health.json()["model"]
@@ -133,18 +137,23 @@ def main() -> None:
         )
 
     image_bytes = (APP / "test_images" / FILES["demo_crowd_mixed"]).read_bytes()
-    ws = websocket.create_connection("ws://127.0.0.1:8000/api/v1/stream", timeout=120, origin="http://127.0.0.1:5180")
+    url = urlsplit(base_url)
+    ws_url = ("wss" if url.scheme == "https" else "ws") + "://" + url.netloc + "/api/v1/stream"
+    ws = websocket.create_connection(ws_url, timeout=120, origin=base_url)
     try:
         ready = json.loads(ws.recv())
-        encoded = base64.b64encode(image_bytes).decode("ascii")
-        ws.send(json.dumps({"type": "frame", "frame_id": 0, "image_base64": encoded, "conf": 0.40, "iou": 0.45}))
+        header = json.dumps({"type": "frame", "frame_id": 0, "conf": 0.40, "iou": 0.45}).encode("utf-8")
+        packet = len(header).to_bytes(4, "big") + header + image_bytes
+        ws.send_binary(packet)
         result = json.loads(ws.recv())
-        ws.send(json.dumps({"type": "frame", "frame_id": 0, "image_base64": encoded, "conf": 0.40, "iou": 0.45}))
+        ws.send_binary(packet)
         stale = json.loads(ws.recv())
         records["websocket"] = {
             "ready_type": ready.get("type"), "ready_device": ready.get("model", {}).get("device"),
             "result_type": result.get("type"), "result_frame_id": result.get("frame_id"),
             "result_summary": (result.get("result") or {}).get("summary"),
+            "frame_protocol": ready.get("frame_protocol"),
+            "images_returned": any(key in (result.get("result") or {}) for key in ("annotation", "original")),
             "stale_type": stale.get("type"), "stale_code": (stale.get("error") or {}).get("code"),
         }
     finally:
@@ -160,6 +169,7 @@ def main() -> None:
         "evaluation_snapshot_read": records["evaluation"]["comparison_rows"] == 4 and records["evaluation"]["training_epochs"] == 40,
         "websocket_frame_result": records["websocket"]["ready_type"] == "ready" and records["websocket"]["result_type"] == "result" and records["websocket"]["result_frame_id"] == 0,
         "websocket_stale_frame_rejected": records["websocket"]["stale_type"] == "error" and records["websocket"]["stale_code"] == "stale_frame",
+        "websocket_binary_data_only": records["websocket"]["frame_protocol"] == "binary-v1" and not records["websocket"]["images_returned"],
     })
     records["passed"] = all(records["checks"].values())
     (output / "api-record.json").write_text(json.dumps(records, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

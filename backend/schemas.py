@@ -21,7 +21,6 @@ class ModelSelection(BaseModel):
 class FrameMessage(PredictParameters):
     type: Literal["frame"]
     frame_id: Annotated[StrictInt, Field(ge=0, le=2**31 - 1)]
-    image_base64: str = Field(min_length=1)
 
 
 class DetectionDTO(BaseModel):
@@ -54,7 +53,7 @@ class EncodedImageDTO(BaseModel):
     filename: str
 
 
-class PredictionDTO(BaseModel):
+class FramePredictionDTO(BaseModel):
     request_id: str
     model_id: str
     model_label: str
@@ -71,5 +70,8 @@ class PredictionDTO(BaseModel):
     contract_id: str
     parameters: dict[str, float | int]
     processing_ms: dict[str, float]
+
+
+class PredictionDTO(FramePredictionDTO):
     annotation: EncodedImageDTO
     original: EncodedImageDTO | None

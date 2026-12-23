@@ -89,7 +89,6 @@ jobs:
         run: node frontend/scripts/upload-qiniu.mjs
 
       - name: Deploy Cloudflare static assets
-        id: cloudflare
         uses: cloudflare/wrangler-action@953926a2e2182532811c01a25e53647d93bf07c0 # v4.1.3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -97,8 +96,3 @@ jobs:
           wranglerVersion: '4.177.0'
           packageManager: npm
           command: deploy
-
-      - name: Record deployment URL
-        env:
-          DEPLOYMENT_URL: ${{ steps.cloudflare.outputs.deployment-url }}
-        run: printf '部署地址：%s\n' "$DEPLOYMENT_URL" >> "$GITHUB_STEP_SUMMARY"

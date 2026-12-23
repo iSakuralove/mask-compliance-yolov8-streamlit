@@ -2,10 +2,12 @@
 
 ## 项目结构
 
-Streamlit 应用及推理辅助代码位于 `Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/`，模型、示例图片、预览图和评测图也保存在该目录。仓库根目录的 Python 脚本用于整理数据集、训练并导出 YOLOv8 模型、评测模型及辅助界面校验。环境配置和部署说明以根目录 `README.md` 为准；团队执行资料位于根目录的 Markdown 文件和 `阶段任务文档/`。
+React 纯静态控制台位于 `frontend/`，模型和示例在构建时从 `Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/` 交付到 `frontend/dist/`。该目录还保留原 Streamlit 应用，`backend/` 与 `mask_detection/` 保留独立 Python 接口和推理核心。仓库根目录的 Python 脚本用于整理数据集、训练、评测和界面校验。环境配置和部署说明以根目录 `README.md` 为准；团队执行资料位于根目录的 Markdown 文件和 `阶段任务文档/`。
 
 ## 开发与运行命令
 
+- `npm --prefix frontend ci`、`npm --prefix frontend run build`：按现有锁文件安装并生成完整静态站点。`npm --prefix frontend run dev` 或 `run preview` 启动独立前端，不需要 FastAPI。
+- `npm --prefix frontend test`：静态资源交付与模型指纹测试。静态部署与子目录说明见 `docs/features/static-browser-inference.md`。
 - `python -m venv .venv`：创建独立 Python 环境。依赖安装方式见根目录 `README.md` 的 CPU/GPU 说明；子目录的 `requirements.txt` 含有无效的旧包名 `pytorch`。
 - `streamlit run Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/app.py`：启动本地应用。修改后在浏览器检查图片上传和检测流程。
 - 数据集整理、训练和评测脚本使用硬编码的 `F:\YOLO` 路径。运行前先核对并修改路径，确认本地数据集和所需 GPU 可用。
@@ -16,7 +18,7 @@ Python 使用 4 个空格缩进；函数和变量使用 `snake_case`，类使用
 
 ## 测试与验证
 
-仓库没有统一的自动化测试套件。修改应用后，启动 Streamlit，手动检查改动涉及的交互，并用有代表性的图片或视频验证。修改数据或模型时，记录所用数据集、模型和评测命令。`verify_app_ui.py` 依赖 Windows 本机路径，且会重启已有应用进程，不适合作为通用冒烟测试。
+修改 React 控制台后，运行前端测试和构建，并用普通静态服务验证。`scripts/verify_static_ui.py --with-media` 执行真实 WASM 模型、模拟摄像头和短视频检查，默认将证据保存到临时目录；脚本不会启动或重启已有服务。修改原应用后再检查 Streamlit。修改数据或模型时，记录所用数据集、模型和评测命令。旧 `verify_app_ui.py` 依赖 Windows 本机路径且会重启应用，不适合作为通用冒烟测试。
 
 ## 提交与 Pull Request
 

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Camera, Cpu, Image, Power, RotateCcw } from 'lucide-react'
 import { useCamera } from '@/hooks/useCamera'
 import { captureFrame } from '@/lib/media'
-import { errorMessage } from '@/lib/api'
+import { errorMessage } from '@/lib/inference'
 import type { Prediction } from '@/lib/types'
 import { Badge, CompleteBadge, ErrorBanner, Loading } from '@/components/Status'
 import { ComplianceBreakdown, CurrentAlerts, DetectionDetails, DetectionMetrics, ModelCard, ResultDownloads, ResultTiming } from '@/components/DetectionSummary'
@@ -40,7 +40,7 @@ export default function CameraPage({ model, ready, client, thresholds, onThresho
   }, [client, model?.model_id])
 
   const capture = async () => {
-    if (!videoRef.current || camera.status !== 'ready' || busy) return
+    if (!ready || !client || !videoRef.current || camera.status !== 'ready' || busy) return
     const controller = new AbortController()
     controllerRef.current?.abort()
     controllerRef.current = controller

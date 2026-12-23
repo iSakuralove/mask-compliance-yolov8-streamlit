@@ -202,8 +202,7 @@ select { min-height: 38px; max-width: 100%; color: var(--ink); background: var(-
 select:disabled { color: var(--muted); }
 .model-switcher select { min-width: 184px; padding-right: 16px; text-overflow: ellipsis; }
 .page-controls { display: flex; align-items: center; justify-content: flex-end; gap: 14px; flex-wrap: wrap; }
-.runtime-switcher, .browser-model-source, .browser-model-source > label { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: 13.5px; white-space: nowrap; }
-.runtime-switcher select { min-width: 138px; }
+.browser-model-source, .browser-model-source > label { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: 13.5px; white-space: nowrap; }
 .browser-model-source { gap: 8px; }
 .browser-model-source select { min-width: 126px; }
 .browser-file-button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; color: var(--blue-text); background: var(--blue-soft); border: 1px solid #38bdf826; border-radius: 10px; font-size: 13px; white-space: nowrap; transition: background .2s var(--ease-silk), border-color .2s var(--ease-silk); }
@@ -531,7 +530,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .nav-item svg { width: 14px; height: 14px; }
   .page-heading { margin-block: 17px 12px; gap: 8px; }
   .page-controls { width: 100%; justify-content: flex-end; }
-  .runtime-switcher select, .browser-model-source select { min-width: 0; max-width: 150px; }
+  .browser-model-source select { min-width: 0; max-width: 150px; }
   .browser-model-source small { max-width: 110px; }
   h1 { font-size: 25px; }
   .model-switcher { gap: 5px; }

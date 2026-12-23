@@ -1,56 +1,41 @@
-import { createReadStream, existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
-import { join } from 'node:path'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { defineConfig, loadEnv, type Plugin } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
+import { createStaticAssets } from './static-assets.ts'
 
-const ortRuntimeFiles = [
-  'ort-wasm-simd-threaded.wasm',
-  'ort-wasm-simd-threaded.mjs',
-  'ort-wasm-simd-threaded.asyncify.wasm',
-  'ort-wasm-simd-threaded.asyncify.mjs',
-]
-
-function onnxRuntimeAssets(): Plugin {
-  const packageDist = fileURLToPath(new URL('./node_modules/onnxruntime-web/dist/', import.meta.url))
+function inferenceAssets(): Plugin {
   return {
-    name: 'onnxruntime-web-assets',
+    name: 'static-inference-assets',
     configureServer(server) {
-      server.middlewares.use('/ort-runtime', (request, response, next) => {
-        const fileName = request.url?.replace(/^\//, '') ?? ''
-        if (!ortRuntimeFiles.includes(fileName)) {
+      const assets = new Map(createStaticAssets().map(asset => [asset.fileName, asset]))
+      server.middlewares.use((request, response, next) => {
+        const pathname = new URL(request.url ?? '/', 'http://localhost').pathname
+        const base = server.config.base
+        if (!pathname.startsWith(base) || !['GET', 'HEAD'].includes(request.method ?? 'GET')) {
           next()
           return
         }
-        const filePath = join(packageDist, fileName)
-        if (!existsSync(filePath)) {
+        const asset = assets.get(pathname.slice(base.length))
+        if (!asset) {
           next()
           return
         }
-        response.setHeader('Cache-Control', 'public, max-age=31536000, immutable')
-        response.setHeader('Content-Type', fileName.endsWith('.wasm') ? 'application/wasm' : 'text/javascript')
-        createReadStream(filePath).pipe(response)
+        response.setHeader('Content-Type', asset.contentType)
+        response.setHeader('Content-Length', asset.source.length)
+        response.setHeader('Cache-Control', asset.fileName === 'catalog.json' ? 'no-cache' : 'public, max-age=3600')
+        response.end(request.method === 'HEAD' ? undefined : asset.source)
       })
     },
     generateBundle() {
-      for (const fileName of ortRuntimeFiles) {
-        this.emitFile({ type: 'asset', fileName: `ort-runtime/${fileName}`, source: readFileSync(join(packageDist, fileName)) })
+      for (const asset of createStaticAssets()) {
+        this.emitFile({ type: 'asset', fileName: asset.fileName, source: asset.source })
       }
     },
   }
 }
 
-export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '')
-  const apiTarget = env.MASK_VITE_API_TARGET || env.VITE_API_TARGET || 'http://127.0.0.1:8000'
-  return {
-    plugins: [onnxRuntimeAssets(), react(), tailwindcss()],
-    resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
-    server: {
-      proxy: {
-        '/api': { target: apiTarget, changeOrigin: true, ws: true, secure: false },
-      },
-    },
-  }
+export default defineConfig({
+  plugins: [inferenceAssets(), react(), tailwindcss()],
+  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
 })

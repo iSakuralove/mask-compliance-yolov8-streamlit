@@ -1,5 +1,7 @@
 # Phase 2 Web 控制台交付
 
+本文保留 React + FastAPI 阶段的历史交付与验收记录。当前前端已采用纯静态浏览器推理，启动、部署和当前验证入口以 [纯静态改造说明](features/static-browser-inference.md) 为准。
+
 控制台有三个页面，生产构建由 FastAPI 在同一地址提供页面、HTTP API 和 WebSocket。页面布局采用当前空间玻璃控制台设计。检测、设备状态和实时指标分别来自推理结果、服务状态和当前媒体帧。 [实施约束](phase2-surface-brief.md) · [设计规范](../DESIGN.md)
 
 ## 启动

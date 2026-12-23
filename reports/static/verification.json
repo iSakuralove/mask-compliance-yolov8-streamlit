@@ -184,8 +184,9 @@
     "zero_browser_page_errors": true,
     "zero_browser_console_errors": true
   },
-  "full_evidence_directory": "/tmp/mask-static-ui-c06_wt47",
+  "full_evidence_directory": "/tmp/mask-static-ui-p4bot887",
   "limitations": [
     "Physical camera, long videos, other codecs, hardware WebGPU and public hosting were not validated in this run."
-  ]
+  ],
+  "merged_main_commit": "80e73ce67811c9930c60023a92db6e4543c2db3c"
 }

@@ -33,6 +33,19 @@ interface BrowserRuntime {
   model: ModelInfo
 }
 
+interface ReadyRuntime {
+  session: import('onnxruntime-web').InferenceSession
+  ort: OrtModule
+  provider: BrowserExecutionProvider
+}
+
+interface PreparedInput {
+  input: Float32Array
+  scale: number
+  padX: number
+  padY: number
+}
+
 function requestId(): string {
   return globalThis.crypto?.randomUUID?.() ?? `browser-${Date.now()}-${Math.random().toString(16).slice(2)}`
 }
@@ -291,6 +304,11 @@ export class BrowserInferenceClient {
   private readonly samples: readonly Sample[]
   private readonly loadAbort = new AbortController()
   private runtime: BrowserRuntime | null = null
+  private preprocessCanvas: HTMLCanvasElement | null = null
+  private preprocessContext: CanvasRenderingContext2D | null = null
+  private inputBuffer: Float32Array | null = null
+  private previewCanvas: HTMLCanvasElement | null = null
+  private previewContext: CanvasRenderingContext2D | null = null
 
   constructor(profile: ModelOption, source: ModelSource, samples: readonly Sample[]) {
     this.profile = profile
@@ -336,6 +354,135 @@ export class BrowserInferenceClient {
     return this.runtime
   }
 
+  private async ensureRuntime(): Promise<ReadyRuntime> {
+    if (!this.runtime || !this.session || !this.ort || !this.provider) await this.load()
+    if (!this.session || !this.ort || !this.provider || !this.runtime) {
+      throw new InferenceError('浏览器模型尚未准备好。', 'browser_model_not_ready')
+    }
+    return { session: this.session, ort: this.ort, provider: this.provider }
+  }
+
+  private getPreprocessSurface(inputSize: number): { context: CanvasRenderingContext2D; input: Float32Array } {
+    if (!this.preprocessCanvas || this.preprocessCanvas.width !== inputSize || this.preprocessCanvas.height !== inputSize) {
+      const canvas = document.createElement('canvas')
+      canvas.width = inputSize
+      canvas.height = inputSize
+      const context = canvas.getContext('2d', { willReadFrequently: true })
+      if (!context) throw new InferenceError('浏览器无法创建预处理画布。', 'browser_canvas_unavailable')
+      this.preprocessCanvas = canvas
+      this.preprocessContext = context
+      this.inputBuffer = new Float32Array(3 * inputSize * inputSize)
+    }
+    if (!this.preprocessContext || !this.inputBuffer) {
+      throw new InferenceError('浏览器预处理缓冲区尚未准备好。', 'browser_canvas_unavailable')
+    }
+    return { context: this.preprocessContext, input: this.inputBuffer }
+  }
+
+  private getPreviewSurface(width: number, height: number): { canvas: HTMLCanvasElement; context: CanvasRenderingContext2D } {
+    if (!this.previewCanvas || this.previewCanvas.width !== width || this.previewCanvas.height !== height) {
+      const canvas = document.createElement('canvas')
+      canvas.width = width
+      canvas.height = height
+      const context = canvas.getContext('2d')
+      if (!context) throw new InferenceError('浏览器无法创建视频预览画布。', 'browser_canvas_unavailable')
+      this.previewCanvas = canvas
+      this.previewContext = context
+    }
+    if (!this.previewCanvas || !this.previewContext) {
+      throw new InferenceError('浏览器视频预览缓冲区尚未准备好。', 'browser_canvas_unavailable')
+    }
+    return { canvas: this.previewCanvas, context: this.previewContext }
+  }
+
+  private prepareInput(source: CanvasImageSource, width: number, height: number): PreparedInput {
+    const inputSize = this.profile.input_size
+    const scale = Math.min(inputSize / width, inputSize / height)
+    const resizedWidth = Math.max(1, Math.round(width * scale))
+    const resizedHeight = Math.max(1, Math.round(height * scale))
+    const padX = Math.floor((inputSize - resizedWidth) / 2)
+    const padY = Math.floor((inputSize - resizedHeight) / 2)
+    const { context, input } = this.getPreprocessSurface(inputSize)
+    context.fillStyle = 'rgb(114, 114, 114)'
+    context.fillRect(0, 0, inputSize, inputSize)
+    context.drawImage(source, padX, padY, resizedWidth, resizedHeight)
+    const pixels = context.getImageData(0, 0, inputSize, inputSize).data
+    const plane = inputSize * inputSize
+    for (let index = 0; index < plane; index += 1) {
+      const pixel = index * 4
+      input[index] = pixels[pixel] / 255
+      input[plane + index] = pixels[pixel + 1] / 255
+      input[plane * 2 + index] = pixels[pixel + 2] / 255
+    }
+    return { input, scale, padX, padY }
+  }
+
+  private async predictSource(
+    sourceImage: CanvasImageSource,
+    bitmap: ImageBitmap | null,
+    width: number,
+    height: number,
+    thresholds: Thresholds,
+    signal: AbortSignal | undefined,
+    includeImages: boolean,
+    started: number,
+    runtime: ReadyRuntime,
+  ): Promise<Prediction> {
+    if (signal?.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
+    const prepared = this.prepareInput(sourceImage, width, height)
+    const preprocessed = performance.now()
+    if (signal?.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
+    const inputName = runtime.session.inputNames[0]
+    const outputName = runtime.session.outputNames[0]
+    const tensor = new runtime.ort.Tensor('float32', prepared.input, [1, 3, this.profile.input_size, this.profile.input_size])
+    const outputs = await runtime.session.run({ [inputName]: tensor })
+    if (signal?.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
+    const output = outputs[outputName]
+    const outputData = output && 'getData' in output && output.location !== 'cpu'
+      ? await output.getData()
+      : output?.data
+    if (!output || !outputData) throw new InferenceError('浏览器模型未返回检测结果。', 'browser_invalid_output')
+    const inferred = performance.now()
+    const detections = decodeOutput(
+      outputData as ArrayLike<number>, output.dims, this.profile, width, height,
+      prepared.scale, prepared.padX, prepared.padY, thresholds.conf, thresholds.iou,
+    )
+    const postprocessed = performance.now()
+    const images = includeImages && bitmap
+      ? drawImages(bitmap, detections, width, height)
+      : { annotation: null, original: null }
+    const total = performance.now() - started
+    const inference = inferred - preprocessed
+    const result: Prediction = {
+      request_id: requestId(),
+      model_id: this.profile.model_id,
+      model_label: this.profile.label,
+      engine: 'ONNX Runtime Web',
+      image_width: width,
+      image_height: height,
+      bbox_format: 'xyxy',
+      bbox_coordinate_space: 'original_image_pixels',
+      detections,
+      summary: summary(detections),
+      timing_ms: { preprocess: preprocessed - started, inference, postprocess: postprocessed - inferred, total },
+      device: runtime.provider,
+      counting_unit: 'detection_boxes',
+      contract_id: this.profile.model_id,
+      parameters: { conf: thresholds.conf, iou: thresholds.iou, input_size: this.profile.input_size },
+      processing_ms: {
+        preprocess: preprocessed - started,
+        predict: inference,
+        postprocess: postprocessed - inferred,
+        total,
+        request_total: total,
+      },
+      annotation: images.annotation,
+      original: images.original,
+      client_elapsed_ms: total,
+    }
+    return validatePrediction(result)
+  }
+
   async dispose(): Promise<void> {
     this.loadAbort.abort()
     const session = this.session
@@ -343,6 +490,11 @@ export class BrowserInferenceClient {
     this.runtime = null
     this.provider = null
     this.ort = null
+    this.preprocessCanvas = null
+    this.preprocessContext = null
+    this.inputBuffer = null
+    this.previewCanvas = null
+    this.previewContext = null
     if (session) await session.release()
   }
 
@@ -352,101 +504,61 @@ export class BrowserInferenceClient {
     signal: AbortSignal | undefined,
     includeImages = true,
   ): Promise<Prediction> {
-    if (!this.session || !this.ort || !this.provider || !this.runtime) await this.load()
-    if (!this.session || !this.ort || !this.provider || !this.runtime) {
-      throw new InferenceError('浏览器模型尚未准备好。', 'browser_model_not_ready')
-    }
-    if (signal?.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
-    const started = performance.now()
     let bitmap: ImageBitmap | null = null
     let width = 0
     let height = 0
     try {
+      const runtime = await this.ensureRuntime()
+      const inferenceStarted = performance.now()
+      if (signal?.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
       bitmap = await createImageBitmap(file)
       width = bitmap.width
       height = bitmap.height
       if (!width || !height || width * height > MAX_IMAGE_PIXELS) {
         throw new InferenceError('图片像素数超过 2500 万限制。', 'image_too_large')
       }
-      const inputSize = this.profile.input_size
-      const scale = Math.min(inputSize / width, inputSize / height)
-      const resizedWidth = Math.max(1, Math.round(width * scale))
-      const resizedHeight = Math.max(1, Math.round(height * scale))
-      const padX = Math.floor((inputSize - resizedWidth) / 2)
-      const padY = Math.floor((inputSize - resizedHeight) / 2)
-      const canvas = document.createElement('canvas')
-      canvas.width = inputSize
-      canvas.height = inputSize
-      const context = canvas.getContext('2d', { willReadFrequently: true })
-      if (!context) throw new InferenceError('浏览器无法创建预处理画布。', 'browser_canvas_unavailable')
-      context.fillStyle = 'rgb(114, 114, 114)'
-      context.fillRect(0, 0, inputSize, inputSize)
-      context.drawImage(bitmap, padX, padY, resizedWidth, resizedHeight)
-      const pixels = context.getImageData(0, 0, inputSize, inputSize).data
-      const input = new Float32Array(3 * inputSize * inputSize)
-      const plane = inputSize * inputSize
-      for (let index = 0; index < plane; index += 1) {
-        const pixel = index * 4
-        input[index] = pixels[pixel] / 255
-        input[plane + index] = pixels[pixel + 1] / 255
-        input[plane * 2 + index] = pixels[pixel + 2] / 255
-      }
-      const preprocessed = performance.now()
-      if (signal?.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
-      const inputName = this.session.inputNames[0]
-      const outputName = this.session.outputNames[0]
-      const tensor = new this.ort.Tensor('float32', input, [1, 3, inputSize, inputSize])
-      const outputs = await this.session.run({ [inputName]: tensor })
-      if (signal?.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
-      const output = outputs[outputName]
-      const outputData = output && 'getData' in output && output.location !== 'cpu'
-        ? await output.getData()
-        : output?.data
-      if (!output || !outputData) throw new InferenceError('浏览器模型未返回检测结果。', 'browser_invalid_output')
-      const inferred = performance.now()
-      const detections = decodeOutput(
-        outputData as ArrayLike<number>, output.dims, this.profile, width, height,
-        scale, padX, padY, thresholds.conf, thresholds.iou,
-      )
-      const postprocessed = performance.now()
-      const images = includeImages
-        ? drawImages(bitmap, detections, width, height)
-        : { annotation: null, original: null }
-      const total = performance.now() - started
-      const inference = inferred - preprocessed
-      const result: Prediction = {
-        request_id: requestId(),
-        model_id: this.profile.model_id,
-        model_label: this.profile.label,
-        engine: 'ONNX Runtime Web',
-        image_width: width,
-        image_height: height,
-        bbox_format: 'xyxy',
-        bbox_coordinate_space: 'original_image_pixels',
-        detections,
-        summary: summary(detections),
-        timing_ms: { preprocess: preprocessed - started, inference, postprocess: postprocessed - inferred, total },
-        device: this.provider,
-        counting_unit: 'detection_boxes',
-        contract_id: this.profile.model_id,
-        parameters: { conf: thresholds.conf, iou: thresholds.iou, input_size: inputSize },
-        processing_ms: {
-          preprocess: preprocessed - started,
-          predict: inference,
-          postprocess: postprocessed - inferred,
-          total,
-          request_total: total,
-        },
-        annotation: images.annotation,
-        original: images.original,
-        client_elapsed_ms: total,
-      }
-      return validatePrediction(result)
+      return await this.predictSource(bitmap, bitmap, width, height, thresholds, signal, includeImages, inferenceStarted, runtime)
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') throw error
       throw new InferenceError(errorText(error), error instanceof InferenceError ? error.code : 'browser_inference_failed')
     } finally {
       bitmap?.close()
+    }
+  }
+
+  async predictVideoFrame(
+    video: HTMLVideoElement,
+    thresholds: Thresholds,
+    signal?: AbortSignal,
+    _source: InferenceSource = 'video',
+  ): Promise<{ prediction: Prediction; preview: Blob }> {
+    const width = video.videoWidth
+    const height = video.videoHeight
+    try {
+      const runtime = await this.ensureRuntime()
+      const inferenceStarted = performance.now()
+      if (signal?.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
+      if (video.readyState < 2 || !width || !height) {
+        throw new InferenceError('画面尚未就绪，请等待摄像头或视频加载后重试。', 'video_frame_not_ready')
+      }
+      const scale = Math.min(1, 640 / Math.max(width, height))
+      const previewWidth = Math.max(1, Math.round(width * scale))
+      const previewHeight = Math.max(1, Math.round(height * scale))
+      const preview = this.getPreviewSurface(previewWidth, previewHeight)
+      preview.context.drawImage(video, 0, 0, previewWidth, previewHeight)
+      const prediction = await this.predictSource(
+        preview.canvas, null, width, height, thresholds, signal, false, inferenceStarted, runtime,
+      )
+      const previewBlob = await new Promise<Blob>((resolve, reject) => {
+        preview.canvas.toBlob(blob => {
+          if (blob) resolve(blob)
+          else reject(new InferenceError('当前画面无法编码，请重新载入输入。', 'video_frame_encode_failed'))
+        }, 'image/jpeg', 0.8)
+      })
+      return { prediction, preview: previewBlob }
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') throw error
+      throw new InferenceError(errorText(error), error instanceof InferenceError ? error.code : 'browser_inference_failed')
     }
   }
 

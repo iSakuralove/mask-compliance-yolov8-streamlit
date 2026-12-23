@@ -1,0 +1,135 @@
+name: Sync to Gitee
+
+on:
+  push:
+    branches:
+      - "**"
+    tags:
+      - "**"
+  workflow_dispatch:
+    inputs:
+      sync_all:
+        description: "同步所有分支和标签（取消勾选则仅同步当前触发分支）"
+        type: boolean
+        default: true
+      force_push:
+        description: "强制推送并覆盖 Gitee 目标引用（谨慎开启）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-gitee
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Push repository to Gitee
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Sync to Gitee
+        shell: bash
+        env:
+          GITEE_REPO_URL: ${{ secrets.GITEE_REPO_URL || vars.GITEE_REPO_URL }}
+          GITEE_USERNAME: ${{ secrets.GITEE_USERNAME || vars.GITEE_USERNAME }}
+          GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
+          GITEE_PRIVATE_KEY: ${{ secrets.GITEE_PRIVATE_KEY }}
+          EVENT_NAME: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          SYNC_ALL: ${{ inputs.sync_all }}
+          FORCE_PUSH: ${{ inputs.force_push }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "${GITEE_REPO_URL}" ]]; then
+            echo "::error::未配置 GITEE_REPO_URL，请在仓库 Secrets 或 Variables 中设置 Gitee 仓库地址。"
+            exit 1
+          fi
+
+          TMP_DIR="$(mktemp -d)"
+          cleanup() {
+            rm -rf "${TMP_DIR}"
+          }
+          trap cleanup EXIT
+
+          if [[ -n "${GITEE_PRIVATE_KEY}" ]]; then
+            if [[ "${GITEE_REPO_URL}" == http://* || "${GITEE_REPO_URL}" == https://* ]]; then
+              echo "::error::已配置 GITEE_PRIVATE_KEY，但 GITEE_REPO_URL 为 HTTP(S) 地址；请改用 git@gitee.com:owner/repo.git 或改用 GITEE_TOKEN。"
+              exit 1
+            fi
+
+            SSH_KEY_FILE="${TMP_DIR}/id_gitee"
+            KNOWN_HOSTS_FILE="${TMP_DIR}/known_hosts"
+            printf '%s\n' "${GITEE_PRIVATE_KEY}" | tr -d '\r' > "${SSH_KEY_FILE}"
+            chmod 600 "${SSH_KEY_FILE}"
+
+            ssh-keyscan -T 15 gitee.com > "${KNOWN_HOSTS_FILE}"
+            if [[ ! -s "${KNOWN_HOSTS_FILE}" ]]; then
+              echo "::error::获取 gitee.com SSH 主机指纹失败。"
+              exit 1
+            fi
+
+            export GIT_SSH_COMMAND="ssh -i \"${SSH_KEY_FILE}\" -o IdentitiesOnly=yes -o UserKnownHostsFile=\"${KNOWN_HOSTS_FILE}\" -o StrictHostKeyChecking=yes"
+          elif [[ -n "${GITEE_TOKEN}" ]]; then
+            if [[ -z "${GITEE_USERNAME}" ]]; then
+              echo "::error::使用 HTTPS 私人令牌同步时，必须同时配置 GITEE_USERNAME（Gitee 个人空间用户名）。"
+              exit 1
+            fi
+            if [[ "${GITEE_REPO_URL}" != http://* && "${GITEE_REPO_URL}" != https://* ]]; then
+              echo "::error::已配置 GITEE_TOKEN，但 GITEE_REPO_URL 不是 HTTP(S) 地址；请使用 https://gitee.com/owner/repo.git。"
+              exit 1
+            fi
+
+            ASKPASS_SCRIPT="${TMP_DIR}/git-askpass.sh"
+            cat <<'EOF' > "${ASKPASS_SCRIPT}"
+          #!/usr/bin/env bash
+          case "$1" in
+            *Username*) printf '%s\n' "${GITEE_USERNAME}" ;;
+            *Password*) printf '%s\n' "${GITEE_TOKEN}" ;;
+          esac
+          EOF
+            chmod 700 "${ASKPASS_SCRIPT}"
+            export GIT_ASKPASS="${ASKPASS_SCRIPT}"
+            export GIT_TERMINAL_PROMPT=0
+          else
+            echo "::error::未检测到 Gitee 认证信息。请配置 HTTPS 方式（GITEE_REPO_URL + GITEE_USERNAME + GITEE_TOKEN）或 SSH 方式（GITEE_REPO_URL + GITEE_PRIVATE_KEY）。"
+            exit 1
+          fi
+
+          if git remote get-url gitee >/dev/null 2>&1; then
+            git remote set-url gitee "${GITEE_REPO_URL}"
+          else
+            git remote add gitee "${GITEE_REPO_URL}"
+          fi
+
+          GIT_HTTP_ARGS=(
+            -c http.version=HTTP/1.1
+            -c http.postBuffer=524288000
+            -c http.lowSpeedLimit=1024
+            -c http.lowSpeedTime=60
+          )
+
+          FORCE_ARGS=()
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" && "${FORCE_PUSH}" == "true" ]]; then
+            FORCE_ARGS+=(--force)
+          fi
+
+          if [[ "${EVENT_NAME}" == "workflow_dispatch" && "${SYNC_ALL}" != "false" ]]; then
+            git fetch origin --prune --tags
+            git symbolic-ref -d refs/remotes/origin/HEAD 2>/dev/null || true
+            git "${GIT_HTTP_ARGS[@]}" push --progress "${FORCE_ARGS[@]}" gitee "refs/remotes/origin/*:refs/heads/*"
+            git "${GIT_HTTP_ARGS[@]}" push --progress "${FORCE_ARGS[@]}" gitee --tags
+          elif [[ "${REF_TYPE}" == "tag" ]]; then
+            git "${GIT_HTTP_ARGS[@]}" push --progress "${FORCE_ARGS[@]}" gitee "refs/tags/${REF_NAME}:refs/tags/${REF_NAME}"
+          else
+            git "${GIT_HTTP_ARGS[@]}" push --progress "${FORCE_ARGS[@]}" gitee "HEAD:refs/heads/${REF_NAME}"
+          fi

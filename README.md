@@ -14,6 +14,8 @@ npm --prefix frontend run preview
 
 打开 `http://127.0.0.1:5180/#/image`，等浏览器模型加载完成后检测。开发时运行 `npm --prefix frontend run dev`。默认构建将模型、字体、示例与 WASM 随 `frontend/dist/` 交付；需要把大文件放到七牛云时，设置 `VITE_ASSET_BASE_URL`，构建会将模型和运行时另存到 `frontend/dist-assets/` 并生成上传清单。配置方法、测试域名限制、子目录部署和验收命令见 [纯静态改造与部署说明](docs/features/static-browser-inference.md)。
 
+`main` 上的相关修改会触发 `.github/workflows/deploy-cloudflare.yml`，先增量上传并核验七牛资源，再发布 Cloudflare Workers 静态站点。六项配置全部读取仓库级 Secrets；具体名称、HTTPS 和跨域要求见 [自动部署约定](docs/features/static-browser-inference.md#自动部署约定)。
+
 ## 一、原 Streamlit 应用
 
 主应用入口：`Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/app.py`

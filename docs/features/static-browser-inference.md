@@ -33,7 +33,19 @@ VITE_ASSET_BASE_URL=https://assets.example.com/mask-assets/ npm --prefix fronten
 
 暂用七牛云测试域名时，以控制台提供的实际协议和剩余有效期为准。[官方测试域名使用规范](https://developer.qiniu.com/faq/cdn/other-fusion/1319-test-domain-access-restriction-rules) 明确域名在 30 个自然日后自动回收且不能续期，每自然日回源总流量限制为 10 GB，不用于正式生产环境。HTTPS 页面需要 HTTPS 模型和运行时地址；代码会在发起资源请求前明确拒绝 HTTP 地址。如果测试域名仅提供 HTTP，先从 localhost 页面测试，公网验收需要可用的 HTTPS 资源地址。模型原文件继续保留在 Git；此配置不涉及训练数据集或 PT 权重归档。
 
-最终七牛云域名尚未提供，真实上传和公网验收待执行；这里没有自动上传，也不读取或保存七牛云密钥。取消环境变量后重新构建即可恢复完整同源交付，同时清除上次生成的 `dist-assets/`，避免误上传旧文件。
+取消环境变量后重新构建即可恢复完整同源交付，同时清除上次生成的 `dist-assets/`，避免误上传旧文件。实际资源域名和凭据由 GitHub Secrets 提供，不能从仓库读取其值。
+
+### 自动部署约定
+
+采用 GitHub Actions 统一执行测试、外链构建、七牛云增量上传和 Cloudflare Workers Static Assets 发布。站点名默认为 `mask-compliance`，由根目录 `wrangler.jsonc` 管理；仅发布 `main`，也支持从 `main` 手动触发。
+
+以下六项全部放在仓库级 Secrets：`CLOUDFLARE_ACCOUNT_ID`、`CLOUDFLARE_API_TOKEN`、`QINIU_ACCESS_KEY`、`QINIU_SECRET_KEY`、`QINIU_BUCKET`、`VITE_ASSET_BASE_URL`。部署配置统一通过 `secrets.*` 读取，不依赖 Variables。Cloudflare 令牌使用对应账号的 Workers 编辑权限；AK/SK 只在上传步骤读取，不进入网页。资源地址会进入公开页面，这是浏览器下载模型所需的信息。
+
+流程必须先核对本地清单和 SHA-256，再按七牛 ETag 检查远端对象。已存在且一致的文件跳过上传，指纹不符时停止，不覆盖或删除旧版本。新上传凭证限定单个对象并禁止覆盖；设置 MIME 与长缓存后核验公开 HTTPS 地址，全部成功才发布网页。
+
+默认要求资源支持公共跨域响应 `Access-Control-Allow-Origin: *`。如已有固定站点域名和跨域白名单，可额外设置 `CLOUDFLARE_SITE_ORIGIN` Secret，按该真实来源核验。HTTP 测试域名会在上传前被拒绝，需要改用 HTTPS 资源地址。首次公网执行和凭据有效性仍需以 Actions 实际结果为准。
+
+本地验证上传清单可执行 `VITE_ASSET_BASE_URL=<构建时使用的 HTTPS 资源目录> node frontend/scripts/upload-qiniu.mjs --dry-run`，该模式不连接云服务。Actions 失败时查看对应步骤：缺少配置或 HTTP 地址会停在 Secrets 检查；七牛查询、上传、公开地址或响应头失败会停在资源核验；Cloudflare 权限或站点设置问题会停在发布步骤。修正 Secrets 或空间配置后，从 `main` 手动重跑工作流。部署成功的访问地址显示在运行摘要中。
 
 验收门禁：默认与外链构建均通过资源测试和类型检查；外链页面目录没有 ONNX/WASM；上传清单逐项对应文件指纹；双端口静态服务下完成真实 WASM 推理和媒体流程。最终七牛云环境还需验证跨域响应、MIME、域名有效期和 HTTPS。
 

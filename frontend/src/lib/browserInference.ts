@@ -10,6 +10,10 @@ import {
   writeCachedRuntime,
   type RuntimeCacheDescriptor,
 } from './modelCache'
+import {
+  SiteModelDownloadManager,
+  type SiteModelDownloadSnapshot,
+} from './modelDownloads'
 import type {
   BrowserExecutionProvider,
   Detection,
@@ -254,6 +258,41 @@ async function fetchBufferWithProgress(
     if (idleTimer !== null) clearTimeout(idleTimer)
     signal?.removeEventListener('abort', forwardAbort)
   }
+}
+
+const siteModelDownloads = new SiteModelDownloadManager({
+  readCachedModel,
+  writeCachedModel,
+  deleteCachedModel,
+  fetchModelBuffer: (url, expectedBytes, onChunk) => fetchBufferWithProgress(
+    url,
+    expectedBytes,
+    undefined,
+    '网站模型文件读取失败，请检查资源地址后重试。',
+    'browser_model_unavailable',
+    onChunk,
+  ),
+  sha256,
+  formatError: errorText,
+  createUnverifiedError: message => new InferenceError(message, 'browser_model_unverified'),
+})
+
+export type { SiteModelDownloadSnapshot }
+
+export function startSiteModelDownload(profile: ModelOption): void {
+  siteModelDownloads.startDownload(profile)
+}
+
+export function subscribeSiteModelDownloads(listener: () => void): () => void {
+  return siteModelDownloads.subscribe(listener)
+}
+
+export function getSiteModelDownloadSnapshots(): ReadonlyMap<string, SiteModelDownloadSnapshot> {
+  return siteModelDownloads.getSnapshots()
+}
+
+export function invalidateSiteModelDownload(sha256Digest: string): void {
+  siteModelDownloads.invalidate(sha256Digest)
 }
 
 export async function identifyLocalModel(file: File, models: ModelOption[]): Promise<ModelOption> {
@@ -747,60 +786,85 @@ export class BrowserInferenceClient {
     let buffer: ArrayBuffer | null = null
     let fromCache = false
     let cached = false
+    let verifiedByDownloadManager = false
     if (this.source.kind === 'local') {
       onProgress?.({ stage: 'reading_cache', fromCache: true, totalBytes: this.profile.size_bytes })
       buffer = await this.source.file.arrayBuffer()
     } else {
-      if (this.source.allowNetwork === false) {
-        onProgress?.({ stage: 'reading_cache', fromCache: true, totalBytes: this.profile.size_bytes })
-      }
-      const cachedBuffer = await readCachedModel(this.profile)
+      const activeDownload = await siteModelDownloads.awaitActiveDownload(
+        this.profile.sha256,
+        this.loadAbort.signal,
+        onProgress,
+      )
       if (this.loadAbort.signal.aborted) throw abortError()
-      if (cachedBuffer) {
-        onProgress?.({ stage: 'verifying_cache', fromCache: true, totalBytes: this.profile.size_bytes })
-        const cachedDigest = await sha256(cachedBuffer)
-        if (this.loadAbort.signal.aborted) throw abortError()
-        if (cachedDigest === this.profile.sha256) {
-          buffer = cachedBuffer
+      if (activeDownload) {
+        buffer = activeDownload.buffer
+        fromCache = activeDownload.fromCache
+        cached = activeDownload.cached
+        verifiedByDownloadManager = true
+      } else {
+        const memoryBuffer = siteModelDownloads.getMemoryBuffer(this.profile)
+        if (memoryBuffer) {
+          buffer = memoryBuffer
           fromCache = true
-          cached = true
-        } else {
-          await deleteCachedModel(this.profile.sha256)
+          cached = false
+          verifiedByDownloadManager = true
+        }
+      }
+      if (!buffer) {
+        if (this.source.allowNetwork === false) {
+          onProgress?.({ stage: 'reading_cache', fromCache: true, totalBytes: this.profile.size_bytes })
+        }
+        const cachedBuffer = await readCachedModel(this.profile)
+        if (this.loadAbort.signal.aborted) throw abortError()
+        if (cachedBuffer) {
+          onProgress?.({ stage: 'verifying_cache', fromCache: true, totalBytes: this.profile.size_bytes })
+          const cachedDigest = await sha256(cachedBuffer)
+          if (this.loadAbort.signal.aborted) throw abortError()
+          if (cachedDigest === this.profile.sha256) {
+            buffer = cachedBuffer
+            fromCache = true
+            cached = true
+          } else {
+            await deleteCachedModel(this.profile.sha256)
+          }
         }
       }
       if (!buffer) {
         if (this.source.allowNetwork === false) {
           throw new InferenceError('本地缓存中没有可用的模型文件，请点击模型右侧下载图标重新下载。', 'browser_model_cache_miss')
         }
-        buffer = await fetchBufferWithProgress(
-          this.source.url,
-          this.profile.size_bytes,
+        siteModelDownloads.startDownload({ ...this.profile, weights_url: this.source.url })
+        const downloaded = await siteModelDownloads.awaitActiveDownload(
+          this.profile.sha256,
           this.loadAbort.signal,
-          '网站模型文件读取失败，请检查资源地址后重试。',
-          'browser_model_unavailable',
-          (loadedBytes, totalBytes) => {
-            onProgress?.({ stage: 'downloading_model', fromCache: false, loadedBytes, totalBytes })
-          },
+          onProgress,
         )
+        if (this.loadAbort.signal.aborted) throw abortError()
+        if (!downloaded) {
+          throw new InferenceError('网站模型文件读取失败，请检查资源地址后重试。', 'browser_model_unavailable')
+        }
+        buffer = downloaded.buffer
+        fromCache = downloaded.fromCache
+        cached = downloaded.cached
+        verifiedByDownloadManager = true
       }
     }
     if (this.loadAbort.signal.aborted) throw abortError()
-    if (!fromCache) {
-      onProgress?.({ stage: 'verifying_model', fromCache: false, totalBytes: this.profile.size_bytes })
-      const digest = await sha256(buffer)
-      if (this.loadAbort.signal.aborted) throw abortError()
-      if (digest !== this.profile.sha256) {
-        throw new InferenceError('模型文件 SHA-256 与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
-      }
-      if (buffer.byteLength !== this.profile.size_bytes) {
+    if (!verifiedByDownloadManager) {
+      if (!fromCache) {
+        onProgress?.({ stage: 'verifying_model', fromCache: false, totalBytes: this.profile.size_bytes })
+        const digest = await sha256(buffer)
+        if (this.loadAbort.signal.aborted) throw abortError()
+        if (digest !== this.profile.sha256) {
+          throw new InferenceError('模型文件 SHA-256 与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
+        }
+        if (buffer.byteLength !== this.profile.size_bytes) {
+          throw new InferenceError('模型文件大小与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
+        }
+      } else if (buffer.byteLength !== this.profile.size_bytes) {
         throw new InferenceError('模型文件大小与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
       }
-      if (this.source.kind === 'url') {
-        onProgress?.({ stage: 'saving_cache', fromCache: false, totalBytes: this.profile.size_bytes })
-        cached = await writeCachedModel(this.profile, buffer)
-      }
-    } else if (buffer.byteLength !== this.profile.size_bytes) {
-      throw new InferenceError('模型文件大小与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
     }
     if (this.loadAbort.signal.aborted) throw abortError()
     const prepared = await prepareOrtRuntime(this.loadAbort.signal, fromCache, onProgress)

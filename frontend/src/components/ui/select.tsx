@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { createPortal } from 'react-dom'
-import { Check, ChevronDown } from 'lucide-react'
+import { Check, ChevronDown, RefreshCw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export interface SelectOption {
   value: string
   label: string
+  badge?: string
   disabled?: boolean
 }
 
@@ -14,6 +15,8 @@ interface SelectProps {
   options: SelectOption[]
   onValueChange: (value: string) => void
   disabled?: boolean
+  loading?: boolean
+  loadingLabel?: string
   placeholder?: string
   className?: string
   'aria-label'?: string
@@ -32,6 +35,8 @@ export function Select({
   options,
   onValueChange,
   disabled = false,
+  loading = false,
+  loadingLabel = '正在加载',
   placeholder = '请选择',
   className,
   'aria-label': ariaLabel,
@@ -156,12 +161,16 @@ export function Select({
         aria-expanded={open}
         disabled={disabled}
         data-open={open || undefined}
+        data-loading={loading || undefined}
         className={cn('custom-select-trigger', className)}
         onClick={() => !disabled && setOpen(previous => !previous)}
         onKeyDown={handleKeyDown}
       >
         <span className="custom-select-label">{selectedOption?.label ?? placeholder}</span>
-        <ChevronDown className="custom-select-chevron" size={15} strokeWidth={1.85} aria-hidden="true" />
+        <span className="custom-select-indicators">
+          {loading && <RefreshCw className="spinner custom-select-spinner" size={14} aria-label={loadingLabel} />}
+          <ChevronDown className="custom-select-chevron" size={15} strokeWidth={1.85} aria-hidden="true" />
+        </span>
       </button>
       {open && position && createPortal(
         <div
@@ -185,6 +194,7 @@ export function Select({
                 key={option.value}
                 type="button"
                 role="option"
+                aria-label={option.label}
                 aria-selected={selected}
                 disabled={option.disabled}
                 data-highlighted={highlighted || undefined}
@@ -193,7 +203,10 @@ export function Select({
                 onClick={() => commitIndex(index)}
               >
                 <span className="custom-select-option-label">{option.label}</span>
-                {selected && <Check className="custom-select-check" size={14} strokeWidth={2.2} aria-hidden="true" />}
+                <span className="custom-select-option-meta">
+                  {option.badge && <span className="custom-select-option-badge" aria-hidden="true">{option.badge}</span>}
+                  {selected && <Check className="custom-select-check" size={14} strokeWidth={2.2} aria-hidden="true" />}
+                </span>
               </button>
             )
           })}

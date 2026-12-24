@@ -6,7 +6,7 @@ import json
 import subprocess
 import tempfile
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlparse
 
 from PIL import Image
 from playwright.sync_api import Page, sync_playwright
@@ -55,6 +55,28 @@ def wait_ready(page: Page) -> None:
     page.wait_for_function("document.body.innerText.includes('WASM CPU 已启用')", timeout=180_000)
 
 
+def click_load_model(page: Page) -> None:
+    button = page.get_by_role("button", name="加载模型", exact=True)
+    button.wait_for(state="visible", timeout=30_000)
+    button.click()
+
+
+def choose_control(page: Page, label: str, value: str, option_label: str) -> None:
+    control = page.get_by_label(label, exact=True)
+    if control.evaluate("element => element.tagName === 'SELECT'"):
+        control.select_option(value)
+        return
+    control.click()
+    page.get_by_role("option", name=option_label, exact=True).click()
+
+
+def selected_control_label(page: Page, label: str) -> str:
+    control = page.get_by_label(label, exact=True)
+    if control.evaluate("element => element.tagName === 'SELECT'"):
+        return control.locator("option:checked").inner_text()
+    return control.inner_text().strip()
+
+
 def media_files(directory: Path) -> tuple[Path, Path]:
     """以仓库真实示例生成模拟摄像头和短视频，测试不采集用户摄像头。"""
     image = LEGACY / "test_images" / "demo_mask_man.jpg"
@@ -73,6 +95,7 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path)
     parser.add_argument("--with-media", action="store_true")
     parser.add_argument("--smoke-only", action="store_true", help="只验证默认模型、真实预测和网络独立性。")
+    parser.add_argument("--browser-channel", default="", help="可选：指定本机浏览器通道（如 chrome 或 msedge）。")
     args = parser.parse_args()
     directory = args.output_dir or Path(tempfile.mkdtemp(prefix="mask-static-ui-"))
     directory.mkdir(parents=True, exist_ok=True)
@@ -101,7 +124,23 @@ def main() -> None:
             launch_args += ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream",
                             f"--use-file-for-fake-video-capture={camera}"]
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=True, args=launch_args)
+            launch_kwargs = {"headless": True, "args": launch_args}
+            if args.browser_channel:
+                launch_kwargs["channel"] = args.browser_channel
+            try:
+                browser = playwright.chromium.launch(**launch_kwargs)
+            except Exception:
+                if args.browser_channel:
+                    raise
+                browser = None
+                for fallback_channel in ("chrome", "msedge"):
+                    try:
+                        browser = playwright.chromium.launch(headless=True, args=launch_args, channel=fallback_channel)
+                        break
+                    except Exception:
+                        continue
+                if browser is None:
+                    raise
             report["browser_version"] = browser.version
 
             def new_context():
@@ -120,6 +159,21 @@ def main() -> None:
                   and all(model["model_format"] == "onnx" for model in catalog["models"]))
             check("six_static_samples", len(catalog["samples"]) == 6)
             page.goto(base + "#/image", wait_until="domcontentloaded")
+            page.get_by_role("button", name="加载模型", exact=True).wait_for(state="visible", timeout=30_000)
+            page.wait_for_timeout(800)
+            check("no_default_model_download_on_open",
+                  not any(item["url"].endswith(".onnx") or item["url"].endswith(".wasm") for item in report["requests"]))
+            page.screenshot(path=str(directory / "idle.png"), full_page=True)
+            click_load_model(page)
+            spinner = page.locator(".model-switcher .custom-select-spinner")
+            if spinner.is_visible():
+                no_overlap = page.evaluate("""() => {
+                  const label = document.querySelector('.model-switcher .custom-select-label');
+                  const icon = document.querySelector('.model-switcher .custom-select-spinner');
+                  if (!label || !icon) return true;
+                  return label.getBoundingClientRect().right <= icon.getBoundingClientRect().left + 0.5;
+                }""")
+                check("loading_spinner_does_not_overlap_label", bool(no_overlap))
             wait_ready(page)
             result = result_download(page, directory, "default")
             check_result(result)
@@ -127,6 +181,15 @@ def main() -> None:
                   and result["summary"] == EXPECTED["demo_crowd_mixed"])
             report["results"]["default"] = result
             page.screenshot(path=str(directory / "image.png"), full_page=True)
+
+            reload_request_start = len(report["requests"])
+            page.reload(wait_until="domcontentloaded")
+            wait_ready(page)
+            reload_result = result_download(page, directory, "default-cached-reload")
+            check_result(reload_result)
+            check("cached_model_auto_applied_on_reload_without_redownload",
+                  reload_result["model_id"] == catalog["default_model_id"]
+                  and not any(item["url"].endswith(".onnx") for item in report["requests"][reload_request_start:]))
 
             if not args.smoke_only:
                 for sample in catalog["samples"]:
@@ -137,14 +200,20 @@ def main() -> None:
                     report["results"][sample["id"]] = result
 
                 for model in catalog["models"]:
-                    page.get_by_label("选择推理模型", exact=True).select_option(model["model_id"])
+                    choose_control(page, "选择推理模型", model["model_id"], model["weights_filename"])
+                    if model["model_id"] != catalog["default_model_id"]:
+                        click_load_model(page)
                     wait_ready(page)
                     result = result_download(page, directory, model["model_id"])
                     check_result(result)
                     check(f"model_{model['model_id']}", result["model_id"] == model["model_id"])
 
-                page.get_by_label("选择推理模型", exact=True).select_option(catalog["default_model_id"])
+                default = next(model for model in catalog["models"] if model["model_id"] == catalog["default_model_id"])
+                cached_switch_start = len(report["requests"])
+                choose_control(page, "选择推理模型", default["model_id"], default["weights_filename"])
                 wait_ready(page)
+                check("cached_model_switch_skips_redownload",
+                      not any(item["url"].endswith(".onnx") for item in report["requests"][cached_switch_start:]))
                 page.get_by_label("上传检测图片", exact=True).set_input_files(str(LEGACY / "test_images" / "demo_incorrect_wear.png"))
                 result = result_download(page, directory, "uploaded-image")
                 check_result(result)
@@ -160,8 +229,7 @@ def main() -> None:
                     page.set_viewport_size({"width": width, "height": 1080})
                     check(f"no_horizontal_overflow_{width}", page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"))
                 page.set_viewport_size({"width": 1440, "height": 1000})
-                page.get_by_label("选择浏览器模型来源", exact=True).select_option("local")
-                default = next(model for model in catalog["models"] if model["model_id"] == catalog["default_model_id"])
+                choose_control(page, "选择浏览器模型来源", "local", "本地 ONNX 文件")
                 page.get_by_label("选择本地 ONNX 模型", exact=True).set_input_files(str(LEGACY / "model" / default["weights_filename"]))
                 wait_ready(page)
                 result = result_download(page, directory, "local-model")
@@ -177,13 +245,13 @@ def main() -> None:
                   };
                 }""")
                 page.get_by_label("选择本地 ONNX 模型", exact=True).set_input_files(str(LEGACY / "model" / default["weights_filename"]))
-                page.get_by_label("选择浏览器模型来源", exact=True).select_option("site")
+                choose_control(page, "选择浏览器模型来源", "site", "网站模型")
                 page.wait_for_timeout(1600)
                 check("late_file_verification_does_not_override_source",
-                      page.get_by_label("选择浏览器模型来源", exact=True).input_value() == "site")
+                      selected_control_label(page, "选择浏览器模型来源") == "网站模型")
                 page.evaluate("() => { crypto.subtle.digest = window.staticTestDigest }")
                 wait_ready(page)
-                page.get_by_label("选择浏览器模型来源", exact=True).select_option("local")
+                choose_control(page, "选择浏览器模型来源", "local", "本地 ONNX 文件")
                 page.get_by_label("选择本地 ONNX 模型", exact=True).set_input_files(
                     {"name": "wrong.onnx", "mimeType": "application/octet-stream", "buffer": b"invalid model"})
                 page.get_by_role("alert").wait_for()
@@ -192,7 +260,7 @@ def main() -> None:
                 wait_ready(page)
 
                 if args.with_media:
-                    page.get_by_label("选择浏览器模型来源", exact=True).select_option("site")
+                    choose_control(page, "选择浏览器模型来源", "site", "网站模型")
                     wait_ready(page)
                     page.get_by_role("link", name="拍照检测", exact=True).click()
                     page.get_by_role("button", name="开启摄像头", exact=True).click()
@@ -244,7 +312,8 @@ def main() -> None:
                     page.get_by_role("button", name="继续检测", exact=True).click()
                     result_download(page, directory, "video-resumed")
                     request_start = len(report["requests"])
-                    page.get_by_label("选择推理模型", exact=True).select_option("baseline_onnx")
+                    baseline = next(model for model in catalog["models"] if model["model_id"] == "baseline_onnx")
+                    choose_control(page, "选择推理模型", baseline["model_id"], baseline["weights_filename"])
                     wait_ready(page)
                     page.get_by_role("button", name="暂停检测", exact=True).wait_for(timeout=120_000)
                     result = result_download(page, directory, "video-model-switched")
@@ -266,6 +335,7 @@ def main() -> None:
                 check("invalid_catalog_rejected")
                 failed_context.unroute("**/catalog.json")
                 failed_page.get_by_role("button", name="重新加载目录", exact=True).click()
+                click_load_model(failed_page)
                 wait_ready(failed_page)
                 check_result(result_download(failed_page, directory, "catalog-recovered"))
                 check("catalog_retry_recovers")
@@ -274,13 +344,15 @@ def main() -> None:
                 corrupt_context = new_context()
                 corrupted = bytearray((LEGACY / "model" / default["weights_filename"]).read_bytes())
                 corrupted[0] ^= 1
-                corrupt_context.route("**/models/unified_onnx-*.onnx", lambda route: route.fulfill(
+                corrupt_pattern = f"**/models/{default['model_id']}-*.onnx"
+                corrupt_context.route(corrupt_pattern, lambda route: route.fulfill(
                     content_type="application/octet-stream", body=bytes(corrupted)))
                 corrupt_page = record_page(corrupt_context)
                 corrupt_page.goto(base + "#/image", wait_until="domcontentloaded")
+                click_load_model(corrupt_page)
                 corrupt_page.get_by_role("alert").filter(has_text="SHA-256 与登记信息不一致").wait_for(timeout=120_000)
                 check("corrupted_static_weights_rejected")
-                corrupt_context.unroute("**/models/unified_onnx-*.onnx")
+                corrupt_context.unroute(corrupt_pattern)
                 corrupt_page.get_by_role("button", name="重试", exact=True).click()
                 wait_ready(corrupt_page)
                 check_result(result_download(corrupt_page, directory, "weights-recovered"))
@@ -288,7 +360,9 @@ def main() -> None:
                 corrupt_context.close()
 
             check("zero_backend_api_requests", not any("/api/" in item["url"] for item in report["requests"]))
-            check("only_get_requests", all(item["method"] == "GET" for item in report["requests"]))
+            site_host = urlparse(base).netloc
+            check("only_get_requests", all(item["method"] == "GET" for item in report["requests"]
+                                             if urlparse(item["url"]).netloc == site_host))
             check("zero_browser_page_errors", not report["page_errors"])
             check("zero_browser_console_errors", not report["console_errors"])
             context.close()

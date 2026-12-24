@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Aperture, Camera, Cpu, FileUp, Image, Moon, RefreshCw, Sun, Video } from 'lucide-react'
-import { errorMessage } from '@/lib/inference'
+import { Aperture, Camera, CheckCircle2, Cpu, Download, FileUp, Image, Info, Moon, RefreshCw, Sun, Video } from 'lucide-react'
+import { InferenceError, errorMessage } from '@/lib/inference'
 import { loadStaticCatalog } from '@/lib/catalog'
 import { BrowserInferenceClient, identifyLocalModel } from '@/lib/browserInference'
+import { listCachedModelDigests, readLastModelId, writeLastModelId } from '@/lib/modelCache'
 import type { BrowserExecutionProvider, ModelInfo, ModelOption, PageId, Sample, Thresholds } from '@/lib/types'
 import { ErrorBanner } from '@/components/Status'
 import type { VisionLayers } from '@/components/VisionStage'
@@ -34,9 +35,21 @@ function currentPage(): PageId {
   return PAGES.find(page => page.id === id)?.id ?? 'image'
 }
 
-function deviceName(model: ModelInfo | null): string {
-  if (!model) return '模型准备好后即可在本机检测'
-  return model.device_name
+function formatModelSize(sizeBytes: number): string {
+  return `${(sizeBytes / (1024 * 1024)).toFixed(1)} MB`
+}
+
+function deviceName(
+  model: ModelInfo | null,
+  options: { idle: boolean; localWaiting: boolean; loadingFromCache: boolean; loadedFromCache: boolean },
+): string {
+  if (model) {
+    return options.loadedFromCache ? `${model.device_name} · 本地缓存` : model.device_name
+  }
+  if (options.localWaiting) return '选择本地 ONNX 文件后即可检测'
+  if (options.idle) return '点击“加载模型”后开始检测'
+  if (options.loadingFromCache) return '复用本地缓存，不消耗流量'
+  return '模型准备好后即可在本机检测'
 }
 
 function providerLabel(provider: BrowserExecutionProvider | undefined): string {
@@ -61,7 +74,10 @@ export default function App() {
   const [browserStatus, setBrowserStatus] = useState<BrowserStatus>('idle')
   const [browserError, setBrowserError] = useState('')
   const [browserClient, setBrowserClient] = useState<BrowserInferenceClient | null>(null)
-  const [browserRuntime, setBrowserRuntime] = useState<{ provider: BrowserExecutionProvider; model: ModelInfo } | null>(null)
+  const [browserRuntime, setBrowserRuntime] = useState<{ provider: BrowserExecutionProvider; model: ModelInfo; fromCache: boolean; cached: boolean } | null>(null)
+  const [cachedDigests, setCachedDigests] = useState<Set<string>>(() => new Set())
+  const [cacheChecked, setCacheChecked] = useState(false)
+  const [requestedModelId, setRequestedModelId] = useState<string | null>(null)
   const browserModelInput = useRef<HTMLInputElement>(null)
   const localModelSelection = useRef(0)
   const changeThresholds = useCallback((value: Thresholds) => setThresholds(value), [])
@@ -83,18 +99,38 @@ export default function App() {
     const controller = new AbortController()
     setCatalogStatus('loading')
     setCatalogError('')
-    loadStaticCatalog(controller.signal).then(catalog => {
+    setCacheChecked(false)
+    Promise.all([
+      loadStaticCatalog(controller.signal),
+      listCachedModelDigests(),
+    ]).then(([catalog, digests]) => {
       if (controller.signal.aborted) return
+      const savedModelId = readLastModelId()
       setModels(catalog.models)
       setSamples(catalog.samples)
+      setCachedDigests(digests)
       setLocalModelProfile(null)
       setBrowserModelFile(null)
-      setBrowserModelId(current => current && catalog.models.some(model => model.model_id === current) ? current : catalog.default_model_id)
+      setRequestedModelId(null)
+      setBrowserModelId(current => {
+        if (current && catalog.models.some(model => model.model_id === current)) return current
+        const candidates = [
+          catalog.models.find(model => model.model_id === savedModelId),
+          catalog.models.find(model => model.model_id === catalog.default_model_id),
+          ...catalog.models,
+        ]
+        const cachedModel = candidates.find(model => model && digests.has(model.sha256))
+        if (cachedModel) return cachedModel.model_id
+        return catalog.default_model_id
+      })
+      setCacheChecked(true)
       setCatalogStatus('ready')
     }).catch(error => {
       if (controller.signal.aborted) return
       setModels([])
       setSamples([])
+      setCachedDigests(new Set())
+      setCacheChecked(true)
       setCatalogStatus('error')
       setCatalogError(errorMessage(error))
     })
@@ -105,9 +141,16 @@ export default function App() {
     ? localModelProfile
     : models.find(model => model.model_id === browserModelId) ?? models[0]
   const browserModels = localModelProfile ? [...models, localModelProfile] : models
+  const currentProfileCached = Boolean(
+    browserModelSource === 'site' && browserProfile && cachedDigests.has(browserProfile.sha256),
+  )
+  const allowSiteNetwork = Boolean(
+    browserModelSource === 'site' && browserProfile && requestedModelId === browserProfile.model_id,
+  )
+  const shouldLoadSiteModel = browserModelSource === 'site' && (currentProfileCached || allowSiteNetwork)
 
   useEffect(() => {
-    if (!browserProfile) {
+    if (!browserProfile || !cacheChecked) {
       setBrowserStatus('idle')
       setBrowserError('')
       setBrowserClient(null)
@@ -121,9 +164,16 @@ export default function App() {
       setBrowserRuntime(null)
       return
     }
+    if (browserModelSource === 'site' && !shouldLoadSiteModel) {
+      setBrowserStatus('idle')
+      setBrowserError('')
+      setBrowserClient(null)
+      setBrowserRuntime(null)
+      return
+    }
     const source = browserModelSource === 'local'
       ? { kind: 'local' as const, file: browserModelFile! }
-      : { kind: 'url' as const, url: browserProfile.weights_url }
+      : { kind: 'url' as const, url: browserProfile.weights_url, allowNetwork: allowSiteNetwork }
     const client = new BrowserInferenceClient(browserProfile, source, samples)
     let cancelled = false
     setBrowserStatus('loading')
@@ -135,11 +185,36 @@ export default function App() {
         void client.dispose()
         return
       }
+      if (runtime.cached) {
+        setCachedDigests(previous => {
+          if (previous.has(browserProfile.sha256)) return previous
+          const next = new Set(previous)
+          next.add(browserProfile.sha256)
+          return next
+        })
+      }
+      if (browserModelSource === 'site') {
+        writeLastModelId(browserProfile.model_id)
+      }
       setBrowserClient(client)
       setBrowserRuntime(runtime)
       setBrowserStatus('ready')
     }).catch(error => {
       if (cancelled) return
+      if (error instanceof InferenceError && error.code === 'browser_model_cache_miss') {
+        setCachedDigests(previous => {
+          if (!previous.has(browserProfile.sha256)) return previous
+          const next = new Set(previous)
+          next.delete(browserProfile.sha256)
+          return next
+        })
+        setBrowserStatus('idle')
+        setBrowserError('')
+        setBrowserClient(null)
+        setBrowserRuntime(null)
+        void client.dispose()
+        return
+      }
       setBrowserStatus('error')
       setBrowserError(errorMessage(error))
       setBrowserClient(null)
@@ -154,6 +229,9 @@ export default function App() {
     browserModelFile,
     browserModelSource,
     browserProfile,
+    cacheChecked,
+    shouldLoadSiteModel,
+    allowSiteNetwork,
     samples,
     browserRetry,
   ])
@@ -169,6 +247,7 @@ export default function App() {
       setBrowserModelId(profile.model_id)
       setLocalModelProfile(models.some(model => model.model_id === profile.model_id) ? null : profile)
       setBrowserModelSource('local')
+      setRequestedModelId(null)
       setBrowserError('')
     } catch (error) {
       if (selection !== localModelSelection.current) return
@@ -176,13 +255,42 @@ export default function App() {
     }
   }, [models])
 
+  const loadSelectedSiteModel = useCallback(() => {
+    if (!browserProfile || browserModelSource !== 'site') return
+    setBrowserError('')
+    setRequestedModelId(browserProfile.model_id)
+    if (browserStatus === 'error' || requestedModelId === browserProfile.model_id) {
+      setBrowserRetry(value => value + 1)
+    }
+  }, [browserModelSource, browserProfile, browserStatus, requestedModelId])
+
   const runtimeModel = browserRuntime?.model ?? null
   const runtimeReady = catalogStatus === 'ready' && browserStatus === 'ready' && browserClient !== null
   const activeIndex = PAGES.findIndex(item => item.id === page)
   const active = PAGES[activeIndex] ?? PAGES[0]
   const selectedModelId = browserProfile?.model_id ?? ''
+  const waitingForLocalModel = browserModelSource === 'local' && !browserModelFile
+  const waitingForSiteLoad = catalogStatus === 'ready' && cacheChecked && browserModelSource === 'site' && browserStatus === 'idle' && Boolean(browserProfile)
+  const loadingFromCache = browserStatus === 'loading' && currentProfileCached && !allowSiteNetwork
   const statusState = catalogStatus === 'error' || browserStatus === 'error' ? 'error'
-    : runtimeReady ? 'ready' : 'loading'
+    : runtimeReady ? 'ready'
+      : catalogStatus === 'loading' || !cacheChecked || browserStatus === 'loading' ? 'loading'
+        : 'idle'
+  const statusTitle = statusState === 'error'
+    ? '模型加载失败'
+    : waitingForLocalModel
+      ? '请选择本地模型'
+      : waitingForSiteLoad
+        ? '模型未加载'
+        : loadingFromCache
+          ? '正在从缓存加载'
+          : providerLabel(browserRuntime?.provider)
+  const statusSubtitle = deviceName(runtimeModel, {
+    idle: waitingForSiteLoad,
+    localWaiting: waitingForLocalModel,
+    loadingFromCache,
+    loadedFromCache: Boolean(browserRuntime?.fromCache),
+  })
   const detectionProps = {
     model: runtimeModel,
     ready: runtimeReady,
@@ -207,9 +315,9 @@ export default function App() {
         </a>)}
       </nav>
       <div className="header-status">
-        <div className="engine-status" data-state={statusState} aria-label="浏览器推理状态" title={deviceName(runtimeModel)}>
+        <div className="engine-status" data-state={statusState} aria-label="浏览器推理状态" title={statusSubtitle}>
           <span className={`status-dot ${statusState}`} aria-hidden="true" />
-          <span className="engine-copy"><strong>{statusState === 'error' ? '模型加载失败' : browserModelSource === 'local' && !browserModelFile ? '请选择本地模型' : providerLabel(browserRuntime?.provider)}</strong><span>{deviceName(runtimeModel)}</span></span>
+          <span className="engine-copy"><strong>{statusTitle}</strong><span>{statusSubtitle}</span></span>
         </div>
         <button
           type="button"
@@ -234,8 +342,11 @@ export default function App() {
               value={selectedModelId}
               placeholder="等待模型"
               disabled={!browserModels.length}
+              loading={browserStatus === 'loading'}
+              loadingLabel="正在加载模型"
               onValueChange={next => {
                 localModelSelection.current += 1
+                setRequestedModelId(null)
                 setBrowserModelId(next)
                 if (next !== localModelProfile?.model_id) {
                   setLocalModelProfile(null)
@@ -247,11 +358,31 @@ export default function App() {
                 label: browserModelSource === 'local' && browserModelFile && item.model_id === selectedModelId
                   ? browserModelFile.name
                   : (item.weights_filename || item.label),
+                badge: browserModelSource === 'site' && cachedDigests.has(item.sha256) ? '已缓存' : undefined,
               }))}
-            />{browserStatus === 'loading' && <RefreshCw className="spinner" size={14} aria-label="正在加载模型" />}
+            />
+            {browserModelSource === 'site' && browserProfile && browserStatus !== 'ready' && (
+              <button
+                type="button"
+                className="model-load-button"
+                onClick={loadSelectedSiteModel}
+                disabled={catalogStatus !== 'ready' || !cacheChecked || browserStatus === 'loading'}
+                title={`下载并加载 ${browserProfile.weights_filename}（约 ${formatModelSize(browserProfile.size_bytes)}），完成后自动缓存到浏览器`}
+              >
+                {browserStatus === 'loading' ? <RefreshCw className="spinner" size={14} /> : <Download size={14} />}
+                {browserStatus === 'loading' ? '加载中' : '加载模型'}
+              </button>
+            )}
+            {browserModelSource === 'site' && browserStatus === 'ready' && currentProfileCached && (
+              <span className="model-cache-badge" title="模型已缓存在当前浏览器，下次打开自动应用，无需重新下载">
+                <CheckCircle2 size={13} />
+                已缓存
+              </span>
+            )}
           </div>
           <div className="browser-model-source"><div className="browser-source-field"><span>模型来源</span><Select aria-label="选择浏览器模型来源" value={browserModelSource} onValueChange={next => {
             localModelSelection.current += 1
+            setRequestedModelId(null)
             setBrowserModelSource(next as BrowserModelSource)
             if (next === 'site') {
               setBrowserModelFile(null)
@@ -265,7 +396,15 @@ export default function App() {
         </div>
       </div>
       {catalogError && <ErrorBanner message={catalogError} onRetry={() => setRetry(value => value + 1)} />}
-      {browserError && <ErrorBanner message={browserError} onRetry={() => { if (browserModelSource === 'local') browserModelInput.current?.click(); else setBrowserRetry(value => value + 1) }} />}
+      {browserError && <ErrorBanner message={browserError} onRetry={() => { if (browserModelSource === 'local') browserModelInput.current?.click(); else loadSelectedSiteModel() }} />}
+      {waitingForSiteLoad && !browserError && browserProfile && (
+        <div className="info-banner" role="status">
+          <Info size={17} />
+          <span>
+            当前模型尚未下载（约 {formatModelSize(browserProfile.size_bytes)}），进入页面不会自动消耗流量。点击上方“加载模型”下载一次后，将自动缓存并在下次打开时直接应用。
+          </span>
+        </div>
+      )}
       <div hidden={page !== 'image'}><ImagePage {...detectionProps} samples={samples} active={page === 'image'} /></div>
       {page === 'camera' && <CameraPage {...detectionProps} />}
       {page === 'live' && <LivePage {...detectionProps} />}

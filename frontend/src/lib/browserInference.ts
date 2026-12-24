@@ -1,6 +1,7 @@
 import { InferenceError, validatePrediction } from './inference'
 import { staticUrl } from './catalog'
 import { CLASSES } from './classes'
+import { deleteCachedModel, readCachedModel, writeCachedModel } from './modelCache'
 import type {
   BrowserExecutionProvider,
   Detection,
@@ -17,7 +18,7 @@ const MAX_IMAGE_PIXELS = 25_000_000
 const MAX_DETECTIONS = 300
 
 type ModelSource =
-  | { kind: 'url'; url: string }
+  | { kind: 'url'; url: string; allowNetwork?: boolean }
   | { kind: 'local'; file: File }
 
 type OrtModule = typeof import('onnxruntime-web')
@@ -31,6 +32,8 @@ interface Candidate {
 interface BrowserRuntime {
   provider: BrowserExecutionProvider
   model: ModelInfo
+  fromCache: boolean
+  cached: boolean
 }
 
 interface ReadyRuntime {
@@ -336,24 +339,52 @@ export class BrowserInferenceClient {
 
   async load(): Promise<BrowserRuntime> {
     if (this.runtime && this.session) return this.runtime
-    const ort = await loadOrt()
-    configureOrt(ort)
-    let buffer: ArrayBuffer
+    let buffer: ArrayBuffer | null = null
+    let fromCache = false
+    let cached = false
     if (this.source.kind === 'local') {
       buffer = await this.source.file.arrayBuffer()
     } else {
-      const response = await fetch(this.source.url, { signal: this.loadAbort.signal })
-      if (!response.ok) throw new InferenceError('网站模型文件读取失败，请检查资源地址后重试。', 'browser_model_unavailable')
-      buffer = await response.arrayBuffer()
+      const cachedBuffer = await readCachedModel(this.profile)
+      if (this.loadAbort.signal.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
+      if (cachedBuffer) {
+        const cachedDigest = await sha256(cachedBuffer)
+        if (this.loadAbort.signal.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
+        if (cachedDigest === this.profile.sha256) {
+          buffer = cachedBuffer
+          fromCache = true
+          cached = true
+        } else {
+          await deleteCachedModel(this.profile.sha256)
+        }
+      }
+      if (!buffer) {
+        if (this.source.allowNetwork === false) {
+          throw new InferenceError('本地缓存中没有可用的模型文件，请点击“加载模型”下载。', 'browser_model_cache_miss')
+        }
+        const response = await fetch(this.source.url, { signal: this.loadAbort.signal })
+        if (!response.ok) throw new InferenceError('网站模型文件读取失败，请检查资源地址后重试。', 'browser_model_unavailable')
+        buffer = await response.arrayBuffer()
+      }
     }
-    const digest = await sha256(buffer)
-    if (digest !== this.profile.sha256) {
-      throw new InferenceError('模型文件 SHA-256 与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
-    }
-    if (buffer.byteLength !== this.profile.size_bytes) {
+    if (this.loadAbort.signal.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
+    if (!fromCache) {
+      const digest = await sha256(buffer)
+      if (digest !== this.profile.sha256) {
+        throw new InferenceError('模型文件 SHA-256 与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
+      }
+      if (buffer.byteLength !== this.profile.size_bytes) {
+        throw new InferenceError('模型文件大小与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
+      }
+      if (this.source.kind === 'url') {
+        cached = await writeCachedModel(this.profile, buffer)
+      }
+    } else if (buffer.byteLength !== this.profile.size_bytes) {
       throw new InferenceError('模型文件大小与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
     }
     if (this.loadAbort.signal.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
+    const ort = await loadOrt()
+    configureOrt(ort)
     const loaded = await loadSession(ort, buffer)
     if (this.loadAbort.signal.aborted) {
       await loaded.session.release()
@@ -364,7 +395,12 @@ export class BrowserInferenceClient {
     this.ort = ort
     this.session = loaded.session
     this.provider = loaded.provider
-    this.runtime = { provider: loaded.provider, model: browserModelInfo(this.profile, loaded.provider) }
+    this.runtime = {
+      provider: loaded.provider,
+      model: browserModelInfo(this.profile, loaded.provider),
+      fromCache,
+      cached,
+    }
     return this.runtime
   }
 

@@ -11,6 +11,8 @@ React 控制台可独立部署到静态网页托管服务。图片、拍照与�
 - `frontend/static-assets.ts` 从 `config/model_catalog.json` 生成 `catalog.json`，交付目录中登记的四套 ONNX 模型。构建时核对模型指纹、输入尺寸和类别映射；缺少模型、示例或运行文件时停止构建。
 - 模型与示例使用含内容指纹的文件名，目录使用相对地址；`frontend/src/lib/catalog.ts` 根据 Vite 构建基路径解析地址，兼容根目录和项目子目录。
 - 页面根据浏览器模型的加载状态启用检测。网站模型与本地文件都核对大小和 SHA-256。本地文件校验不会覆盖用户较新的模型或来源选择。
+- 网站模型保存在 `aether-vision-model-cache` IndexedDB 中，ONNX Runtime Web 的 WASM/MJS 文件保存在 `aether-vision-runtime-cache` IndexedDB 中。运行时缓存按文件名和 SHA-256 复用，多个页面同时启动时使用浏览器锁并在锁内二次检查，避免对同一运行时文件重复下载。
+- 选择本地 ONNX 文件时，权重直接从浏览器的 `File` 对象读取，不请求网站模型地址。首次使用仍可能下载并缓存浏览器推理引擎，之后从本地运行时缓存加载。
 - 实时媒体直接读取视频画布，沿用最新主线的画布和输入缓冲区复用，一次处理一帧；暂停、停止、切换模型时取消旧任务。检测中的模型切换在新模型就绪后恢复，隐藏的图片页暂停推理。
 - 默认 `frontend/dist/` 同时包含页面、字体、模型、六张示例及 ONNX Runtime Web 的 JS/WASM 文件；外链配置将模型和配套运行文件移至单独上传目录。前端没有 API 请求、WebSocket 或埋点代码。
 

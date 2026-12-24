@@ -469,20 +469,20 @@ def main() -> None:
             check("single_download_spinner_without_duplicate", bool(no_duplicate_spinner))
             wait_ready(page)
             page.get_by_label("选择推理模型", exact=True).click()
-            completed_ui = page.evaluate("""() => {
+            completed_ui = page.evaluate("""modelCount => {
               const popover = document.querySelector('.custom-select-popover');
               const options = Array.from(document.querySelectorAll('.custom-select-popover .custom-select-option'));
-              if (!popover || options.length !== 4) return false;
+              if (!popover || options.length !== modelCount) return false;
               const controls = options.map(opt => opt.querySelector('.model-download-control'));
               if (controls.some(ctrl => !ctrl)) return false;
               const states = controls.map(ctrl => ctrl.getAttribute('data-state'));
               const rights = controls.map(ctrl => ctrl.getBoundingClientRect().right);
               const aligned = rights.every(r => Math.abs(r - rights[0]) <= 1);
               return states.filter(s => s === 'completed').length === 1
-                && states.filter(s => s === 'idle').length === 3
+                && states.filter(s => s === 'idle').length === modelCount - 1
                 && aligned
                 && !popover.textContent?.includes('已缓存');
-            }""")
+            }""", len(catalog["models"]))
             check("in_list_download_control_and_checkmark_aligned", bool(completed_ui))
             page.keyboard.press("Escape")
             result = result_download(page, directory, "default")

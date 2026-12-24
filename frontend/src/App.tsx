@@ -54,6 +54,7 @@ function progressPercent(progress: BrowserLoadProgress | null): number | null {
 function loadingStatusCopy(
   progress: BrowserLoadProgress | null,
   loadingFromCache: boolean,
+  localModelSelected: boolean,
 ): { title: string; subtitle: string } {
   const percent = progressPercent(progress)
   if (progress) {
@@ -70,6 +71,14 @@ function loadingStatusCopy(
       case 'saving_cache':
         return { title: '正在写入缓存', subtitle: '写入本地缓存，下次免流量复用' }
       case 'downloading_runtime':
+        if (localModelSelected) {
+          return {
+            title: percent !== null ? `正在首次缓存推理引擎 ${percent}%` : '正在首次缓存推理引擎',
+            subtitle: progress.loadedBytes !== undefined && progress.totalBytes
+              ? `本地 ONNX 已读取，缓存引擎 ${formatModelSize(progress.loadedBytes)} / ${formatModelSize(progress.totalBytes)}`
+              : '本地 ONNX 已读取，只需首次缓存浏览器推理引擎',
+          }
+        }
         return {
           title: percent !== null ? `正在下载引擎 ${percent}%` : '正在下载推理引擎',
           subtitle: progress.loadedBytes !== undefined && progress.totalBytes
@@ -77,6 +86,12 @@ function loadingStatusCopy(
             : '首次加载需缓存浏览器推理引擎',
         }
       case 'reading_cache':
+        if (localModelSelected) {
+          return {
+            title: '正在读取本地 ONNX',
+            subtitle: '使用已选择的本地文件，不下载模型权重',
+          }
+        }
         return {
           title: '正在从缓存加载',
           subtitle: progress.totalBytes
@@ -86,6 +101,11 @@ function loadingStatusCopy(
       case 'verifying_cache':
         return { title: '正在从缓存加载', subtitle: '校验本地模型缓存完整性' }
       case 'loading_runtime':
+        if (localModelSelected) {
+          return loadingFromCache
+            ? { title: '正在从本地缓存加载', subtitle: '本地 ONNX 已读取，复用浏览器推理引擎缓存' }
+            : { title: '正在检查推理引擎缓存', subtitle: '本地 ONNX 已读取，已有引擎文件会直接复用' }
+        }
         return {
           title: loadingFromCache ? '正在从缓存加载' : '正在加载推理引擎',
           subtitle: '复用本地引擎缓存，不消耗流量',
@@ -363,9 +383,12 @@ export default function App() {
   }
   const waitingForLocalModel = browserModelSource === 'local' && !browserModelFile
   const waitingForSiteLoad = catalogStatus === 'ready' && cacheChecked && browserModelSource === 'site' && browserStatus === 'idle' && Boolean(browserProfile)
-  const loadingFromCache = browserStatus === 'loading' && currentProfileCached && !allowSiteNetwork
+  const localModelSelected = browserModelSource === 'local' && Boolean(browserModelFile)
+  const loadingFromCache = browserStatus === 'loading'
+    && (currentProfileCached && !allowSiteNetwork
+      || (browserProgress?.stage === 'loading_runtime' && browserProgress.fromCache))
   const loadingCopy = browserStatus === 'loading'
-    ? loadingStatusCopy(browserProgress, loadingFromCache)
+    ? loadingStatusCopy(browserProgress, loadingFromCache, localModelSelected)
     : null
   const statusState = catalogStatus === 'error' || browserStatus === 'error' ? 'error'
     : runtimeReady ? 'ready'

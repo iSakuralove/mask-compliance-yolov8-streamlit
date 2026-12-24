@@ -92,6 +92,7 @@ interface PreparedOrtRuntime {
 
 interface RuntimeProgressSnapshot {
   stage: 'loading_runtime' | 'downloading_runtime'
+  fromCache?: boolean
   loadedBytes?: number
   totalBytes?: number
 }
@@ -372,30 +373,50 @@ async function fetchAndCacheRuntimeAsset(
   if (cached) {
     return { buffer: cached, fromCache: true }
   }
-  const assetUrl = new URL(descriptor.filename, runtimeBaseUrl).href
-  const buffer = await fetchBufferWithProgress(
-    assetUrl,
-    descriptor.size_bytes,
-    undefined,
-    '浏览器推理引擎文件读取失败，请检查网络连接后重试。',
-    'browser_runtime_unavailable',
-    reportProgress
-      ? (loadedBytes, totalBytes) => {
-          emitRuntimeProgress({ stage: 'downloading_runtime', loadedBytes, totalBytes })
-        }
-      : undefined,
-  )
-  if (buffer.byteLength !== descriptor.size_bytes) {
-    throw new InferenceError('浏览器推理引擎文件大小校验失败，请重试。', 'browser_runtime_unverified')
+  const loadAsset = async (): Promise<{ buffer: ArrayBuffer; fromCache: boolean }> => {
+    // 多个标签页可能同时启动。拿到锁后再次读取，前一个标签页已写入时直接复用。
+    const lockedCache = await readCachedRuntime(descriptor)
+    if (lockedCache) {
+      return { buffer: lockedCache, fromCache: true }
+    }
+
+    const assetUrl = new URL(descriptor.filename, runtimeBaseUrl).href
+    const buffer = await fetchBufferWithProgress(
+      assetUrl,
+      descriptor.size_bytes,
+      undefined,
+      '浏览器推理引擎文件读取失败，请检查网络连接后重试。',
+      'browser_runtime_unavailable',
+      reportProgress
+        ? (loadedBytes, totalBytes) => {
+            emitRuntimeProgress({ stage: 'downloading_runtime', loadedBytes, totalBytes })
+          }
+        : undefined,
+    )
+    if (buffer.byteLength !== descriptor.size_bytes) {
+      throw new InferenceError('浏览器推理引擎文件大小校验失败，请重试。', 'browser_runtime_unverified')
+    }
+    if (globalThis.crypto?.subtle) {
+      const digest = await sha256(buffer)
+      if (digest !== descriptor.sha256) {
+        throw new InferenceError('浏览器推理引擎文件完整性校验失败，请重试。', 'browser_runtime_unverified')
+      }
+    }
+    await writeCachedRuntime(descriptor, buffer)
+    return { buffer, fromCache: false }
   }
-  if (globalThis.crypto?.subtle) {
-    const digest = await sha256(buffer)
-    if (digest !== descriptor.sha256) {
-      throw new InferenceError('浏览器推理引擎文件完整性校验失败，请重试。', 'browser_runtime_unverified')
+
+  const navigatorWithLocks = globalThis.navigator as Navigator & {
+    locks?: {
+      request<T>(name: string, callback: () => Promise<T>): Promise<T>
     }
   }
-  await writeCachedRuntime(descriptor, buffer)
-  return { buffer, fromCache: false }
+  const locks = navigatorWithLocks.locks
+  if (!locks) return loadAsset()
+  return locks.request(
+    `aether-vision-runtime:${descriptor.filename}:${descriptor.sha256}`,
+    loadAsset,
+  )
 }
 
 async function prepareOrtRuntimeOnce(): Promise<PreparedOrtRuntime> {
@@ -424,12 +445,13 @@ async function prepareOrtRuntimeOnce(): Promise<PreparedOrtRuntime> {
 
   let fromCache = false
   if (wasmDescriptor) {
-    emitRuntimeProgress({ stage: 'loading_runtime', totalBytes: wasmDescriptor.size_bytes })
+    emitRuntimeProgress({ stage: 'loading_runtime', fromCache: false, totalBytes: wasmDescriptor.size_bytes })
     const wasmAsset = await fetchAndCacheRuntimeAsset(runtimeBaseUrl, wasmDescriptor, true)
     fromCache = wasmAsset.fromCache
     if (fromCache) {
       emitRuntimeProgress({
         stage: 'loading_runtime',
+        fromCache: true,
         loadedBytes: wasmDescriptor.size_bytes,
         totalBytes: wasmDescriptor.size_bytes,
       })
@@ -478,7 +500,7 @@ async function prepareOrtRuntime(
     if (signal.aborted) return
     onProgress?.({
       stage: snapshot.stage,
-      fromCache: snapshot.stage === 'loading_runtime' ? modelFromCache : false,
+      fromCache: snapshot.fromCache ?? (snapshot.stage === 'loading_runtime' ? modelFromCache : false),
       loadedBytes: snapshot.loadedBytes,
       totalBytes: snapshot.totalBytes,
     })
@@ -539,6 +561,17 @@ async function createAndWarmupProviderSession(
   }
 }
 
+async function deleteCorruptedCachedRuntime(descriptor: RuntimeCacheDescriptor | null): Promise<void> {
+  if (!descriptor) return
+  const cached = await readCachedRuntime(descriptor)
+  if (!cached) return
+  if (!globalThis.crypto?.subtle) return
+  const digest = await sha256(cached).catch(() => '')
+  if (digest !== descriptor.sha256) {
+    await deleteCachedRuntime(descriptor)
+  }
+}
+
 async function createAndWarmupSession(
   prepared: PreparedOrtRuntime,
   modelBuffer: ArrayBuffer,
@@ -565,9 +598,11 @@ async function createAndWarmupSession(
       prepared.ort, 'wasm', modelBuffer, profile, signal, fromCache, onProgress,
     )
   } catch (error) {
-    if (!ortInitialized && prepared.fromCache) {
-      if (prepared.wasmDescriptor) await deleteCachedRuntime(prepared.wasmDescriptor)
-      if (prepared.mjsDescriptor) await deleteCachedRuntime(prepared.mjsDescriptor)
+    const nonRuntimeError = isAbortError(error)
+      || (error instanceof InferenceError && error.code === 'browser_model_contract_error')
+    if (!ortInitialized && prepared.fromCache && !nonRuntimeError) {
+      await deleteCorruptedCachedRuntime(prepared.wasmDescriptor)
+      await deleteCorruptedCachedRuntime(prepared.mjsDescriptor)
     }
     throw error
   }

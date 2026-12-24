@@ -28,7 +28,7 @@ import type {
 
 const MAX_IMAGE_PIXELS = 25_000_000
 const MAX_DETECTIONS = 300
-const DOWNLOAD_IDLE_TIMEOUT_MS = 30_000
+const DOWNLOAD_IDLE_TIMEOUT_MS = 45_000
 const ORT_INIT_TIMEOUT_MS = 60_000
 const PROGRESS_INTERVAL_MS = 80
 
@@ -105,6 +105,7 @@ let ortInitialized = false
 let cachedOrtModule: OrtModule | null = null
 let cachedOrtFlavor: OrtRuntimeFlavor | null = null
 let cachedWebGpuAvailable: boolean | null = null
+let preparedOrtRuntime: PreparedOrtRuntime | null = null
 let activeRuntimePrep: Promise<PreparedOrtRuntime> | null = null
 let activeMjsBlobUrl: string | null = null
 let lastRuntimeProgress: RuntimeProgressSnapshot | null = null
@@ -186,6 +187,7 @@ async function fetchBufferWithProgress(
   unavailableMessage: string,
   unavailableCode: string,
   onChunk?: (loadedBytes: number, totalBytes: number | undefined) => void,
+  timeoutMessage = '资源下载超时，请检查网络连接后重试。',
 ): Promise<ArrayBuffer> {
   const controller = new AbortController()
   let timedOut = false
@@ -247,7 +249,7 @@ async function fetchBufferWithProgress(
     return merged.buffer
   } catch (error) {
     if (timedOut) {
-      throw new InferenceError('资源下载超时，请检查网络连接后重试。', 'browser_download_timeout')
+      throw new InferenceError(timeoutMessage, 'browser_download_timeout')
     }
     if (signal?.aborted || isAbortError(error)) {
       throw abortError()
@@ -271,6 +273,7 @@ const siteModelDownloads = new SiteModelDownloadManager({
     '网站模型文件读取失败，请检查资源地址后重试。',
     'browser_model_unavailable',
     onChunk,
+    '模型文件下载超时，请检查网络连接后重试。',
   ),
   sha256,
   formatError: errorText,
@@ -412,18 +415,33 @@ async function fetchAndCacheRuntimeAsset(
     return { buffer: cached, fromCache: true }
   }
   const assetUrl = new URL(descriptor.filename, runtimeBaseUrl).href
-  const buffer = await fetchBufferWithProgress(
-    assetUrl,
-    descriptor.size_bytes,
-    undefined,
-    '浏览器推理引擎文件读取失败，请检查网络连接后重试。',
-    'browser_runtime_unavailable',
-    reportProgress
-      ? (loadedBytes, totalBytes) => {
-          emitRuntimeProgress({ stage: 'downloading_runtime', loadedBytes, totalBytes })
-        }
-      : undefined,
-  )
+  let buffer: ArrayBuffer | null = null
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      buffer = await fetchBufferWithProgress(
+        assetUrl,
+        descriptor.size_bytes,
+        undefined,
+        '浏览器推理引擎文件读取失败，请检查网络连接后重试。',
+        'browser_runtime_unavailable',
+        reportProgress
+          ? (loadedBytes, totalBytes) => {
+              emitRuntimeProgress({ stage: 'downloading_runtime', loadedBytes, totalBytes })
+            }
+          : undefined,
+        '浏览器推理引擎下载超时，请检查网络连接后重试。',
+      )
+      break
+    } catch (error) {
+      const retryable = error instanceof InferenceError
+        && (error.code === 'browser_download_timeout' || error.code === 'browser_runtime_unavailable')
+      if (attempt === 0 && retryable) continue
+      throw error
+    }
+  }
+  if (!buffer) {
+    throw new InferenceError('浏览器推理引擎文件读取失败，请检查网络连接后重试。', 'browser_runtime_unavailable')
+  }
   if (buffer.byteLength !== descriptor.size_bytes) {
     throw new InferenceError('浏览器推理引擎文件大小校验失败，请重试。', 'browser_runtime_unverified')
   }
@@ -513,6 +531,9 @@ async function prepareOrtRuntime(
       mjsDescriptor: null,
     }
   }
+  if (preparedOrtRuntime) {
+    return preparedOrtRuntime
+  }
   const listener = (snapshot: RuntimeProgressSnapshot) => {
     if (signal.aborted) return
     onProgress?.({
@@ -527,10 +548,15 @@ async function prepareOrtRuntime(
     listener(lastRuntimeProgress)
   }
   if (!activeRuntimePrep) {
-    activeRuntimePrep = prepareOrtRuntimeOnce().finally(() => {
-      activeRuntimePrep = null
-      lastRuntimeProgress = null
-    })
+    activeRuntimePrep = prepareOrtRuntimeOnce()
+      .then(result => {
+        preparedOrtRuntime = result
+        return result
+      })
+      .finally(() => {
+        activeRuntimePrep = null
+        lastRuntimeProgress = null
+      })
   }
   try {
     return await raceWithAbort(activeRuntimePrep, signal)
@@ -560,6 +586,7 @@ async function createAndWarmupProviderSession(
     })
     if (!ortInitialized) {
       ortInitialized = true
+      preparedOrtRuntime = null
       releaseTemporaryRuntimeAssets(ort)
     }
     if (signal.aborted) throw abortError()
@@ -604,9 +631,16 @@ async function createAndWarmupSession(
       prepared.ort, 'wasm', modelBuffer, profile, signal, fromCache, onProgress,
     )
   } catch (error) {
-    if (!ortInitialized && prepared.fromCache) {
-      if (prepared.wasmDescriptor) await deleteCachedRuntime(prepared.wasmDescriptor)
-      if (prepared.mjsDescriptor) await deleteCachedRuntime(prepared.mjsDescriptor)
+    if (isAbortError(error)) {
+      throw error
+    }
+    if (!ortInitialized) {
+      preparedOrtRuntime = null
+      releaseTemporaryRuntimeAssets(prepared.ort)
+      if (prepared.fromCache) {
+        if (prepared.wasmDescriptor) await deleteCachedRuntime(prepared.wasmDescriptor)
+        if (prepared.mjsDescriptor) await deleteCachedRuntime(prepared.mjsDescriptor)
+      }
     }
     throw error
   }

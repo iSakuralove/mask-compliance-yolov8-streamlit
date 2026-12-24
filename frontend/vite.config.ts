@@ -1,6 +1,7 @@
+import { createHash } from 'node:crypto'
 import { fileURLToPath, URL } from 'node:url'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { defaultClientConditions, defineConfig, loadEnv, type Plugin } from 'vite'
@@ -53,9 +54,21 @@ export default defineConfig(({ mode }) => {
   const frontendRoot = fileURLToPath(new URL('./', import.meta.url))
   const env = loadEnv(mode, frontendRoot, 'VITE_')
   const deployment = createStaticDeployment(undefined, env.VITE_ASSET_BASE_URL)
+  const runtimeAssets = [...deployment.siteAssets, ...deployment.externalAssets]
+    .filter(asset => /^ort-runtime\/(?:[^/]+\/)?ort-wasm-.*\.(?:wasm|mjs)$/.test(asset.fileName))
+  const ortRuntimeAssets = Object.fromEntries(runtimeAssets.map(asset => [
+    basename(asset.fileName),
+    {
+      sha256: createHash('sha256').update(asset.source).digest('hex'),
+      size_bytes: asset.source.length,
+    },
+  ]))
   return {
     plugins: [inferenceAssets(deployment), react(), tailwindcss()],
-    define: { 'import.meta.env.VITE_ORT_RUNTIME_BASE_URL': JSON.stringify(deployment.runtimeBaseUrl) },
+    define: {
+      'import.meta.env.VITE_ORT_RUNTIME_BASE_URL': JSON.stringify(deployment.runtimeBaseUrl),
+      'import.meta.env.VITE_ORT_RUNTIME_ASSETS': JSON.stringify(ortRuntimeAssets),
+    },
     resolve: {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
       // 使用依赖官方提供的外置入口，避免 Vite 再打包一份 Asyncify WASM。

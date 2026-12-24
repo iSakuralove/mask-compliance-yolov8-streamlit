@@ -499,7 +499,10 @@ def main() -> None:
             check_result(reload_result)
             check("cached_model_auto_applied_on_reload_without_redownload",
                   reload_result["model_id"] == catalog["default_model_id"]
-                  and not any(item["url"].endswith(".onnx") for item in report["requests"][reload_request_start:]))
+                  and not any(
+                      item["url"].endswith((".onnx", ".wasm", ".mjs"))
+                      for item in report["requests"][reload_request_start:]
+                  ))
 
             if not args.smoke_only:
                 for sample in catalog["samples"]:

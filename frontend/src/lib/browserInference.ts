@@ -1,7 +1,15 @@
 import { InferenceError, validatePrediction } from './inference'
 import { staticUrl } from './catalog'
 import { CLASSES } from './classes'
-import { deleteCachedModel, readCachedModel, writeCachedModel } from './modelCache'
+import {
+  deleteCachedModel,
+  deleteCachedRuntime,
+  readCachedModel,
+  readCachedRuntime,
+  writeCachedModel,
+  writeCachedRuntime,
+  type RuntimeCacheDescriptor,
+} from './modelCache'
 import type {
   BrowserExecutionProvider,
   Detection,
@@ -16,12 +24,37 @@ import type {
 
 const MAX_IMAGE_PIXELS = 25_000_000
 const MAX_DETECTIONS = 300
+const DOWNLOAD_IDLE_TIMEOUT_MS = 30_000
+const ORT_INIT_TIMEOUT_MS = 60_000
+const PROGRESS_INTERVAL_MS = 80
 
 type ModelSource =
   | { kind: 'url'; url: string; allowNetwork?: boolean }
   | { kind: 'local'; file: File }
 
 type OrtModule = typeof import('onnxruntime-web')
+type OrtRuntimeFlavor = 'webgpu' | 'wasm'
+
+export type BrowserLoadStage =
+  | 'reading_cache'
+  | 'verifying_cache'
+  | 'downloading_model'
+  | 'verifying_model'
+  | 'saving_cache'
+  | 'loading_runtime'
+  | 'downloading_runtime'
+  | 'initializing_session'
+  | 'warming_up'
+
+export interface BrowserLoadProgress {
+  stage: BrowserLoadStage
+  fromCache: boolean
+  loadedBytes?: number
+  totalBytes?: number
+  provider?: BrowserExecutionProvider
+}
+
+export type BrowserLoadProgressHandler = (progress: BrowserLoadProgress) => void
 
 interface Candidate {
   rawClassId: number
@@ -49,6 +82,81 @@ interface PreparedInput {
   padY: number
 }
 
+interface PreparedOrtRuntime {
+  ort: OrtModule
+  flavor: OrtRuntimeFlavor
+  fromCache: boolean
+  wasmDescriptor: RuntimeCacheDescriptor | null
+  mjsDescriptor: RuntimeCacheDescriptor | null
+}
+
+interface RuntimeProgressSnapshot {
+  stage: 'loading_runtime' | 'downloading_runtime'
+  loadedBytes?: number
+  totalBytes?: number
+}
+
+let ortOperationQueue: Promise<void> = Promise.resolve()
+let ortInitialized = false
+let cachedOrtModule: OrtModule | null = null
+let cachedOrtFlavor: OrtRuntimeFlavor | null = null
+let cachedWebGpuAvailable: boolean | null = null
+let activeRuntimePrep: Promise<PreparedOrtRuntime> | null = null
+let activeMjsBlobUrl: string | null = null
+let lastRuntimeProgress: RuntimeProgressSnapshot | null = null
+const runtimeProgressListeners = new Set<(snapshot: RuntimeProgressSnapshot) => void>()
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'AbortError'
+}
+
+function abortError(): DOMException {
+  return new DOMException('The operation was aborted.', 'AbortError')
+}
+
+function yieldToUi(): Promise<void> {
+  return new Promise(resolve => {
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => setTimeout(resolve, 0))
+    } else {
+      setTimeout(resolve, 0)
+    }
+  })
+}
+
+/** 串行化所有 ORT 会话创建、预热、推理与释放，避免并发进入 Asyncify 导致主线程死锁。 */
+async function runExclusiveOrt<T>(task: () => Promise<T>): Promise<T> {
+  const previous = ortOperationQueue
+  let release!: () => void
+  ortOperationQueue = new Promise<void>(resolve => {
+    release = resolve
+  })
+  await previous
+  try {
+    return await task()
+  } finally {
+    release()
+  }
+}
+
+function raceWithAbort<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(abortError())
+  return new Promise<T>((resolve, reject) => {
+    const onAbort = () => reject(abortError())
+    signal.addEventListener('abort', onAbort, { once: true })
+    promise.then(
+      value => {
+        signal.removeEventListener('abort', onAbort)
+        resolve(value)
+      },
+      error => {
+        signal.removeEventListener('abort', onAbort)
+        reject(error)
+      },
+    )
+  })
+}
+
 function requestId(): string {
   return globalThis.crypto?.randomUUID?.() ?? `browser-${Date.now()}-${Math.random().toString(16).slice(2)}`
 }
@@ -65,6 +173,87 @@ async function sha256(buffer: ArrayBuffer): Promise<string> {
   }
   const digest = await globalThis.crypto.subtle.digest('SHA-256', buffer)
   return Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, '0')).join('')
+}
+
+async function fetchBufferWithProgress(
+  url: string,
+  expectedBytes: number | undefined,
+  signal: AbortSignal | undefined,
+  unavailableMessage: string,
+  unavailableCode: string,
+  onChunk?: (loadedBytes: number, totalBytes: number | undefined) => void,
+): Promise<ArrayBuffer> {
+  const controller = new AbortController()
+  let timedOut = false
+  let idleTimer: ReturnType<typeof setTimeout> | null = null
+  const resetTimer = () => {
+    if (idleTimer !== null) clearTimeout(idleTimer)
+    idleTimer = setTimeout(() => {
+      timedOut = true
+      controller.abort()
+    }, DOWNLOAD_IDLE_TIMEOUT_MS)
+  }
+  const forwardAbort = () => controller.abort()
+  if (signal) {
+    if (signal.aborted) throw abortError()
+    signal.addEventListener('abort', forwardAbort, { once: true })
+  }
+  resetTimer()
+  try {
+    const response = await fetch(url, { signal: controller.signal })
+    if (!response.ok) {
+      throw new InferenceError(unavailableMessage, unavailableCode)
+    }
+    const headerLength = Number(response.headers.get('content-length') ?? '')
+    const totalBytes = Number.isFinite(headerLength) && headerLength > 0 ? headerLength : expectedBytes
+    if (!response.body || typeof response.body.getReader !== 'function') {
+      const buffer = await response.arrayBuffer()
+      onChunk?.(buffer.byteLength, totalBytes ?? buffer.byteLength)
+      return buffer
+    }
+    const reader = response.body.getReader()
+    const chunks: Uint8Array[] = []
+    let loadedBytes = 0
+    let lastEmit = 0
+    onChunk?.(0, totalBytes)
+    try {
+      while (true) {
+        resetTimer()
+        const { done, value } = await reader.read()
+        if (done) break
+        if (!value || value.byteLength === 0) continue
+        chunks.push(value)
+        loadedBytes += value.byteLength
+        const now = performance.now()
+        if (now - lastEmit >= PROGRESS_INTERVAL_MS) {
+          lastEmit = now
+          onChunk?.(loadedBytes, totalBytes)
+        }
+      }
+    } finally {
+      reader.releaseLock()
+    }
+    onChunk?.(loadedBytes, totalBytes ?? loadedBytes)
+    const merged = new Uint8Array(loadedBytes)
+    let offset = 0
+    for (const chunk of chunks) {
+      merged.set(chunk, offset)
+      offset += chunk.byteLength
+    }
+    return merged.buffer
+  } catch (error) {
+    if (timedOut) {
+      throw new InferenceError('资源下载超时，请检查网络连接后重试。', 'browser_download_timeout')
+    }
+    if (signal?.aborted || isAbortError(error)) {
+      throw abortError()
+    }
+    if (error instanceof InferenceError) throw error
+    throw new InferenceError(unavailableMessage, unavailableCode)
+  } finally {
+    if (idleTimer !== null) clearTimeout(idleTimer)
+    signal?.removeEventListener('abort', forwardAbort)
+  }
 }
 
 export async function identifyLocalModel(file: File, models: ModelOption[]): Promise<ModelOption> {
@@ -128,44 +317,260 @@ function supportsWebGpu(): boolean {
   return Boolean(navigatorWithGpu.gpu)
 }
 
-async function loadOrt(): Promise<OrtModule> {
-  return import('onnxruntime-web/webgpu')
+async function detectWebGpuAvailable(): Promise<boolean> {
+  if (cachedWebGpuAvailable !== null) return cachedWebGpuAvailable
+  if (!supportsWebGpu()) {
+    cachedWebGpuAvailable = false
+    return false
+  }
+  try {
+    const navigatorWithGpu = globalThis.navigator as Navigator & {
+      gpu?: { requestAdapter: () => Promise<unknown> }
+    }
+    cachedWebGpuAvailable = Boolean(await navigatorWithGpu.gpu?.requestAdapter())
+  } catch {
+    cachedWebGpuAvailable = false
+  }
+  return cachedWebGpuAvailable
 }
 
-function configureOrt(ort: OrtModule): void {
-  const runtimePath = staticUrl(import.meta.env.VITE_ORT_RUNTIME_BASE_URL)
-  ort.env.wasm.wasmPaths = runtimePath
-  ort.env.wasm.numThreads = globalThis.crossOriginIsolated
+function emitRuntimeProgress(snapshot: RuntimeProgressSnapshot): void {
+  lastRuntimeProgress = snapshot
+  for (const listener of runtimeProgressListeners) {
+    listener(snapshot)
+  }
+}
+
+function runtimeAssetDescriptor(filename: string, contentType: string): RuntimeCacheDescriptor | null {
+  const assets = import.meta.env.VITE_ORT_RUNTIME_ASSETS
+  const meta = assets?.[filename]
+  if (!meta || !/^[a-f0-9]{64}$/.test(meta.sha256) || !Number.isSafeInteger(meta.size_bytes) || meta.size_bytes <= 0) {
+    return null
+  }
+  return {
+    filename,
+    sha256: meta.sha256,
+    size_bytes: meta.size_bytes,
+    content_type: contentType,
+  }
+}
+
+function releaseTemporaryRuntimeAssets(ort: OrtModule): void {
+  ort.env.wasm.wasmBinary = undefined
+  if (activeMjsBlobUrl) {
+    URL.revokeObjectURL(activeMjsBlobUrl)
+    activeMjsBlobUrl = null
+  }
+}
+
+async function fetchAndCacheRuntimeAsset(
+  runtimeBaseUrl: string,
+  descriptor: RuntimeCacheDescriptor,
+  reportProgress: boolean,
+): Promise<{ buffer: ArrayBuffer; fromCache: boolean }> {
+  const cached = await readCachedRuntime(descriptor)
+  if (cached) {
+    return { buffer: cached, fromCache: true }
+  }
+  const assetUrl = new URL(descriptor.filename, runtimeBaseUrl).href
+  const buffer = await fetchBufferWithProgress(
+    assetUrl,
+    descriptor.size_bytes,
+    undefined,
+    '浏览器推理引擎文件读取失败，请检查网络连接后重试。',
+    'browser_runtime_unavailable',
+    reportProgress
+      ? (loadedBytes, totalBytes) => {
+          emitRuntimeProgress({ stage: 'downloading_runtime', loadedBytes, totalBytes })
+        }
+      : undefined,
+  )
+  if (buffer.byteLength !== descriptor.size_bytes) {
+    throw new InferenceError('浏览器推理引擎文件大小校验失败，请重试。', 'browser_runtime_unverified')
+  }
+  if (globalThis.crypto?.subtle) {
+    const digest = await sha256(buffer)
+    if (digest !== descriptor.sha256) {
+      throw new InferenceError('浏览器推理引擎文件完整性校验失败，请重试。', 'browser_runtime_unverified')
+    }
+  }
+  await writeCachedRuntime(descriptor, buffer)
+  return { buffer, fromCache: false }
+}
+
+async function prepareOrtRuntimeOnce(): Promise<PreparedOrtRuntime> {
+  const webGpuAvailable = await detectWebGpuAvailable()
+  const flavor: OrtRuntimeFlavor = webGpuAvailable ? 'webgpu' : 'wasm'
+  const ort: OrtModule = flavor === 'webgpu'
+    ? await import('onnxruntime-web/webgpu')
+    : await import('onnxruntime-web/wasm')
+  const runtimeBaseUrl = staticUrl(import.meta.env.VITE_ORT_RUNTIME_BASE_URL)
+  const numThreads = globalThis.crossOriginIsolated
     ? Math.min(4, Math.max(1, Math.floor((navigator.hardwareConcurrency || 2) / 2)))
     : 1
+  const wasmFilename = flavor === 'webgpu'
+    ? 'ort-wasm-simd-threaded.asyncify.wasm'
+    : 'ort-wasm-simd-threaded.wasm'
+  const mjsFilename = flavor === 'webgpu'
+    ? 'ort-wasm-simd-threaded.asyncify.mjs'
+    : 'ort-wasm-simd-threaded.mjs'
+  const wasmDescriptor = runtimeAssetDescriptor(wasmFilename, 'application/wasm')
+  const mjsDescriptor = numThreads === 1
+    ? runtimeAssetDescriptor(mjsFilename, 'text/javascript')
+    : null
+
+  ort.env.wasm.numThreads = numThreads
+  ort.env.wasm.initTimeout = ORT_INIT_TIMEOUT_MS
+
+  let fromCache = false
+  if (wasmDescriptor) {
+    emitRuntimeProgress({ stage: 'loading_runtime', totalBytes: wasmDescriptor.size_bytes })
+    const wasmAsset = await fetchAndCacheRuntimeAsset(runtimeBaseUrl, wasmDescriptor, true)
+    fromCache = wasmAsset.fromCache
+    if (fromCache) {
+      emitRuntimeProgress({
+        stage: 'loading_runtime',
+        loadedBytes: wasmDescriptor.size_bytes,
+        totalBytes: wasmDescriptor.size_bytes,
+      })
+    }
+    let mjsBlobUrl: string | null = null
+    if (mjsDescriptor) {
+      try {
+        const mjsAsset = await fetchAndCacheRuntimeAsset(runtimeBaseUrl, mjsDescriptor, false)
+        fromCache = fromCache && mjsAsset.fromCache
+        mjsBlobUrl = URL.createObjectURL(new Blob([mjsAsset.buffer], { type: 'text/javascript' }))
+      } catch {
+        mjsBlobUrl = null
+      }
+    }
+    if (activeMjsBlobUrl) {
+      URL.revokeObjectURL(activeMjsBlobUrl)
+    }
+    activeMjsBlobUrl = mjsBlobUrl
+    ort.env.wasm.wasmBinary = wasmAsset.buffer
+    ort.env.wasm.wasmPaths = mjsBlobUrl ? { mjs: mjsBlobUrl } : runtimeBaseUrl
+  } else {
+    ort.env.wasm.wasmBinary = undefined
+    ort.env.wasm.wasmPaths = runtimeBaseUrl
+  }
+
+  cachedOrtModule = ort
+  cachedOrtFlavor = flavor
+  return { ort, flavor, fromCache, wasmDescriptor, mjsDescriptor }
 }
 
-async function loadSession(
+async function prepareOrtRuntime(
+  signal: AbortSignal,
+  modelFromCache: boolean,
+  onProgress?: BrowserLoadProgressHandler,
+): Promise<PreparedOrtRuntime> {
+  if (ortInitialized && cachedOrtModule && cachedOrtFlavor) {
+    return {
+      ort: cachedOrtModule,
+      flavor: cachedOrtFlavor,
+      fromCache: true,
+      wasmDescriptor: null,
+      mjsDescriptor: null,
+    }
+  }
+  const listener = (snapshot: RuntimeProgressSnapshot) => {
+    if (signal.aborted) return
+    onProgress?.({
+      stage: snapshot.stage,
+      fromCache: snapshot.stage === 'loading_runtime' ? modelFromCache : false,
+      loadedBytes: snapshot.loadedBytes,
+      totalBytes: snapshot.totalBytes,
+    })
+  }
+  runtimeProgressListeners.add(listener)
+  if (lastRuntimeProgress) {
+    listener(lastRuntimeProgress)
+  }
+  if (!activeRuntimePrep) {
+    activeRuntimePrep = prepareOrtRuntimeOnce().finally(() => {
+      activeRuntimePrep = null
+      lastRuntimeProgress = null
+    })
+  }
+  try {
+    return await raceWithAbort(activeRuntimePrep, signal)
+  } finally {
+    runtimeProgressListeners.delete(listener)
+  }
+}
+
+async function createAndWarmupProviderSession(
   ort: OrtModule,
+  provider: BrowserExecutionProvider,
   modelBuffer: ArrayBuffer,
+  profile: ModelOption,
+  signal: AbortSignal,
+  fromCache: boolean,
+  onProgress?: BrowserLoadProgressHandler,
 ): Promise<{ session: import('onnxruntime-web').InferenceSession; provider: BrowserExecutionProvider }> {
-  if (supportsWebGpu()) {
+  if (signal.aborted) throw abortError()
+  onProgress?.({ stage: 'initializing_session', fromCache, provider })
+  await yieldToUi()
+  if (signal.aborted) throw abortError()
+  let session: import('onnxruntime-web').InferenceSession | null = null
+  try {
+    session = await ort.InferenceSession.create(modelBuffer, {
+      executionProviders: [provider],
+      graphOptimizationLevel: 'all',
+    })
+    if (!ortInitialized) {
+      ortInitialized = true
+      releaseTemporaryRuntimeAssets(ort)
+    }
+    if (signal.aborted) throw abortError()
+    validateSession(session, profile)
+    onProgress?.({ stage: 'warming_up', fromCache, provider })
+    await yieldToUi()
+    if (signal.aborted) throw abortError()
+    await warmupSession(session, ort, profile.input_size)
+    if (signal.aborted) throw abortError()
+    return { session, provider }
+  } catch (error) {
+    if (session) {
+      await session.release().catch(() => {})
+    }
+    throw error
+  }
+}
+
+async function createAndWarmupSession(
+  prepared: PreparedOrtRuntime,
+  modelBuffer: ArrayBuffer,
+  profile: ModelOption,
+  signal: AbortSignal,
+  fromCache: boolean,
+  onProgress?: BrowserLoadProgressHandler,
+): Promise<{ session: import('onnxruntime-web').InferenceSession; provider: BrowserExecutionProvider }> {
+  if (prepared.flavor === 'webgpu') {
     try {
-      const navigatorWithGpu = globalThis.navigator as Navigator & {
-        gpu?: { requestAdapter: () => Promise<unknown> }
+      return await createAndWarmupProviderSession(
+        prepared.ort, 'webgpu', modelBuffer, profile, signal, fromCache, onProgress,
+      )
+    } catch (error) {
+      if (isAbortError(error) || (error instanceof InferenceError && error.code === 'browser_model_contract_error')) {
+        throw error
       }
-      if (await navigatorWithGpu.gpu?.requestAdapter()) {
-        const session = await ort.InferenceSession.create(modelBuffer, {
-          executionProviders: ['webgpu'],
-          graphOptimizationLevel: 'all',
-        })
-        return { session, provider: 'webgpu' }
-      }
-    } catch {
       // A browser can expose WebGPU while the adapter or one of the model
       // operators is unavailable. The WASM CPU path remains the valid fallback.
     }
   }
-  const session = await ort.InferenceSession.create(modelBuffer, {
-    executionProviders: ['wasm'],
-    graphOptimizationLevel: 'all',
-  })
-  return { session, provider: 'wasm' }
+  try {
+    return await createAndWarmupProviderSession(
+      prepared.ort, 'wasm', modelBuffer, profile, signal, fromCache, onProgress,
+    )
+  } catch (error) {
+    if (!ortInitialized && prepared.fromCache) {
+      if (prepared.wasmDescriptor) await deleteCachedRuntime(prepared.wasmDescriptor)
+      if (prepared.mjsDescriptor) await deleteCachedRuntime(prepared.mjsDescriptor)
+    }
+    throw error
+  }
 }
 
 async function warmupSession(session: import('onnxruntime-web').InferenceSession, ort: OrtModule, inputSize: number): Promise<void> {
@@ -337,19 +742,24 @@ export class BrowserInferenceClient {
     this.samples = samples
   }
 
-  async load(): Promise<BrowserRuntime> {
+  async load(onProgress?: BrowserLoadProgressHandler): Promise<BrowserRuntime> {
     if (this.runtime && this.session) return this.runtime
     let buffer: ArrayBuffer | null = null
     let fromCache = false
     let cached = false
     if (this.source.kind === 'local') {
+      onProgress?.({ stage: 'reading_cache', fromCache: true, totalBytes: this.profile.size_bytes })
       buffer = await this.source.file.arrayBuffer()
     } else {
+      if (this.source.allowNetwork === false) {
+        onProgress?.({ stage: 'reading_cache', fromCache: true, totalBytes: this.profile.size_bytes })
+      }
       const cachedBuffer = await readCachedModel(this.profile)
-      if (this.loadAbort.signal.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
+      if (this.loadAbort.signal.aborted) throw abortError()
       if (cachedBuffer) {
+        onProgress?.({ stage: 'verifying_cache', fromCache: true, totalBytes: this.profile.size_bytes })
         const cachedDigest = await sha256(cachedBuffer)
-        if (this.loadAbort.signal.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
+        if (this.loadAbort.signal.aborted) throw abortError()
         if (cachedDigest === this.profile.sha256) {
           buffer = cachedBuffer
           fromCache = true
@@ -362,14 +772,23 @@ export class BrowserInferenceClient {
         if (this.source.allowNetwork === false) {
           throw new InferenceError('本地缓存中没有可用的模型文件，请点击模型右侧下载图标重新下载。', 'browser_model_cache_miss')
         }
-        const response = await fetch(this.source.url, { signal: this.loadAbort.signal })
-        if (!response.ok) throw new InferenceError('网站模型文件读取失败，请检查资源地址后重试。', 'browser_model_unavailable')
-        buffer = await response.arrayBuffer()
+        buffer = await fetchBufferWithProgress(
+          this.source.url,
+          this.profile.size_bytes,
+          this.loadAbort.signal,
+          '网站模型文件读取失败，请检查资源地址后重试。',
+          'browser_model_unavailable',
+          (loadedBytes, totalBytes) => {
+            onProgress?.({ stage: 'downloading_model', fromCache: false, loadedBytes, totalBytes })
+          },
+        )
       }
     }
-    if (this.loadAbort.signal.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
+    if (this.loadAbort.signal.aborted) throw abortError()
     if (!fromCache) {
+      onProgress?.({ stage: 'verifying_model', fromCache: false, totalBytes: this.profile.size_bytes })
       const digest = await sha256(buffer)
+      if (this.loadAbort.signal.aborted) throw abortError()
       if (digest !== this.profile.sha256) {
         throw new InferenceError('模型文件 SHA-256 与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
       }
@@ -377,22 +796,26 @@ export class BrowserInferenceClient {
         throw new InferenceError('模型文件大小与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
       }
       if (this.source.kind === 'url') {
+        onProgress?.({ stage: 'saving_cache', fromCache: false, totalBytes: this.profile.size_bytes })
         cached = await writeCachedModel(this.profile, buffer)
       }
     } else if (buffer.byteLength !== this.profile.size_bytes) {
       throw new InferenceError('模型文件大小与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
     }
-    if (this.loadAbort.signal.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
-    const ort = await loadOrt()
-    configureOrt(ort)
-    const loaded = await loadSession(ort, buffer)
+    if (this.loadAbort.signal.aborted) throw abortError()
+    const prepared = await prepareOrtRuntime(this.loadAbort.signal, fromCache, onProgress)
+    if (this.loadAbort.signal.aborted) throw abortError()
+    const loaded = await runExclusiveOrt(async () => {
+      if (this.loadAbort.signal.aborted) throw abortError()
+      return createAndWarmupSession(
+        prepared, buffer, this.profile, this.loadAbort.signal, fromCache, onProgress,
+      )
+    })
     if (this.loadAbort.signal.aborted) {
-      await loaded.session.release()
-      throw new DOMException('The operation was aborted.', 'AbortError')
+      await runExclusiveOrt(() => loaded.session.release().catch(() => {}))
+      throw abortError()
     }
-    validateSession(loaded.session, this.profile)
-    await warmupSession(loaded.session, ort, this.profile.input_size)
-    this.ort = ort
+    this.ort = prepared.ort
     this.session = loaded.session
     this.provider = loaded.provider
     this.runtime = {
@@ -489,8 +912,13 @@ export class BrowserInferenceClient {
     const inputName = runtime.session.inputNames[0]
     const outputName = runtime.session.outputNames[0]
     const tensor = new runtime.ort.Tensor('float32', prepared.input, [1, 3, this.profile.input_size, this.profile.input_size])
-    const outputs = await runtime.session.run({ [inputName]: tensor })
-    if (signal?.aborted) throw new DOMException('The operation was aborted.', 'AbortError')
+    const outputs = await runExclusiveOrt(async () => {
+      if (signal?.aborted || this.loadAbort.signal.aborted || this.session !== runtime.session) {
+        throw abortError()
+      }
+      return runtime.session.run({ [inputName]: tensor })
+    })
+    if (signal?.aborted || this.loadAbort.signal.aborted) throw abortError()
     const output = outputs[outputName]
     const outputData = output && 'getData' in output && output.location !== 'cpu'
       ? await output.getData()
@@ -549,7 +977,9 @@ export class BrowserInferenceClient {
     this.inputBuffer = null
     this.previewCanvas = null
     this.previewContext = null
-    if (session) await session.release()
+    if (session) {
+      await runExclusiveOrt(() => session.release().catch(() => {}))
+    }
   }
 
   private async predictBlob(

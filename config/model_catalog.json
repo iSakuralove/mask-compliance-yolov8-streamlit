@@ -45,7 +45,7 @@
       "short_label": "难例 v3 PT",
       "description": "加入非口罩遮挡难例后的 YOLOv8s 三分类 PyTorch 权重，保持旧生产模型为默认模型。",
       "weights_path": "../Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/model/yolov8s_hardcase_v3_best.pt",
-      "sha256": "3fec1899f804f38a9566f96444d22d857722abe2876002d0f1db0d8476453bb4",
+      "sha256": "7f574f1754f5ce2a653ba6179a3d6ce7df78361f8b5267f97f6b5d99dd47907e",
       "task": "detect",
       "format": "pt",
       "engine": "PyTorch",

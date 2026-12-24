@@ -86,7 +86,7 @@ test('上传前验证本地文件、对象前缀、地址及所有校验字段',
 
 test('符号链接指向上传目录外的文件时拒绝发布', t => {
   const { root, manifest, files } = fixture(t)
-  const outside = join(root, '..', `${root.split('/').at(-1)}-outside.onnx`)
+  const outside = `${root}-outside.onnx`
   writeFileSync(outside, 'model')
   t.after(() => rmSync(outside, { force: true }))
   const path = join(root, manifest.files[0].file_name)

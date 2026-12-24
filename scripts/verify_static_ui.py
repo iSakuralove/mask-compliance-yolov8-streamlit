@@ -85,7 +85,7 @@ def media_files(directory: Path) -> tuple[Path, Path]:
     common = ["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", "-loop", "1", "-i", str(image),
               "-t", "12", "-vf", "scale=640:360", "-r", "10", "-pix_fmt", "yuv420p"]
     subprocess.run([*common, str(camera)], check=True)
-    subprocess.run([*common, "-c:v", "libvpx-vp9", "-b:v", "300k", str(video)], check=True)
+    subprocess.run([*common, "-c:v", "libvpx", "-b:v", "300k", str(video)], check=True)
     return camera, video
 
 
@@ -263,7 +263,7 @@ def main() -> None:
                     choose_control(page, "选择浏览器模型来源", "site", "网站模型")
                     wait_ready(page)
                     page.get_by_role("link", name="拍照检测", exact=True).click()
-                    page.get_by_role("button", name="开启摄像头", exact=True).click()
+                    page.get_by_role("button", name="打开摄像头", exact=True).click()
                     page.wait_for_function("Array.from(document.querySelectorAll('video')).some(v => v.videoWidth > 0 && v.readyState >= 2)")
                     page.get_by_role("button", name="拍照并检测", exact=True).click()
                     result = result_download(page, directory, "camera")
@@ -272,13 +272,13 @@ def main() -> None:
                     page.screenshot(path=str(directory / "camera.png"), full_page=True)
 
                     page.get_by_role("link", name="实时媒体", exact=True).click()
-                    page.get_by_role("button", name="打开摄像头", exact=True).click()
+                    page.locator(".live-stage").get_by_role("button", name="打开摄像头", exact=True).click()
                     page.wait_for_function("Array.from(document.querySelectorAll('video')).some(v => v.videoWidth > 0 && v.readyState >= 2)")
                     page.get_by_role("button", name="开始检测", exact=True).click()
                     result = result_download(page, directory, "live-camera")
                     check_result(result)
                     check("live_camera_real_inference", result["summary"]["total"] > 0)
-                    page.get_by_role("button", name="停止检测", exact=True).click()
+                    page.locator(".live-stage").get_by_role("button", name="关闭摄像头", exact=True).click()
                     check("camera_stop_clears_summary", not page.get_by_role("button", name="JSON", exact=True).is_enabled()
                           and page.get_by_text("当前帧检测框 · 已完成 0 帧", exact=True).is_visible())
                     page.get_by_label("上传检测视频", exact=True).set_input_files(str(video))

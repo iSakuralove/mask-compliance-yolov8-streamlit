@@ -6,6 +6,7 @@ import json
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import Callable
 from urllib.parse import urljoin, urlparse
 
 from PIL import Image
@@ -87,6 +88,300 @@ def media_files(directory: Path) -> tuple[Path, Path]:
     subprocess.run([*common, str(camera)], check=True)
     subprocess.run([*common, "-c:v", "libvpx-vp9", "-b:v", "300k", str(video)], check=True)
     return camera, video
+
+
+def camera_storage_counts(page: Page) -> dict:
+    return page.evaluate("""() => new Promise((resolve, reject) => {
+      const request = indexedDB.open('aether-vision-camera-history', 1);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const tx = db.transaction(['records', 'photos'], 'readonly');
+        const records = tx.objectStore('records').count();
+        const photos = tx.objectStore('photos').count();
+        tx.oncomplete = () => { resolve({records: records.result, photos: photos.result}); db.close(); };
+        tx.onabort = () => { reject(tx.error); db.close(); };
+      };
+    })""")
+
+
+def verify_camera(page: Page, directory: Path, check: Callable[[str, bool], None]) -> None:
+    """验证真实拍照、画中画、记录保存和清理，不采集用户真实摄像头。"""
+    page.get_by_role("link", name="拍照检测", exact=True).click()
+    page.get_by_role("button", name="打开摄像头", exact=True).click()
+    page.wait_for_function("document.querySelector('video.camera-preview').videoWidth > 0 && document.querySelector('video.camera-preview').readyState >= 2")
+    preview = page.locator('video.camera-preview')
+    stage = page.locator('.camera-viewport')
+    pip = page.locator('.camera-pip-control')
+    records = page.locator('.camera-history-item')
+    preview.evaluate("v => { window.staticCameraStream = v.srcObject; window.staticCameraVideo = v }")
+
+    def take_photo(name: str) -> dict:
+        page.get_by_role('button', name='拍照并检测', exact=True).click()
+        result = result_download(page, directory, name)
+        check_result(result)
+        page.wait_for_function("document.querySelector('.camera-current-save')?.dataset.saved === 'true'")
+        return result
+
+    def pip_inside() -> bool:
+        return page.evaluate("""() => {
+          const stage = document.querySelector('.camera-viewport').getBoundingClientRect();
+          const pip = document.querySelector('.camera-pip-control').getBoundingClientRect();
+          return pip.left >= stage.left && pip.top >= stage.top && pip.right <= stage.right && pip.bottom <= stage.bottom;
+        }""")
+
+    def wait_swap() -> None:
+        page.wait_for_function("Array.from(document.querySelectorAll('.camera-feed')).every(view => view.getAnimations().every(animation => animation.playState !== 'running'))")
+
+    first = take_photo('camera')
+    check('fake_camera_real_inference', first['summary']['total'] > 0)
+    check('camera_preview_and_result_visible', preview.is_visible()
+          and page.get_by_alt_text('拍照三分类检测结果', exact=True).is_visible())
+    check('camera_large_main_with_pip', stage.get_attribute('data-main-view') == 'photo' and pip_inside()
+          and page.locator('.camera-photo-view').bounding_box()['width'] >= stage.bounding_box()['width'] * 0.95
+          and pip.bounding_box()['width'] < stage.bounding_box()['width'] * 0.4)
+    check('camera_record_saved_atomically', records.count() == 1 and camera_storage_counts(page) == {'records': 1, 'photos': 1})
+    check('camera_history_uses_compact_thumbnail', page.evaluate("""() => new Promise((resolve, reject) => {
+      const request = indexedDB.open('aether-vision-camera-history', 1);
+      request.onerror = () => reject(request.error);
+      request.onsuccess = () => {
+        const db = request.result;
+        const tx = db.transaction('records', 'readonly');
+        const records = tx.objectStore('records').getAll();
+        tx.oncomplete = async () => {
+          db.close();
+          const bitmap = await createImageBitmap(records.result[0].thumbnail);
+          resolve(Math.max(bitmap.width, bitmap.height) <= 192 && bitmap.width > 0 && bitmap.height > 0);
+          bitmap.close();
+        };
+        tx.onabort = () => { db.close(); reject(tx.error); };
+      };
+    })"""))
+    page.evaluate("""() => {
+      window.staticCameraSwapAnimated = false;
+      document.querySelectorAll('.camera-feed').forEach(view => view.addEventListener('transitionrun', () => { window.staticCameraSwapAnimated = true }));
+    }""")
+    pip.click()
+    page.wait_for_function('window.staticCameraSwapAnimated === true')
+    check('camera_swap_uses_transition', True)
+    check('camera_swap_animates_both_views', page.evaluate("""() => {
+      const views = Array.from(document.querySelectorAll('.camera-feed'));
+      views.forEach(view => view.getAnimations().forEach(animation => { animation.pause(); animation.currentTime = 140; }));
+      const main = document.querySelector('.camera-viewport').clientWidth;
+      const pip = document.querySelector('.camera-pip-control').offsetWidth;
+      return views.every(view => view.getBoundingClientRect().width > pip + 1 && view.getBoundingClientRect().width < main - 1);
+    }"""))
+    page.screenshot(path=str(directory / 'camera-swap.png'), full_page=True)
+    page.evaluate("document.querySelectorAll('.camera-feed').forEach(view => view.getAnimations().forEach(animation => animation.play()))")
+    wait_swap()
+    check('camera_pip_click_swaps_main', stage.get_attribute('data-main-view') == 'live'
+          and page.locator('.camera-live-view').bounding_box()['width'] >= stage.bounding_box()['width'] * 0.95)
+    start = pip.bounding_box()
+    viewport = stage.bounding_box()
+    page.mouse.move(start['x'] + start['width'] / 2, start['y'] + start['height'] / 2)
+    page.mouse.down()
+    page.mouse.move(viewport['x'] + viewport['width'] * 0.35, viewport['y'] + viewport['height'] * 0.35, steps=8)
+    page.mouse.up()
+    moved = pip.bounding_box()
+    check('camera_pip_drag_moves_without_swap', abs(moved['x'] - start['x']) > 20
+          and abs(moved['y'] - start['y']) > 20 and stage.get_attribute('data-main-view') == 'live' and pip_inside())
+    page.mouse.move(moved['x'] + moved['width'] / 2, moved['y'] + moved['height'] / 2)
+    page.mouse.down()
+    page.mouse.move(0, 0, steps=5)
+    page.mouse.up()
+    check('camera_pip_drag_clamps_to_viewport', pip_inside() and stage.get_attribute('data-main-view') == 'live')
+    before_key = pip.bounding_box()['x']
+    pip.press('ArrowRight')
+    check('camera_pip_keyboard_moves', pip.bounding_box()['x'] > before_key + 5)
+    pip.press('Enter')
+    wait_swap()
+    check('camera_pip_keyboard_swaps', stage.get_attribute('data-main-view') == 'photo')
+    page.emulate_media(reduced_motion='reduce')
+    pip.click()
+    wait_swap()
+    check('camera_swap_respects_reduced_motion', stage.get_attribute('data-main-view') == 'live'
+          and page.locator('.camera-feed').first.evaluate("view => getComputedStyle(view).transitionDuration === '0s'"))
+    pip.click()
+    wait_swap()
+    page.emulate_media(reduced_motion='no-preference')
+    current_time = preview.evaluate('v => v.currentTime')
+    page.wait_for_function("time => document.querySelector('video.camera-preview').currentTime > time + 0.15", arg=current_time)
+    check('camera_preview_keeps_playing_through_swap', preview.evaluate("v => v === window.staticCameraVideo && !v.paused && v.srcObject === window.staticCameraStream && v.srcObject.getVideoTracks().every(track => track.readyState === 'live')"))
+    page.get_by_role('button', name='查看原始画面', exact=True).click()
+    check('camera_original_keeps_preview_visible', page.get_by_alt_text('拍照原图', exact=True).is_visible() and preview.is_visible())
+    page.get_by_role('button', name='查看标注图', exact=True).click()
+    page.screenshot(path=str(directory / 'camera.png'), full_page=True)
+    page.set_viewport_size({'width': 390, 'height': 844})
+    page.wait_for_function("document.querySelector('.camera-pip-control').getBoundingClientRect().right <= document.querySelector('.camera-viewport').getBoundingClientRect().right")
+    check('camera_mobile_pip_stays_inside', pip_inside() and preview.is_visible())
+    check('camera_mobile_has_no_horizontal_overflow', page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+    pip.scroll_into_view_if_needed()
+    touch = page.context.new_cdp_session(page)
+    start = pip.bounding_box()
+    viewport = stage.bounding_box()
+    touch.send('Input.dispatchTouchEvent', {'type': 'touchStart', 'touchPoints': [{'x': start['x'] + start['width'] / 2, 'y': start['y'] + start['height'] / 2}]})
+    touch.send('Input.dispatchTouchEvent', {'type': 'touchMove', 'touchPoints': [{'x': viewport['x'] + viewport['width'] * 0.6, 'y': viewport['y'] + viewport['height'] * 0.5}]})
+    touch.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+    check('camera_touch_drag_does_not_swap', stage.get_attribute('data-main-view') == 'photo' and pip_inside()
+          and abs(pip.bounding_box()['x'] - start['x']) > 10)
+    touch.detach()
+    page.screenshot(path=str(directory / 'camera-390.png'), full_page=True)
+    page.set_viewport_size({'width': 1440, 'height': 1000})
+    second = take_photo('camera-second')
+    check('camera_recapture_preserves_previous_record', records.count() == 2 and first['request_id'] != second['request_id'])
+    check('camera_history_below_stage_in_same_column', page.evaluate("""() => {
+      const stage = document.querySelector('.camera-stage');
+      const history = document.querySelector('.camera-history');
+      return stage.parentElement === history.parentElement && history.getBoundingClientRect().top >= stage.getBoundingClientRect().bottom
+        && Math.abs(history.getBoundingClientRect().width - stage.getBoundingClientRect().width) <= 1;
+    }"""))
+    page.set_viewport_size({'width': 320, 'height': 844})
+    page.wait_for_function("""() => {
+      const stage = document.querySelector('.camera-viewport').getBoundingClientRect();
+      const pip = document.querySelector('.camera-pip-control').getBoundingClientRect();
+      return pip.left >= stage.left && pip.top >= stage.top && pip.right <= stage.right && pip.bottom <= stage.bottom;
+    }""")
+    wait_swap()
+    check('camera_history_scrolls_horizontally', page.locator('.camera-history-list').evaluate("list => list.scrollWidth > list.clientWidth && getComputedStyle(list).overflowX === 'auto' && Math.abs(list.children[0].getBoundingClientRect().top - list.children[1].getBoundingClientRect().top) < 1"))
+    page.locator('.camera-history-list').evaluate('list => { list.scrollLeft = list.scrollWidth }')
+    page.wait_for_function("document.querySelector('.camera-history-list').scrollLeft > 0")
+    check('camera_history_scroll_preserves_page_width', page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1'))
+    check('camera_narrow_pip_stays_inside', pip_inside())
+    page.screenshot(path=str(directory / 'camera-history-320.png'), full_page=True)
+    page.set_viewport_size({'width': 1440, 'height': 1000})
+    records.nth(1).locator('.camera-record-select').click()
+    restored = result_download(page, directory, 'camera-first-restored')
+    check('camera_history_selection_restores_result', restored['request_id'] == first['request_id'] and restored['summary'] == first['summary']
+          and stage.get_attribute('data-main-view') == 'photo' and preview.is_visible())
+    catalog = page.request.get(urljoin(page.url, 'catalog.json')).json()
+    current_model = next(model for model in catalog['models'] if model['model_id'] == restored['model_id'])
+    alternate_model = next(model for model in catalog['models'] if model['model_id'] != current_model['model_id'])
+    choose_control(page, '选择推理模型', alternate_model['model_id'], alternate_model['weights_filename'])
+    if page.get_by_role('button', name='加载模型', exact=True).is_visible():
+        click_load_model(page)
+    wait_ready(page)
+    check('camera_model_switch_preserves_history', records.count() == 2
+          and result_download(page, directory, 'camera-model-switched')['request_id'] == first['request_id']
+          and preview.evaluate('v => v.srcObject === window.staticCameraStream && !v.paused'))
+    choose_control(page, '选择推理模型', current_model['model_id'], current_model['weights_filename'])
+    wait_ready(page)
+    page.get_by_role('button', name='关闭摄像头', exact=True).first.click()
+    check('camera_stop_releases_stream', preview.evaluate("v => v.srcObject === null && window.staticCameraStream.getTracks().every(track => track.readyState === 'ended')"))
+    check('camera_stop_preserves_history', records.count() == 2 and page.get_by_role('button', name='JSON', exact=True).is_enabled())
+    page.reload(wait_until='domcontentloaded')
+    wait_ready(page)
+    reloaded = result_download(page, directory, 'camera-reloaded')
+    check('camera_history_survives_reload', records.count() == 2 and reloaded['request_id'] == second['request_id'])
+    page.get_by_role('button', name='打开摄像头', exact=True).click()
+    page.wait_for_function("document.querySelector('video.camera-preview').videoWidth > 0 && document.querySelector('video.camera-preview').readyState >= 2")
+    preview.evaluate("v => { window.staticCameraStream = v.srcObject; window.staticCameraVideo = v }")
+    check('camera_restart_preserves_result', records.count() == 2 and page.get_by_alt_text('拍照三分类检测结果', exact=True).is_visible())
+
+    # 用真实事务中断验证保存失败，不允许写入一半或显示保存成功。
+    page.evaluate("""() => {
+      window.staticCameraTransaction = IDBDatabase.prototype.transaction;
+      IDBDatabase.prototype.transaction = function(...args) {
+        const tx = window.staticCameraTransaction.apply(this, args);
+        if (this.name === 'aether-vision-camera-history' && args[1] === 'readwrite') queueMicrotask(() => tx.abort());
+        return tx;
+      };
+    }""")
+    page.get_by_role('button', name='拍照并检测', exact=True).click()
+    unsaved = result_download(page, directory, 'camera-storage-failed')
+    page.wait_for_function("document.querySelector('.camera-current-save')?.textContent === '记录未保存'")
+    check('camera_storage_failure_preserves_photo', records.count() == 3 and page.get_by_alt_text('拍照三分类检测结果', exact=True).is_visible()
+          and camera_storage_counts(page) == {'records': 2, 'photos': 2})
+    page.evaluate('() => { IDBDatabase.prototype.transaction = window.staticCameraTransaction }')
+    page.get_by_role('button', name='重试保存记录', exact=True).click()
+    page.wait_for_function("document.querySelector('.camera-current-save')?.dataset.saved === 'true'")
+    check('camera_storage_retry_recovers', camera_storage_counts(page) == {'records': 3, 'photos': 3}
+          and result_download(page, directory, 'camera-storage-recovered')['request_id'] == unsaved['request_id'])
+
+    # 注入解码失败，验证照片仍然入档，重试使用原照片而非重新拍摄。
+    page.evaluate("""() => {
+      window.staticCameraBitmap = window.createImageBitmap;
+      let calls = 0;
+      window.createImageBitmap = async (...args) => {
+        if (++calls === 2) throw new Error('模拟照片检测失败');
+        return window.staticCameraBitmap(...args);
+      };
+    }""")
+    page.get_by_role('button', name='拍照并检测', exact=True).click()
+    page.get_by_role('alert').filter(has_text='模拟照片检测失败').wait_for()
+    page.wait_for_function("document.querySelector('.camera-current-save')?.dataset.saved === 'true'")
+    check('camera_failed_inference_keeps_record', records.count() == 4 and page.get_by_alt_text('已拍摄的照片', exact=True).is_visible())
+    failed_id = records.first.get_attribute('data-record-id')
+    page.evaluate("""() => {
+      window.staticCameraDecodePending = false;
+      window.createImageBitmap = async (...args) => {
+        window.staticCameraDecodePending = true;
+        await new Promise(resolve => { window.staticCameraReleaseDecode = resolve; });
+        return window.staticCameraBitmap(...args);
+      };
+    }""")
+    page.get_by_role('alert').filter(has_text='模拟照片检测失败').get_by_role('button', name='重试', exact=True).click()
+    page.wait_for_function('window.staticCameraDecodePending === true')
+    page.get_by_role('button', name='关闭摄像头', exact=True).first.click()
+    page.evaluate('() => { window.createImageBitmap = window.staticCameraBitmap; window.staticCameraReleaseDecode(); }')
+    page.get_by_role('alert').filter(has_text='检测已中断').wait_for()
+    page.wait_for_function("document.querySelector('.camera-current-save')?.dataset.saved === 'true'")
+    check('camera_interrupted_inference_keeps_photo', records.count() == 4
+          and records.first.get_attribute('data-record-id') == failed_id
+          and page.get_by_alt_text('已拍摄的照片', exact=True).is_visible()
+          and camera_storage_counts(page) == {'records': 4, 'photos': 4})
+    page.get_by_role('alert').filter(has_text='检测已中断').get_by_role('button', name='重试', exact=True).click()
+    check_result(result_download(page, directory, 'camera-failed-retried'))
+    page.wait_for_function("document.querySelector('.camera-current-save')?.dataset.saved === 'true'")
+    check('camera_failed_record_retry_keeps_identity', records.count() == 4 and records.first.get_attribute('data-record-id') == failed_id)
+    page.get_by_role('button', name='打开摄像头', exact=True).click()
+    page.wait_for_function("document.querySelector('video.camera-preview').videoWidth > 0 && document.querySelector('video.camera-preview').readyState >= 2")
+    preview.evaluate("v => { window.staticCameraStream = v.srcObject; window.staticCameraVideo = v }")
+
+    records.last.locator('.camera-record-select').click()
+    result_download(page, directory, 'camera-before-delete')
+    records.last.locator('.camera-record-delete').click()
+    page.get_by_role('button', name='取消', exact=True).click()
+    check('camera_delete_cancel_preserves_record', records.count() == 4)
+    page.evaluate("""() => {
+      IDBDatabase.prototype.transaction = function(...args) {
+        const tx = window.staticCameraTransaction.apply(this, args);
+        if (this.name === 'aether-vision-camera-history' && args[1] === 'readwrite') queueMicrotask(() => tx.abort());
+        return tx;
+      };
+    }""")
+    records.last.locator('.camera-record-delete').click()
+    page.get_by_role('button', name='确认删除', exact=True).click()
+    page.get_by_role('dialog').get_by_role('alert').filter(has_text='删除失败').wait_for()
+    check('camera_delete_failure_preserves_record', records.count() == 4
+          and camera_storage_counts(page) == {'records': 4, 'photos': 4})
+    page.evaluate('() => { IDBDatabase.prototype.transaction = window.staticCameraTransaction }')
+    page.get_by_role('button', name='确认删除', exact=True).click()
+    page.wait_for_function("document.querySelectorAll('.camera-history-item').length === 3")
+    check('camera_delete_removes_record_and_photo', camera_storage_counts(page) == {'records': 3, 'photos': 3} and preview.is_visible())
+    page.get_by_role('button', name='清空记录', exact=True).click()
+    page.get_by_role('button', name='取消', exact=True).click()
+    check('camera_clear_cancel_preserves_history', records.count() == 3)
+    page.evaluate("""() => {
+      IDBDatabase.prototype.transaction = function(...args) {
+        const tx = window.staticCameraTransaction.apply(this, args);
+        if (this.name === 'aether-vision-camera-history' && args[1] === 'readwrite') queueMicrotask(() => tx.abort());
+        return tx;
+      };
+    }""")
+    page.get_by_role('button', name='清空记录', exact=True).click()
+    page.get_by_role('button', name='确认清空', exact=True).click()
+    page.get_by_role('dialog').get_by_role('alert').filter(has_text='清空失败').wait_for()
+    check('camera_clear_failure_preserves_history', records.count() == 3 and camera_storage_counts(page) == {'records': 3, 'photos': 3})
+    page.evaluate('() => { IDBDatabase.prototype.transaction = window.staticCameraTransaction }')
+    page.get_by_role('button', name='确认清空', exact=True).click()
+    page.wait_for_function("document.querySelectorAll('.camera-history-item').length === 0")
+    check('camera_clear_removes_all_records_and_photos', camera_storage_counts(page) == {'records': 0, 'photos': 0})
+    check('camera_clear_keeps_preview_running', preview.is_visible() and preview.evaluate("v => v === window.staticCameraVideo && v.srcObject === window.staticCameraStream && !v.paused")
+          and pip.count() == 0 and not page.get_by_role('button', name='JSON', exact=True).is_enabled())
+    page.reload(wait_until='domcontentloaded')
+    wait_ready(page)
+    page.get_by_text('暂无拍照记录，拍照后会自动保留照片和检测结果。', exact=True).wait_for()
+    check('camera_cleared_history_stays_empty_after_reload', records.count() == 0)
 
 
 def main() -> None:
@@ -262,56 +557,7 @@ def main() -> None:
                 if args.with_media:
                     choose_control(page, "选择浏览器模型来源", "site", "网站模型")
                     wait_ready(page)
-                    page.get_by_role("link", name="拍照检测", exact=True).click()
-                    page.get_by_role("button", name="打开摄像头", exact=True).click()
-                    page.wait_for_function("Array.from(document.querySelectorAll('video')).some(v => v.videoWidth > 0 && v.readyState >= 2)")
-                    preview = page.locator("video.camera-preview")
-                    preview.evaluate("v => { window.staticCameraStream = v.srcObject }")
-                    page.get_by_role("button", name="拍照并检测", exact=True).click()
-                    result = result_download(page, directory, "camera")
-                    check_result(result)
-                    check("fake_camera_real_inference", result["summary"]["total"] > 0)
-                    check("camera_preview_and_result_visible", preview.is_visible()
-                          and not preview.evaluate("v => v.hidden")
-                          and page.get_by_alt_text("拍照三分类检测结果", exact=True).is_visible())
-                    current_time = preview.evaluate("v => v.currentTime")
-                    page.wait_for_function("time => document.querySelector('video.camera-preview').currentTime > time + 0.15",
-                                           arg=current_time, timeout=10_000)
-                    check("camera_preview_keeps_playing", preview.evaluate("v => !v.paused && v.srcObject === window.staticCameraStream && v.srcObject.getVideoTracks().every(track => track.readyState === 'live')"))
-                    live_view = page.get_by_role("group", name="实时取景", exact=True)
-                    photo_view = page.get_by_role("group", name="本次拍照结果", exact=True)
-                    live_bounds, photo_bounds = live_view.bounding_box(), photo_view.bounding_box()
-                    check("camera_desktop_views_do_not_overlap", live_bounds is not None and photo_bounds is not None
-                          and live_bounds["x"] + live_bounds["width"] <= photo_bounds["x"])
-                    page.screenshot(path=str(directory / "camera.png"), full_page=True)
-                    page.get_by_role("button", name="查看原始画面", exact=True).click()
-                    check("camera_original_keeps_preview_visible", page.get_by_alt_text("拍照原图", exact=True).is_visible()
-                          and preview.is_visible() and not preview.evaluate("v => v.paused"))
-                    page.get_by_role("button", name="查看标注图", exact=True).click()
-                    page.set_viewport_size({"width": 390, "height": 844})
-                    live_bounds, photo_bounds = live_view.bounding_box(), photo_view.bounding_box()
-                    check("camera_mobile_views_do_not_overlap", live_bounds is not None and photo_bounds is not None
-                          and live_bounds["y"] + live_bounds["height"] <= photo_bounds["y"]
-                          and preview.is_visible() and page.get_by_alt_text("拍照三分类检测结果", exact=True).is_visible())
-                    check("camera_mobile_has_no_horizontal_overflow", page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"))
-                    page.screenshot(path=str(directory / "camera-390.png"), full_page=True)
-                    page.set_viewport_size({"width": 1440, "height": 1000})
-                    page.get_by_role("button", name="清除检测结果", exact=True).click()
-                    check("camera_clear_keeps_preview", preview.is_visible() and photo_view.count() == 0
-                          and not page.get_by_role("button", name="JSON", exact=True).is_enabled())
-                    page.get_by_role("button", name="拍照并检测", exact=True).click()
-                    next_result = result_download(page, directory, "camera-recaptured")
-                    check_result(next_result)
-                    check("camera_recapture_updates_result", next_result["request_id"] != result["request_id"]
-                          and next_result["summary"]["total"] > 0 and preview.is_visible())
-                    page.get_by_role("button", name="关闭摄像头", exact=True).first.click()
-                    check("camera_stop_releases_stream", preview.evaluate("v => v.srcObject === null && window.staticCameraStream.getTracks().every(track => track.readyState === 'ended')"))
-                    check("camera_stop_preserves_result", page.get_by_alt_text("拍照三分类检测结果", exact=True).is_visible()
-                          and page.get_by_role("button", name="JSON", exact=True).is_enabled())
-                    page.get_by_role("button", name="打开摄像头", exact=True).click()
-                    page.wait_for_function("document.querySelector('video.camera-preview').videoWidth > 0 && document.querySelector('video.camera-preview').readyState >= 2")
-                    check("camera_restart_clears_old_result", preview.is_visible() and photo_view.count() == 0
-                          and not page.get_by_role("button", name="JSON", exact=True).is_enabled())
+                    verify_camera(page, directory, check)
 
                     page.get_by_role("link", name="实时媒体", exact=True).click()
                     page.get_by_role("button", name="打开摄像头", exact=True).click()

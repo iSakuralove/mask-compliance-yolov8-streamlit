@@ -11,9 +11,20 @@ frontend/dist/
 frontend/dist-assets/
 .impeccable/
 
+# Local agent settings & debugging
+/.agents/
+/.codex/
+/scripts/_codex_*.py
+
 # Local datasets & raw training runs (sync via cloud drive / script)
 datasets/
 runs_retrain/
+/staging_*/
+
+# Generated local verification evidence
+/reports/phase2/api/
+/reports/phase2/model-catalog/
+/reports/phase2/ui/
 
 # OS & editor files
 .DS_Store

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, ChevronDown, RefreshCw } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -7,6 +7,7 @@ export interface SelectOption {
   value: string
   label: string
   badge?: string
+  trailing?: ReactNode
   disabled?: boolean
 }
 
@@ -18,6 +19,8 @@ interface SelectProps {
   loading?: boolean
   loadingLabel?: string
   placeholder?: string
+  triggerTrailing?: ReactNode
+  hideCheck?: boolean
   className?: string
   'aria-label'?: string
 }
@@ -26,6 +29,7 @@ interface PopoverPosition {
   top: number
   left: number
   width: number
+  maxWidth: number
   maxHeight: number
   openUpward: boolean
 }
@@ -38,13 +42,16 @@ export function Select({
   loading = false,
   loadingLabel = '正在加载',
   placeholder = '请选择',
+  triggerTrailing,
+  hideCheck = false,
   className,
   'aria-label': ariaLabel,
 }: SelectProps) {
   const [open, setOpen] = useState(false)
   const [highlightedIndex, setHighlightedIndex] = useState(-1)
   const [position, setPosition] = useState<PopoverPosition | null>(null)
-  const triggerRef = useRef<HTMLButtonElement>(null)
+  const triggerRef = useRef<HTMLElement>(null)
+  const comboboxRef = useRef<HTMLButtonElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
 
   const selectedOption = options.find(option => option.value === value)
@@ -58,22 +65,38 @@ export function Select({
     if (!trigger) return
     const rect = trigger.getBoundingClientRect()
     const viewportHeight = window.innerHeight
-    const viewportWidth = window.innerWidth
+    const viewportWidth = document.documentElement.clientWidth || window.innerWidth
     const margin = 8
     const spaceBelow = viewportHeight - rect.bottom - margin
     const spaceAbove = rect.top - margin
     const openUpward = spaceBelow < 180 && spaceAbove > spaceBelow
     const maxHeight = Math.max(120, Math.min(280, openUpward ? spaceAbove - 6 : spaceBelow - 6))
-    const width = Math.min(Math.max(rect.width, 148), viewportWidth - margin * 2)
-    const left = Math.min(Math.max(margin, rect.left), viewportWidth - width - margin)
+    const maxWidth = Math.max(148, viewportWidth - margin * 2)
+    const width = Math.min(Math.max(rect.width, 148), maxWidth)
+    const measuredWidth = Math.min(listRef.current?.offsetWidth || width, maxWidth)
+    const left = Math.min(Math.max(margin, rect.left), viewportWidth - measuredWidth - margin)
     const top = openUpward ? rect.top - 6 : rect.bottom + 6
-    setPosition({ top, left, width, maxHeight, openUpward })
+    setPosition({ top, left, width, maxWidth, maxHeight, openUpward })
   }
 
   useLayoutEffect(() => {
-    if (!open) return
+    if (!open) {
+      setPosition(null)
+      return
+    }
     updatePosition()
   }, [open, options.length])
+
+  useLayoutEffect(() => {
+    if (!open || !position || !listRef.current) return
+    const margin = 8
+    const viewportWidth = document.documentElement.clientWidth || window.innerWidth
+    const actualWidth = Math.min(listRef.current.offsetWidth, position.maxWidth)
+    const clampedLeft = Math.min(Math.max(margin, position.left), viewportWidth - actualWidth - margin)
+    if (Math.abs(clampedLeft - position.left) > 0.5) {
+      setPosition(current => (current ? { ...current, left: clampedLeft } : current))
+    }
+  }, [open, position])
 
   useEffect(() => {
     if (!open) return
@@ -82,12 +105,21 @@ export function Select({
       if (triggerRef.current?.contains(target) || listRef.current?.contains(target)) return
       setOpen(false)
     }
+    const handleDocumentKeyDown = (event: globalThis.KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        setOpen(false)
+        comboboxRef.current?.focus()
+      }
+    }
     const handleReposition = () => updatePosition()
     document.addEventListener('mousedown', handleOutsideClick)
+    document.addEventListener('keydown', handleDocumentKeyDown)
     window.addEventListener('resize', handleReposition)
     window.addEventListener('scroll', handleReposition, true)
     return () => {
       document.removeEventListener('mousedown', handleOutsideClick)
+      document.removeEventListener('keydown', handleDocumentKeyDown)
       window.removeEventListener('resize', handleReposition)
       window.removeEventListener('scroll', handleReposition, true)
     }
@@ -110,7 +142,7 @@ export function Select({
     if (!option || option.disabled) return
     if (option.value !== value) onValueChange(option.value)
     setOpen(false)
-    triggerRef.current?.focus()
+    comboboxRef.current?.focus()
   }
 
   const moveHighlight = (step: 1 | -1) => {
@@ -150,28 +182,61 @@ export function Select({
     }
   }
 
+  const hasCompositeTrigger = triggerTrailing !== undefined
+
   return (
     <>
-      <button
-        ref={triggerRef}
-        type="button"
-        role="combobox"
-        aria-label={ariaLabel}
-        aria-haspopup="listbox"
-        aria-expanded={open}
-        disabled={disabled}
-        data-open={open || undefined}
-        data-loading={loading || undefined}
-        className={cn('custom-select-trigger', className)}
-        onClick={() => !disabled && setOpen(previous => !previous)}
-        onKeyDown={handleKeyDown}
-      >
-        <span className="custom-select-label">{selectedOption?.label ?? placeholder}</span>
-        <span className="custom-select-indicators">
-          {loading && <RefreshCw className="spinner custom-select-spinner" size={14} aria-label={loadingLabel} />}
-          <ChevronDown className="custom-select-chevron" size={15} strokeWidth={1.85} aria-hidden="true" />
-        </span>
-      </button>
+      {hasCompositeTrigger ? (
+        <div
+          ref={node => { triggerRef.current = node }}
+          data-open={open || undefined}
+          data-loading={loading || undefined}
+          data-disabled={disabled || undefined}
+          className={cn('custom-select-trigger custom-select-trigger-composite', className)}
+          onClick={() => !disabled && setOpen(previous => !previous)}
+        >
+          <button
+            ref={comboboxRef}
+            type="button"
+            role="combobox"
+            aria-label={ariaLabel}
+            aria-haspopup="listbox"
+            aria-expanded={open}
+            disabled={disabled}
+            className="custom-select-trigger-main"
+            onKeyDown={handleKeyDown}
+          >
+            <span className="custom-select-label">{selectedOption?.label ?? placeholder}</span>
+          </button>
+          <span className="custom-select-indicators">
+            {open
+              ? <span className="custom-select-trailing-spacer" aria-hidden="true" />
+              : triggerTrailing}
+            <ChevronDown className="custom-select-chevron" size={15} strokeWidth={1.85} aria-hidden="true" />
+          </span>
+        </div>
+      ) : (
+        <button
+          ref={node => { triggerRef.current = node; comboboxRef.current = node }}
+          type="button"
+          role="combobox"
+          aria-label={ariaLabel}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          disabled={disabled}
+          data-open={open || undefined}
+          data-loading={loading || undefined}
+          className={cn('custom-select-trigger', className)}
+          onClick={() => !disabled && setOpen(previous => !previous)}
+          onKeyDown={handleKeyDown}
+        >
+          <span className="custom-select-label">{selectedOption?.label ?? placeholder}</span>
+          <span className="custom-select-indicators">
+            {loading && <RefreshCw className="spinner custom-select-spinner" size={14} aria-label={loadingLabel} />}
+            <ChevronDown className="custom-select-chevron" size={15} strokeWidth={1.85} aria-hidden="true" />
+          </span>
+        </button>
+      )}
       {open && position && createPortal(
         <div
           ref={listRef}
@@ -183,13 +248,33 @@ export function Select({
             top: position.top,
             left: position.left,
             minWidth: position.width,
+            maxWidth: position.maxWidth,
             maxHeight: position.maxHeight,
           }}
         >
           {options.map((option, index) => {
             const selected = option.value === value
             const highlighted = index === highlightedIndex
-            return (
+            return option.trailing !== undefined ? (
+              <div
+                key={option.value}
+                role="option"
+                aria-label={option.label}
+                aria-selected={selected}
+                aria-disabled={option.disabled || undefined}
+                data-highlighted={highlighted || undefined}
+                className="custom-select-option has-trailing"
+                onMouseEnter={() => !option.disabled && setHighlightedIndex(index)}
+                onClick={() => commitIndex(index)}
+              >
+                <span className="custom-select-option-label">{option.label}</span>
+                <span className="custom-select-option-meta">
+                  {option.badge && <span className="custom-select-option-badge" aria-hidden="true">{option.badge}</span>}
+                  {option.trailing}
+                  {!hideCheck && selected && <Check className="custom-select-check" size={14} strokeWidth={2.2} aria-hidden="true" />}
+                </span>
+              </div>
+            ) : (
               <button
                 key={option.value}
                 type="button"
@@ -205,7 +290,7 @@ export function Select({
                 <span className="custom-select-option-label">{option.label}</span>
                 <span className="custom-select-option-meta">
                   {option.badge && <span className="custom-select-option-badge" aria-hidden="true">{option.badge}</span>}
-                  {selected && <Check className="custom-select-check" size={14} strokeWidth={2.2} aria-hidden="true" />}
+                  {!hideCheck && selected && <Check className="custom-select-check" size={14} strokeWidth={2.2} aria-hidden="true" />}
                 </span>
               </button>
             )

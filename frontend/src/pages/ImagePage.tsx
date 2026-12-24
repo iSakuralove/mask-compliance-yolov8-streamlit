@@ -104,7 +104,7 @@ export default function ImagePage({ model, ready, client, thresholds, onThreshol
                 : <div className="stage-empty"><ImagePlus size={44} strokeWidth={1.25} /><h3>上传图片或选择内置示例</h3><p>支持拖入 JPG / JPEG / PNG 图片</p></div>}
             <OpticalHud layers={layers} scanning={view === 'annotated' && !!displayedImage} />
             {currentResult && <span className="viewport-resolution">{currentResult.image_width} × {currentResult.image_height} px</span>}
-            {busy && !currentResult && <div className="stage-loading"><Loading text="正在进行三分类检测" /></div>}
+            {busy && !currentResult && <div className="stage-loading"><Loading text="正在检测" /></div>}
             {dragging && <div className="drop-overlay"><Upload size={23} />松开以检测图片</div>}
           </div>
           <ControlDock {...{ thresholds, onThresholds, layers, onLayers }}>

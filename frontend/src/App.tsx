@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Aperture, Camera, Cpu, FileUp, Image, Info, Moon, RefreshCw, Sun, Video } from 'lucide-react'
 import { InferenceError, errorMessage } from '@/lib/inference'
 import { loadStaticCatalog } from '@/lib/catalog'
 import {
   BrowserInferenceClient,
+  getSiteModelDownloadSnapshots,
   identifyLocalModel,
+  invalidateSiteModelDownload,
+  startSiteModelDownload,
+  subscribeSiteModelDownloads,
   type BrowserLoadProgress,
 } from '@/lib/browserInference'
 import { listCachedModelDigests, readLastModelId, writeLastModelId } from '@/lib/modelCache'
@@ -54,7 +58,7 @@ function progressPercent(progress: BrowserLoadProgress | null): number | null {
 function loadingStatusCopy(
   progress: BrowserLoadProgress | null,
   loadingFromCache: boolean,
-  localModelSelected: boolean,
+  localModelSelected = false,
 ): { title: string; subtitle: string } {
   const percent = progressPercent(progress)
   if (progress) {
@@ -167,7 +171,10 @@ export default function App() {
   const [browserRuntime, setBrowserRuntime] = useState<{ provider: BrowserExecutionProvider; model: ModelInfo; fromCache: boolean; cached: boolean } | null>(null)
   const [cachedDigests, setCachedDigests] = useState<Set<string>>(() => new Set())
   const [cacheChecked, setCacheChecked] = useState(false)
-  const [requestedModelId, setRequestedModelId] = useState<string | null>(null)
+  const downloadSnapshots = useSyncExternalStore(
+    subscribeSiteModelDownloads,
+    getSiteModelDownloadSnapshots,
+  )
   const browserModelInput = useRef<HTMLInputElement>(null)
   const localModelSelection = useRef(0)
   const changeThresholds = useCallback((value: Thresholds) => setThresholds(value), [])
@@ -201,7 +208,6 @@ export default function App() {
       setCachedDigests(digests)
       setLocalModelProfile(null)
       setBrowserModelFile(null)
-      setRequestedModelId(null)
       setBrowserModelId(current => {
         if (current && catalog.models.some(model => model.model_id === current)) return current
         const candidates = [
@@ -227,17 +233,35 @@ export default function App() {
     return () => controller.abort()
   }, [retry])
 
+  useEffect(() => {
+    setCachedDigests(previous => {
+      let next: Set<string> | null = null
+      for (const snapshot of downloadSnapshots.values()) {
+        if (snapshot.status === 'ready' && snapshot.cached && !previous.has(snapshot.sha256)) {
+          if (!next) next = new Set(previous)
+          next.add(snapshot.sha256)
+        }
+      }
+      return next ?? previous
+    })
+  }, [downloadSnapshots])
+
   const browserProfile = localModelProfile?.model_id === browserModelId
     ? localModelProfile
     : models.find(model => model.model_id === browserModelId) ?? models[0]
   const browserModels = localModelProfile ? [...models, localModelProfile] : models
+  const currentDownload = browserModelSource === 'site' && browserProfile
+    ? downloadSnapshots.get(browserProfile.sha256) ?? null
+    : null
   const currentProfileCached = Boolean(
     browserModelSource === 'site' && browserProfile && cachedDigests.has(browserProfile.sha256),
   )
-  const allowSiteNetwork = Boolean(
-    browserModelSource === 'site' && browserProfile && requestedModelId === browserProfile.model_id,
-  )
-  const shouldLoadSiteModel = browserModelSource === 'site' && (currentProfileCached || allowSiteNetwork)
+  const currentDownloadActive = currentDownload?.status === 'downloading'
+  const currentDownloadReady = currentDownload?.status === 'ready'
+  const siteDownloadError = currentDownload?.status === 'error' ? currentDownload.error : ''
+  const shouldLoadSiteModel = browserModelSource === 'site'
+    && Boolean(browserProfile)
+    && (currentProfileCached || currentDownloadActive || currentDownloadReady)
 
   useEffect(() => {
     if (!browserProfile || !cacheChecked) {
@@ -266,7 +290,7 @@ export default function App() {
     }
     const source = browserModelSource === 'local'
       ? { kind: 'local' as const, file: browserModelFile! }
-      : { kind: 'url' as const, url: browserProfile.weights_url, allowNetwork: allowSiteNetwork }
+      : { kind: 'url' as const, url: browserProfile.weights_url, allowNetwork: false }
     const client = new BrowserInferenceClient(browserProfile, source, samples)
     let cancelled = false
     setBrowserStatus('loading')
@@ -306,6 +330,7 @@ export default function App() {
           next.delete(browserProfile.sha256)
           return next
         })
+        invalidateSiteModelDownload(browserProfile.sha256)
         setBrowserStatus('idle')
         setBrowserError('')
         setBrowserClient(null)
@@ -329,7 +354,6 @@ export default function App() {
     browserProfile,
     cacheChecked,
     shouldLoadSiteModel,
-    allowSiteNetwork,
     samples,
     browserRetry,
   ])
@@ -345,7 +369,6 @@ export default function App() {
       setBrowserModelId(profile.model_id)
       setLocalModelProfile(models.some(model => model.model_id === profile.model_id) ? null : profile)
       setBrowserModelSource('local')
-      setRequestedModelId(null)
       setBrowserError('')
     } catch (error) {
       if (selection !== localModelSelection.current) return
@@ -355,16 +378,21 @@ export default function App() {
 
   const downloadSiteModel = useCallback((modelId: string) => {
     if (browserModelSource !== 'site') return
+    const target = models.find(model => model.model_id === modelId)
+    if (!target) return
     localModelSelection.current += 1
     setBrowserError('')
     setBrowserModelId(modelId)
     setLocalModelProfile(null)
     setBrowserModelFile(null)
-    setRequestedModelId(modelId)
-    if (browserStatus === 'error' || requestedModelId === modelId) {
+    const snapshot = downloadSnapshots.get(target.sha256)
+    const alreadyAvailable = cachedDigests.has(target.sha256) || snapshot?.status === 'ready'
+    if (!alreadyAvailable) {
+      startSiteModelDownload(target)
+    } else if (modelId === browserModelId && browserStatus === 'error') {
       setBrowserRetry(value => value + 1)
     }
-  }, [browserModelSource, browserStatus, requestedModelId])
+  }, [browserModelId, browserModelSource, browserStatus, cachedDigests, downloadSnapshots, models])
 
   const loadSelectedSiteModel = useCallback(() => {
     if (!browserProfile || browserModelSource !== 'site') return
@@ -376,23 +404,40 @@ export default function App() {
   const activeIndex = PAGES.findIndex(item => item.id === page)
   const active = PAGES[activeIndex] ?? PAGES[0]
   const selectedModelId = browserProfile?.model_id ?? ''
+  const effectiveBrowserError = browserError || siteDownloadError
+  const activeProgress = browserProgress ?? (currentDownloadActive ? currentDownload?.progress ?? null : null)
+  const effectiveLoading = browserStatus === 'loading' || currentDownloadActive
   const siteModelDownloadState = (item: ModelOption): ModelDownloadState => {
+    const itemDownload = downloadSnapshots.get(item.sha256)
+    if (itemDownload?.status === 'downloading') return 'loading'
     if (item.model_id === selectedModelId && browserStatus === 'loading') return 'loading'
-    if (cachedDigests.has(item.sha256) || (item.model_id === selectedModelId && browserStatus === 'ready')) return 'completed'
+    if (
+      cachedDigests.has(item.sha256)
+      || itemDownload?.status === 'ready'
+      || (item.model_id === selectedModelId && browserStatus === 'ready')
+    ) {
+      return 'completed'
+    }
     return 'idle'
   }
   const waitingForLocalModel = browserModelSource === 'local' && !browserModelFile
-  const waitingForSiteLoad = catalogStatus === 'ready' && cacheChecked && browserModelSource === 'site' && browserStatus === 'idle' && Boolean(browserProfile)
+  const waitingForSiteLoad = catalogStatus === 'ready'
+    && cacheChecked
+    && browserModelSource === 'site'
+    && !effectiveLoading
+    && browserStatus === 'idle'
+    && !effectiveBrowserError
+    && Boolean(browserProfile)
   const localModelSelected = browserModelSource === 'local' && Boolean(browserModelFile)
-  const loadingFromCache = browserStatus === 'loading'
-    && (currentProfileCached && !allowSiteNetwork
-      || (browserProgress?.stage === 'loading_runtime' && browserProgress.fromCache))
-  const loadingCopy = browserStatus === 'loading'
-    ? loadingStatusCopy(browserProgress, loadingFromCache, localModelSelected)
+  const loadingFromCache = effectiveLoading && (
+    activeProgress ? activeProgress.fromCache : (currentProfileCached && !currentDownloadActive)
+  )
+  const loadingCopy = effectiveLoading
+    ? loadingStatusCopy(activeProgress, loadingFromCache, localModelSelected)
     : null
-  const statusState = catalogStatus === 'error' || browserStatus === 'error' ? 'error'
+  const statusState = catalogStatus === 'error' || browserStatus === 'error' || Boolean(siteDownloadError) ? 'error'
     : runtimeReady ? 'ready'
-      : catalogStatus === 'loading' || !cacheChecked || browserStatus === 'loading' ? 'loading'
+      : catalogStatus === 'loading' || !cacheChecked || effectiveLoading ? 'loading'
         : 'idle'
   const statusTitle = statusState === 'error'
     ? '模型加载失败'
@@ -414,6 +459,24 @@ export default function App() {
   const activeLoadingTooltip = loadingCopy
     ? `${loadingCopy.title} · ${loadingCopy.subtitle}`
     : undefined
+  const siteModelLoadingLabel = (item: ModelOption, filename: string): string => {
+    if (item.model_id === selectedModelId && activeLoadingTooltip) {
+      return activeLoadingTooltip
+    }
+    const itemDownload = downloadSnapshots.get(item.sha256)
+    if (itemDownload?.status === 'downloading') {
+      const copy = loadingStatusCopy(itemDownload.progress, false)
+      return `${copy.title} · ${copy.subtitle}`
+    }
+    return `正在加载 ${filename}`
+  }
+  const siteModelIdleTooltip = (item: ModelOption, filename: string): string => {
+    const itemDownload = downloadSnapshots.get(item.sha256)
+    if (itemDownload?.status === 'error' && itemDownload.error) {
+      return `下载失败：${itemDownload.error}（点击重试）`
+    }
+    return `点击下载 ${filename}（约 ${formatModelSize(item.size_bytes)}）`
+  }
   const detectionProps = {
     model: runtimeModel,
     ready: runtimeReady,
@@ -475,16 +538,15 @@ export default function App() {
                   disabled={catalogStatus !== 'ready' || !cacheChecked}
                   onDownload={() => downloadSiteModel(browserProfile.model_id)}
                   downloadLabel="点击下载"
-                  loadingLabel={activeLoadingTooltip ?? `正在加载 ${browserProfile.weights_filename}`}
+                  loadingLabel={siteModelLoadingLabel(browserProfile, browserProfile.weights_filename)}
                   completedLabel={`${browserProfile.weights_filename} 已下载完成`}
                   tooltip={siteModelDownloadState(browserProfile) === 'idle'
-                    ? `点击下载 ${browserProfile.weights_filename}（约 ${formatModelSize(browserProfile.size_bytes)}）`
+                    ? siteModelIdleTooltip(browserProfile, browserProfile.weights_filename)
                     : undefined}
                 />
               ) : undefined}
               onValueChange={next => {
                 localModelSelection.current += 1
-                setRequestedModelId(null)
                 setBrowserModelId(next)
                 if (next !== localModelProfile?.model_id) {
                   setLocalModelProfile(null)
@@ -506,12 +568,10 @@ export default function App() {
                       disabled={catalogStatus !== 'ready' || !cacheChecked}
                       onDownload={() => downloadSiteModel(item.model_id)}
                       downloadLabel={`点击下载 ${filename}`}
-                      loadingLabel={item.model_id === selectedModelId && activeLoadingTooltip
-                        ? activeLoadingTooltip
-                        : `正在加载 ${filename}`}
+                      loadingLabel={siteModelLoadingLabel(item, filename)}
                       completedLabel={`${filename} 已下载完成`}
                       tooltip={state === 'idle'
-                        ? `点击下载 ${filename}（约 ${formatModelSize(item.size_bytes)}）`
+                        ? siteModelIdleTooltip(item, filename)
                         : undefined}
                     />
                   ) : undefined,
@@ -521,7 +581,6 @@ export default function App() {
           </div>
           <div className="browser-model-source"><div className="browser-source-field"><span>模型来源</span><Select aria-label="选择浏览器模型来源" value={browserModelSource} onValueChange={next => {
             localModelSelection.current += 1
-            setRequestedModelId(null)
             setBrowserModelSource(next as BrowserModelSource)
             if (next === 'site') {
               setBrowserModelFile(null)
@@ -535,8 +594,8 @@ export default function App() {
         </div>
       </div>
       {catalogError && <ErrorBanner message={catalogError} onRetry={() => setRetry(value => value + 1)} />}
-      {browserError && <ErrorBanner message={browserError} onRetry={() => { if (browserModelSource === 'local') browserModelInput.current?.click(); else loadSelectedSiteModel() }} />}
-      {waitingForSiteLoad && !browserError && browserProfile && (
+      {effectiveBrowserError && <ErrorBanner message={effectiveBrowserError} onRetry={() => { if (browserModelSource === 'local') browserModelInput.current?.click(); else loadSelectedSiteModel() }} />}
+      {waitingForSiteLoad && !effectiveBrowserError && browserProfile && (
         <div className="info-banner" role="status">
           <Info size={17} />
           <span>

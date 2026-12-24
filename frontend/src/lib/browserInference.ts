@@ -10,6 +10,10 @@ import {
   writeCachedRuntime,
   type RuntimeCacheDescriptor,
 } from './modelCache'
+import {
+  SiteModelDownloadManager,
+  type SiteModelDownloadSnapshot,
+} from './modelDownloads'
 import type {
   BrowserExecutionProvider,
   Detection,
@@ -24,7 +28,7 @@ import type {
 
 const MAX_IMAGE_PIXELS = 25_000_000
 const MAX_DETECTIONS = 300
-const DOWNLOAD_IDLE_TIMEOUT_MS = 30_000
+const DOWNLOAD_IDLE_TIMEOUT_MS = 45_000
 const ORT_INIT_TIMEOUT_MS = 60_000
 const PROGRESS_INTERVAL_MS = 80
 
@@ -102,6 +106,7 @@ let ortInitialized = false
 let cachedOrtModule: OrtModule | null = null
 let cachedOrtFlavor: OrtRuntimeFlavor | null = null
 let cachedWebGpuAvailable: boolean | null = null
+let preparedOrtRuntime: PreparedOrtRuntime | null = null
 let activeRuntimePrep: Promise<PreparedOrtRuntime> | null = null
 let activeMjsBlobUrl: string | null = null
 let lastRuntimeProgress: RuntimeProgressSnapshot | null = null
@@ -183,6 +188,7 @@ async function fetchBufferWithProgress(
   unavailableMessage: string,
   unavailableCode: string,
   onChunk?: (loadedBytes: number, totalBytes: number | undefined) => void,
+  timeoutMessage = '资源下载超时，请检查网络连接后重试。',
 ): Promise<ArrayBuffer> {
   const controller = new AbortController()
   let timedOut = false
@@ -244,7 +250,7 @@ async function fetchBufferWithProgress(
     return merged.buffer
   } catch (error) {
     if (timedOut) {
-      throw new InferenceError('资源下载超时，请检查网络连接后重试。', 'browser_download_timeout')
+      throw new InferenceError(timeoutMessage, 'browser_download_timeout')
     }
     if (signal?.aborted || isAbortError(error)) {
       throw abortError()
@@ -255,6 +261,42 @@ async function fetchBufferWithProgress(
     if (idleTimer !== null) clearTimeout(idleTimer)
     signal?.removeEventListener('abort', forwardAbort)
   }
+}
+
+const siteModelDownloads = new SiteModelDownloadManager({
+  readCachedModel,
+  writeCachedModel,
+  deleteCachedModel,
+  fetchModelBuffer: (url, expectedBytes, onChunk) => fetchBufferWithProgress(
+    url,
+    expectedBytes,
+    undefined,
+    '网站模型文件读取失败，请检查资源地址后重试。',
+    'browser_model_unavailable',
+    onChunk,
+    '模型文件下载超时，请检查网络连接后重试。',
+  ),
+  sha256,
+  formatError: errorText,
+  createUnverifiedError: message => new InferenceError(message, 'browser_model_unverified'),
+})
+
+export type { SiteModelDownloadSnapshot }
+
+export function startSiteModelDownload(profile: ModelOption): void {
+  siteModelDownloads.startDownload(profile)
+}
+
+export function subscribeSiteModelDownloads(listener: () => void): () => void {
+  return siteModelDownloads.subscribe(listener)
+}
+
+export function getSiteModelDownloadSnapshots(): ReadonlyMap<string, SiteModelDownloadSnapshot> {
+  return siteModelDownloads.getSnapshots()
+}
+
+export function invalidateSiteModelDownload(sha256Digest: string): void {
+  siteModelDownloads.invalidate(sha256Digest)
 }
 
 export async function identifyLocalModel(file: File, models: ModelOption[]): Promise<ModelOption> {
@@ -381,18 +423,33 @@ async function fetchAndCacheRuntimeAsset(
     }
 
     const assetUrl = new URL(descriptor.filename, runtimeBaseUrl).href
-    const buffer = await fetchBufferWithProgress(
-      assetUrl,
-      descriptor.size_bytes,
-      undefined,
-      '浏览器推理引擎文件读取失败，请检查网络连接后重试。',
-      'browser_runtime_unavailable',
-      reportProgress
-        ? (loadedBytes, totalBytes) => {
-            emitRuntimeProgress({ stage: 'downloading_runtime', loadedBytes, totalBytes })
-          }
-        : undefined,
-    )
+    let buffer: ArrayBuffer | null = null
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        buffer = await fetchBufferWithProgress(
+          assetUrl,
+          descriptor.size_bytes,
+          undefined,
+          '浏览器推理引擎文件读取失败，请检查网络连接后重试。',
+          'browser_runtime_unavailable',
+          reportProgress
+            ? (loadedBytes, totalBytes) => {
+                emitRuntimeProgress({ stage: 'downloading_runtime', loadedBytes, totalBytes })
+              }
+            : undefined,
+          '浏览器推理引擎下载超时，请检查网络连接后重试。',
+        )
+        break
+      } catch (error) {
+        const retryable = error instanceof InferenceError
+          && (error.code === 'browser_download_timeout' || error.code === 'browser_runtime_unavailable')
+        if (attempt === 0 && retryable) continue
+        throw error
+      }
+    }
+    if (!buffer) {
+      throw new InferenceError('浏览器推理引擎文件读取失败，请检查网络连接后重试。', 'browser_runtime_unavailable')
+    }
     if (buffer.byteLength !== descriptor.size_bytes) {
       throw new InferenceError('浏览器推理引擎文件大小校验失败，请重试。', 'browser_runtime_unverified')
     }
@@ -496,6 +553,9 @@ async function prepareOrtRuntime(
       mjsDescriptor: null,
     }
   }
+  if (preparedOrtRuntime) {
+    return preparedOrtRuntime
+  }
   const listener = (snapshot: RuntimeProgressSnapshot) => {
     if (signal.aborted) return
     onProgress?.({
@@ -510,10 +570,15 @@ async function prepareOrtRuntime(
     listener(lastRuntimeProgress)
   }
   if (!activeRuntimePrep) {
-    activeRuntimePrep = prepareOrtRuntimeOnce().finally(() => {
-      activeRuntimePrep = null
-      lastRuntimeProgress = null
-    })
+    activeRuntimePrep = prepareOrtRuntimeOnce()
+      .then(result => {
+        preparedOrtRuntime = result
+        return result
+      })
+      .finally(() => {
+        activeRuntimePrep = null
+        lastRuntimeProgress = null
+      })
   }
   try {
     return await raceWithAbort(activeRuntimePrep, signal)
@@ -543,6 +608,7 @@ async function createAndWarmupProviderSession(
     })
     if (!ortInitialized) {
       ortInitialized = true
+      preparedOrtRuntime = null
       releaseTemporaryRuntimeAssets(ort)
     }
     if (signal.aborted) throw abortError()
@@ -600,9 +666,16 @@ async function createAndWarmupSession(
   } catch (error) {
     const nonRuntimeError = isAbortError(error)
       || (error instanceof InferenceError && error.code === 'browser_model_contract_error')
-    if (!ortInitialized && prepared.fromCache && !nonRuntimeError) {
-      await deleteCorruptedCachedRuntime(prepared.wasmDescriptor)
-      await deleteCorruptedCachedRuntime(prepared.mjsDescriptor)
+    if (nonRuntimeError) {
+      throw error
+    }
+    if (!ortInitialized) {
+      preparedOrtRuntime = null
+      releaseTemporaryRuntimeAssets(prepared.ort)
+      if (prepared.fromCache) {
+        await deleteCorruptedCachedRuntime(prepared.wasmDescriptor)
+        await deleteCorruptedCachedRuntime(prepared.mjsDescriptor)
+      }
     }
     throw error
   }
@@ -782,60 +855,85 @@ export class BrowserInferenceClient {
     let buffer: ArrayBuffer | null = null
     let fromCache = false
     let cached = false
+    let verifiedByDownloadManager = false
     if (this.source.kind === 'local') {
       onProgress?.({ stage: 'reading_cache', fromCache: true, totalBytes: this.profile.size_bytes })
       buffer = await this.source.file.arrayBuffer()
     } else {
-      if (this.source.allowNetwork === false) {
-        onProgress?.({ stage: 'reading_cache', fromCache: true, totalBytes: this.profile.size_bytes })
-      }
-      const cachedBuffer = await readCachedModel(this.profile)
+      const activeDownload = await siteModelDownloads.awaitActiveDownload(
+        this.profile.sha256,
+        this.loadAbort.signal,
+        onProgress,
+      )
       if (this.loadAbort.signal.aborted) throw abortError()
-      if (cachedBuffer) {
-        onProgress?.({ stage: 'verifying_cache', fromCache: true, totalBytes: this.profile.size_bytes })
-        const cachedDigest = await sha256(cachedBuffer)
-        if (this.loadAbort.signal.aborted) throw abortError()
-        if (cachedDigest === this.profile.sha256) {
-          buffer = cachedBuffer
+      if (activeDownload) {
+        buffer = activeDownload.buffer
+        fromCache = activeDownload.fromCache
+        cached = activeDownload.cached
+        verifiedByDownloadManager = true
+      } else {
+        const memoryBuffer = siteModelDownloads.getMemoryBuffer(this.profile)
+        if (memoryBuffer) {
+          buffer = memoryBuffer
           fromCache = true
-          cached = true
-        } else {
-          await deleteCachedModel(this.profile.sha256)
+          cached = false
+          verifiedByDownloadManager = true
+        }
+      }
+      if (!buffer) {
+        if (this.source.allowNetwork === false) {
+          onProgress?.({ stage: 'reading_cache', fromCache: true, totalBytes: this.profile.size_bytes })
+        }
+        const cachedBuffer = await readCachedModel(this.profile)
+        if (this.loadAbort.signal.aborted) throw abortError()
+        if (cachedBuffer) {
+          onProgress?.({ stage: 'verifying_cache', fromCache: true, totalBytes: this.profile.size_bytes })
+          const cachedDigest = await sha256(cachedBuffer)
+          if (this.loadAbort.signal.aborted) throw abortError()
+          if (cachedDigest === this.profile.sha256) {
+            buffer = cachedBuffer
+            fromCache = true
+            cached = true
+          } else {
+            await deleteCachedModel(this.profile.sha256)
+          }
         }
       }
       if (!buffer) {
         if (this.source.allowNetwork === false) {
           throw new InferenceError('本地缓存中没有可用的模型文件，请点击模型右侧下载图标重新下载。', 'browser_model_cache_miss')
         }
-        buffer = await fetchBufferWithProgress(
-          this.source.url,
-          this.profile.size_bytes,
+        siteModelDownloads.startDownload({ ...this.profile, weights_url: this.source.url })
+        const downloaded = await siteModelDownloads.awaitActiveDownload(
+          this.profile.sha256,
           this.loadAbort.signal,
-          '网站模型文件读取失败，请检查资源地址后重试。',
-          'browser_model_unavailable',
-          (loadedBytes, totalBytes) => {
-            onProgress?.({ stage: 'downloading_model', fromCache: false, loadedBytes, totalBytes })
-          },
+          onProgress,
         )
+        if (this.loadAbort.signal.aborted) throw abortError()
+        if (!downloaded) {
+          throw new InferenceError('网站模型文件读取失败，请检查资源地址后重试。', 'browser_model_unavailable')
+        }
+        buffer = downloaded.buffer
+        fromCache = downloaded.fromCache
+        cached = downloaded.cached
+        verifiedByDownloadManager = true
       }
     }
     if (this.loadAbort.signal.aborted) throw abortError()
-    if (!fromCache) {
-      onProgress?.({ stage: 'verifying_model', fromCache: false, totalBytes: this.profile.size_bytes })
-      const digest = await sha256(buffer)
-      if (this.loadAbort.signal.aborted) throw abortError()
-      if (digest !== this.profile.sha256) {
-        throw new InferenceError('模型文件 SHA-256 与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
-      }
-      if (buffer.byteLength !== this.profile.size_bytes) {
+    if (!verifiedByDownloadManager) {
+      if (!fromCache) {
+        onProgress?.({ stage: 'verifying_model', fromCache: false, totalBytes: this.profile.size_bytes })
+        const digest = await sha256(buffer)
+        if (this.loadAbort.signal.aborted) throw abortError()
+        if (digest !== this.profile.sha256) {
+          throw new InferenceError('模型文件 SHA-256 与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
+        }
+        if (buffer.byteLength !== this.profile.size_bytes) {
+          throw new InferenceError('模型文件大小与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
+        }
+      } else if (buffer.byteLength !== this.profile.size_bytes) {
         throw new InferenceError('模型文件大小与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
       }
-      if (this.source.kind === 'url') {
-        onProgress?.({ stage: 'saving_cache', fromCache: false, totalBytes: this.profile.size_bytes })
-        cached = await writeCachedModel(this.profile, buffer)
-      }
-    } else if (buffer.byteLength !== this.profile.size_bytes) {
-      throw new InferenceError('模型文件大小与登记信息不一致，已停止浏览器加载。', 'browser_model_unverified')
     }
     if (this.loadAbort.signal.aborted) throw abortError()
     const prepared = await prepareOrtRuntime(this.loadAbort.signal, fromCache, onProgress)

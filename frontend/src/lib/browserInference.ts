@@ -360,7 +360,7 @@ export class BrowserInferenceClient {
       }
       if (!buffer) {
         if (this.source.allowNetwork === false) {
-          throw new InferenceError('本地缓存中没有可用的模型文件，请点击“加载模型”下载。', 'browser_model_cache_miss')
+          throw new InferenceError('本地缓存中没有可用的模型文件，请点击模型右侧下载图标重新下载。', 'browser_model_cache_miss')
         }
         const response = await fetch(this.source.url, { signal: this.loadAbort.signal })
         if (!response.ok) throw new InferenceError('网站模型文件读取失败，请检查资源地址后重试。', 'browser_model_unavailable')

@@ -56,7 +56,7 @@ def wait_ready(page: Page) -> None:
 
 
 def click_load_model(page: Page) -> None:
-    button = page.get_by_role("button", name="加载模型", exact=True)
+    button = page.get_by_role("button", name="点击下载", exact=True)
     button.wait_for(state="visible", timeout=30_000)
     button.click()
 
@@ -159,22 +159,36 @@ def main() -> None:
                   and all(model["model_format"] == "onnx" for model in catalog["models"]))
             check("six_static_samples", len(catalog["samples"]) == 6)
             page.goto(base + "#/image", wait_until="domcontentloaded")
-            page.get_by_role("button", name="加载模型", exact=True).wait_for(state="visible", timeout=30_000)
+            page.get_by_role("button", name="点击下载", exact=True).wait_for(state="visible", timeout=30_000)
             page.wait_for_timeout(800)
             check("no_default_model_download_on_open",
                   not any(item["url"].endswith(".onnx") or item["url"].endswith(".wasm") for item in report["requests"]))
             page.screenshot(path=str(directory / "idle.png"), full_page=True)
             click_load_model(page)
-            spinner = page.locator(".model-switcher .custom-select-spinner")
-            if spinner.is_visible():
-                no_overlap = page.evaluate("""() => {
-                  const label = document.querySelector('.model-switcher .custom-select-label');
-                  const icon = document.querySelector('.model-switcher .custom-select-spinner');
-                  if (!label || !icon) return true;
-                  return label.getBoundingClientRect().right <= icon.getBoundingClientRect().left + 0.5;
-                }""")
-                check("loading_spinner_does_not_overlap_label", bool(no_overlap))
+            no_duplicate_spinner = page.evaluate("""() => {
+              const selectSpinner = document.querySelector('.model-switcher .custom-select-spinner');
+              const loadingControls = document.querySelectorAll('.model-download-control[data-state="loading"] .spinner');
+              return !selectSpinner && loadingControls.length === 1;
+            }""")
+            check("single_download_spinner_without_duplicate", bool(no_duplicate_spinner))
             wait_ready(page)
+            page.get_by_label("选择推理模型", exact=True).click()
+            completed_ui = page.evaluate("""() => {
+              const popover = document.querySelector('.custom-select-popover');
+              const options = Array.from(document.querySelectorAll('.custom-select-popover .custom-select-option'));
+              if (!popover || options.length !== 4) return false;
+              const controls = options.map(opt => opt.querySelector('.model-download-control'));
+              if (controls.some(ctrl => !ctrl)) return false;
+              const states = controls.map(ctrl => ctrl.getAttribute('data-state'));
+              const rights = controls.map(ctrl => ctrl.getBoundingClientRect().right);
+              const aligned = rights.every(r => Math.abs(r - rights[0]) <= 1);
+              return states.filter(s => s === 'completed').length === 1
+                && states.filter(s => s === 'idle').length === 3
+                && aligned
+                && !popover.textContent?.includes('已缓存');
+            }""")
+            check("in_list_download_control_and_checkmark_aligned", bool(completed_ui))
+            page.keyboard.press("Escape")
             result = result_download(page, directory, "default")
             check_result(result)
             check("default_real_prediction", result["model_id"] == catalog["default_model_id"]

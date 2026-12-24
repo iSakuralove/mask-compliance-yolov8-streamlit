@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Aperture, Camera, CheckCircle2, Cpu, Download, FileUp, Image, Info, Moon, RefreshCw, Sun, Video } from 'lucide-react'
+import { Aperture, Camera, Cpu, FileUp, Image, Info, Moon, RefreshCw, Sun, Video } from 'lucide-react'
 import { InferenceError, errorMessage } from '@/lib/inference'
 import { loadStaticCatalog } from '@/lib/catalog'
 import { BrowserInferenceClient, identifyLocalModel } from '@/lib/browserInference'
@@ -7,6 +7,7 @@ import { listCachedModelDigests, readLastModelId, writeLastModelId } from '@/lib
 import type { BrowserExecutionProvider, ModelInfo, ModelOption, PageId, Sample, Thresholds } from '@/lib/types'
 import { ErrorBanner } from '@/components/Status'
 import type { VisionLayers } from '@/components/VisionStage'
+import { ModelDownloadControl, type ModelDownloadState } from '@/components/ui/model-download-control'
 import { Select } from '@/components/ui/select'
 import ImagePage from '@/pages/ImagePage'
 import CameraPage from '@/pages/CameraPage'
@@ -47,7 +48,7 @@ function deviceName(
     return options.loadedFromCache ? `${model.device_name} · 本地缓存` : model.device_name
   }
   if (options.localWaiting) return '选择本地 ONNX 文件后即可检测'
-  if (options.idle) return '点击“加载模型”后开始检测'
+  if (options.idle) return '点击模型右侧下载图标后开始检测'
   if (options.loadingFromCache) return '复用本地缓存，不消耗流量'
   return '模型准备好后即可在本机检测'
 }
@@ -255,20 +256,34 @@ export default function App() {
     }
   }, [models])
 
-  const loadSelectedSiteModel = useCallback(() => {
-    if (!browserProfile || browserModelSource !== 'site') return
+  const downloadSiteModel = useCallback((modelId: string) => {
+    if (browserModelSource !== 'site') return
+    localModelSelection.current += 1
     setBrowserError('')
-    setRequestedModelId(browserProfile.model_id)
-    if (browserStatus === 'error' || requestedModelId === browserProfile.model_id) {
+    setBrowserModelId(modelId)
+    setLocalModelProfile(null)
+    setBrowserModelFile(null)
+    setRequestedModelId(modelId)
+    if (browserStatus === 'error' || requestedModelId === modelId) {
       setBrowserRetry(value => value + 1)
     }
-  }, [browserModelSource, browserProfile, browserStatus, requestedModelId])
+  }, [browserModelSource, browserStatus, requestedModelId])
+
+  const loadSelectedSiteModel = useCallback(() => {
+    if (!browserProfile || browserModelSource !== 'site') return
+    downloadSiteModel(browserProfile.model_id)
+  }, [browserModelSource, browserProfile, downloadSiteModel])
 
   const runtimeModel = browserRuntime?.model ?? null
   const runtimeReady = catalogStatus === 'ready' && browserStatus === 'ready' && browserClient !== null
   const activeIndex = PAGES.findIndex(item => item.id === page)
   const active = PAGES[activeIndex] ?? PAGES[0]
   const selectedModelId = browserProfile?.model_id ?? ''
+  const siteModelDownloadState = (item: ModelOption): ModelDownloadState => {
+    if (item.model_id === selectedModelId && browserStatus === 'loading') return 'loading'
+    if (cachedDigests.has(item.sha256) || (item.model_id === selectedModelId && browserStatus === 'ready')) return 'completed'
+    return 'idle'
+  }
   const waitingForLocalModel = browserModelSource === 'local' && !browserModelFile
   const waitingForSiteLoad = catalogStatus === 'ready' && cacheChecked && browserModelSource === 'site' && browserStatus === 'idle' && Boolean(browserProfile)
   const loadingFromCache = browserStatus === 'loading' && currentProfileCached && !allowSiteNetwork
@@ -336,14 +351,29 @@ export default function App() {
       <div className="page-heading">
         <h1>{active.title}</h1>
         <div className="page-controls">
-          <div className="model-switcher"><Cpu size={16} strokeWidth={1.65} /><span>浏览器模型</span>
+          <div className="model-switcher"><Cpu size={16} strokeWidth={1.65} aria-hidden="true" /><span>浏览器模型</span>
             <Select
               aria-label="选择推理模型"
               value={selectedModelId}
               placeholder="等待模型"
               disabled={!browserModels.length}
-              loading={browserStatus === 'loading'}
+              loading={browserModelSource === 'local' && browserStatus === 'loading'}
               loadingLabel="正在加载模型"
+              hideCheck={browserModelSource === 'site'}
+              triggerTrailing={browserModelSource === 'site' && browserProfile ? (
+                <ModelDownloadControl
+                  size="sm"
+                  state={siteModelDownloadState(browserProfile)}
+                  disabled={catalogStatus !== 'ready' || !cacheChecked}
+                  onDownload={() => downloadSiteModel(browserProfile.model_id)}
+                  downloadLabel="点击下载"
+                  loadingLabel={`正在下载 ${browserProfile.weights_filename}`}
+                  completedLabel={`${browserProfile.weights_filename} 已下载完成`}
+                  tooltip={siteModelDownloadState(browserProfile) === 'idle'
+                    ? `点击下载 ${browserProfile.weights_filename}（约 ${formatModelSize(browserProfile.size_bytes)}）`
+                    : undefined}
+                />
+              ) : undefined}
               onValueChange={next => {
                 localModelSelection.current += 1
                 setRequestedModelId(null)
@@ -353,32 +383,31 @@ export default function App() {
                   setBrowserModelFile(null)
                 }
               }}
-              options={browserModels.map(item => ({
-                value: item.model_id,
-                label: browserModelSource === 'local' && browserModelFile && item.model_id === selectedModelId
+              options={browserModels.map(item => {
+                const filename = browserModelSource === 'local' && browserModelFile && item.model_id === selectedModelId
                   ? browserModelFile.name
-                  : (item.weights_filename || item.label),
-                badge: browserModelSource === 'site' && cachedDigests.has(item.sha256) ? '已缓存' : undefined,
-              }))}
+                  : (item.weights_filename || item.label)
+                const state = browserModelSource === 'site' ? siteModelDownloadState(item) : null
+                return {
+                  value: item.model_id,
+                  label: filename,
+                  trailing: state ? (
+                    <ModelDownloadControl
+                      size="md"
+                      state={state}
+                      disabled={catalogStatus !== 'ready' || !cacheChecked}
+                      onDownload={() => downloadSiteModel(item.model_id)}
+                      downloadLabel={`点击下载 ${filename}`}
+                      loadingLabel={`正在下载 ${filename}`}
+                      completedLabel={`${filename} 已下载完成`}
+                      tooltip={state === 'idle'
+                        ? `点击下载 ${filename}（约 ${formatModelSize(item.size_bytes)}）`
+                        : undefined}
+                    />
+                  ) : undefined,
+                }
+              })}
             />
-            {browserModelSource === 'site' && browserProfile && browserStatus !== 'ready' && (
-              <button
-                type="button"
-                className="model-load-button"
-                onClick={loadSelectedSiteModel}
-                disabled={catalogStatus !== 'ready' || !cacheChecked || browserStatus === 'loading'}
-                title={`下载并加载 ${browserProfile.weights_filename}（约 ${formatModelSize(browserProfile.size_bytes)}），完成后自动缓存到浏览器`}
-              >
-                {browserStatus === 'loading' ? <RefreshCw className="spinner" size={14} /> : <Download size={14} />}
-                {browserStatus === 'loading' ? '加载中' : '加载模型'}
-              </button>
-            )}
-            {browserModelSource === 'site' && browserStatus === 'ready' && currentProfileCached && (
-              <span className="model-cache-badge" title="模型已缓存在当前浏览器，下次打开自动应用，无需重新下载">
-                <CheckCircle2 size={13} />
-                已缓存
-              </span>
-            )}
           </div>
           <div className="browser-model-source"><div className="browser-source-field"><span>模型来源</span><Select aria-label="选择浏览器模型来源" value={browserModelSource} onValueChange={next => {
             localModelSelection.current += 1
@@ -401,7 +430,7 @@ export default function App() {
         <div className="info-banner" role="status">
           <Info size={17} />
           <span>
-            当前模型尚未下载（约 {formatModelSize(browserProfile.size_bytes)}），进入页面不会自动消耗流量。点击上方“加载模型”下载一次后，将自动缓存并在下次打开时直接应用。
+            当前模型尚未下载（约 {formatModelSize(browserProfile.size_bytes)}），进入页面不会自动消耗流量。点击模型右侧下载图标下载一次后，将自动缓存并在下次打开时直接应用。
           </span>
         </div>
       )}

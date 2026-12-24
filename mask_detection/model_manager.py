@@ -78,6 +78,8 @@ class ModelInfo:
     runtime_python_version: str
     architecture: str
     raw_class_names: dict[int, str]
+    model_group: str = "first_training"
+    model_group_label: str = "第一次训练模型"
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -218,6 +220,8 @@ class ModelManager:
 
                 self._info = ModelInfo(
                     model_id=self.profile.model_id,
+                    model_group=self.profile.model_group,
+                    model_group_label=self.profile.model_group_label,
                     display_name=self.profile.label,
                     engine=self.profile.engine,
                     class_count=len(self.profile.classes),

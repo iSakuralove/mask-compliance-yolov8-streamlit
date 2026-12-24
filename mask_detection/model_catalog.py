@@ -15,6 +15,11 @@ from .errors import ModelContractError, ModelIntegrityError
 from .model_contract import CLASS_NAMES, LABELS_ZH, ModelContract
 
 MODEL_CATALOG_PATH = Path(__file__).resolve().parents[1] / "config" / "model_catalog.json"
+MODEL_GROUP_LABELS = {
+    "original": "原始模型",
+    "first_training": "第一次训练模型",
+    "current": "当前模型",
+}
 
 
 def normalize_class_names(names: Any) -> dict[int, str]:
@@ -57,12 +62,15 @@ class ModelProfile:
     checkpoint_ultralytics_version: str | None
     recommended: bool
     classes: tuple[ModelClass, ...]
+    model_group: str = "first_training"
 
     def __post_init__(self) -> None:
         if not isinstance(self.model_id, str):
             raise ModelContractError(f"模型 ID 无效：{self.model_id!r}。")
         if not re.fullmatch(r"[a-z][a-z0-9_-]+", self.model_id):
             raise ModelContractError(f"模型 ID 无效：{self.model_id!r}。")
+        if not isinstance(self.model_group, str) or self.model_group not in MODEL_GROUP_LABELS:
+            raise ModelContractError(f"模型分组无效：{self.model_group!r}。")
         if any(not isinstance(value, str) or not value for value in (self.label, self.short_label, self.description, self.engine)):
             raise ModelContractError("模型目录中的显示名称、描述和引擎必须为非空字符串。")
         if self.checkpoint_ultralytics_version is not None and (
@@ -99,6 +107,10 @@ class ModelProfile:
     @property
     def semantic_class_ids(self) -> Mapping[int, int]:
         return MappingProxyType({item.class_id: item.semantic_id for item in self.classes})
+
+    @property
+    def model_group_label(self) -> str:
+        return MODEL_GROUP_LABELS[self.model_group]
 
     def verify_weights(self) -> str:
         if not self.weights_path.is_file():
@@ -151,6 +163,8 @@ class ModelProfile:
     def to_dict(self, *, available: bool | None = None, availability_error: str | None = None) -> dict[str, Any]:
         result: dict[str, Any] = {
             "model_id": self.model_id,
+            "model_group": self.model_group,
+            "model_group_label": self.model_group_label,
             "label": self.label,
             "short_label": self.short_label,
             "description": self.description,
@@ -182,7 +196,8 @@ class ModelProfile:
     @classmethod
     def from_contract(cls, contract: ModelContract) -> ModelProfile:
         return cls(
-            model_id=contract.contract_id, label=contract.contract_id, short_label=contract.contract_id,
+            model_id=contract.contract_id, model_group="first_training",
+            label=contract.contract_id, short_label=contract.contract_id,
             description="冻结的三分类 PyTorch 模型", weights_path=contract.weights_path,
             sha256=contract.sha256, task=contract.task, model_format=contract.model_format,
             engine="PyTorch", input_size=contract.input_size,
@@ -219,7 +234,7 @@ class ModelCatalog:
             "recommended", "classes",
         }
         for raw in data["models"]:
-            if not isinstance(raw, dict) or set(raw) != expected_fields or not isinstance(raw["classes"], list):
+            if not isinstance(raw, dict) or set(raw) - {"model_group"} != expected_fields or not isinstance(raw["classes"], list):
                 raise ModelContractError("模型目录条目字段不完整或包含未知字段。")
             classes = tuple(
                 ModelClass(
@@ -239,8 +254,14 @@ class ModelCatalog:
         weights_path = raw["weights_path"]
         if not isinstance(weights_path, str) or not weights_path:
             raise ModelContractError("模型目录中的 weights_path 必须为非空字符串。")
+        model_group = raw.get("model_group", "first_training")
+        if "model_group" not in raw:
+            if raw["id"] in ("baseline_pt", "baseline_onnx", "original_7cls_pt", "original_7cls_onnx"):
+                model_group = "original"
+            elif raw["id"] in ("hardcase_v3_pt", "hardcase_v3_onnx"):
+                model_group = "current"
         return ModelProfile(
-            model_id=raw["id"], label=raw["label"], short_label=raw["short_label"],
+            model_id=raw["id"], model_group=model_group, label=raw["label"], short_label=raw["short_label"],
             description=raw["description"], weights_path=(base / weights_path).resolve(),
             sha256=raw["sha256"], task=raw["task"], model_format=raw["format"],
             engine=raw["engine"], input_size=raw["input_size"],

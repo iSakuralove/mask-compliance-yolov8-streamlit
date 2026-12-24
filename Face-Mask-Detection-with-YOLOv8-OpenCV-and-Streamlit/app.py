@@ -36,6 +36,11 @@ st.set_page_config(
 )
 
 MODEL_OPTIONS = {
+    "最终融合三分类 ONNX（推荐·单文件生产候选）": {
+        "path": ROOT_DIR / "model" / "yolov8s_final_merged_best.onnx",
+        "engine": "ONNX Runtime CUDA",
+        "desc": "v9 融合多人场景与真实物品遮挡难例后的单文件 ONNX。v4 验证集 mAP@0.5 = 85.01%，200 张难负样本中未佩戴组误报 0/100、非口罩遮挡组误报 12/100。",
+    },
     "YOLOv8s 自训三分类 PyTorch GPU（推荐·高精度 .pt）": {
         "path": ROOT_DIR / "model" / "yolov8s_unified_3cls_best.pt",
         "engine": "PyTorch CUDA",

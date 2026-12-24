@@ -14,9 +14,9 @@ from playwright.sync_api import Page, sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY = ROOT / "Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit"
 EXPECTED = {
-    "demo_crowd_mixed": {"total": 10, "with_mask": 7, "without_mask": 3, "mask_weared_incorrect": 0},
-    "demo_incorrect_wear": {"total": 5, "with_mask": 2, "without_mask": 1, "mask_weared_incorrect": 2},
-    "demo_mask_man": {"total": 1, "with_mask": 1, "without_mask": 0, "mask_weared_incorrect": 0},
+    "demo_crowd_mixed": {"total": 9, "with_mask": 6, "without_mask": 3, "mask_weared_incorrect": 0},
+    "demo_incorrect_wear": {"total": 3, "with_mask": 2, "without_mask": 0, "mask_weared_incorrect": 1},
+    "demo_mask_man": {"total": 2, "with_mask": 1, "without_mask": 1, "mask_weared_incorrect": 0},
     "demo_mask_woman": {"total": 1, "with_mask": 1, "without_mask": 0, "mask_weared_incorrect": 0},
     "demo_nomask_man": {"total": 1, "with_mask": 0, "without_mask": 1, "mask_weared_incorrect": 0},
     "demo_nomask_woman": {"total": 1, "with_mask": 0, "without_mask": 1, "mask_weared_incorrect": 0},
@@ -155,7 +155,7 @@ def main() -> None:
             catalog_response = context.request.get(urljoin(base, "catalog.json"))
             assert catalog_response.ok
             catalog = catalog_response.json()
-            check("four_static_onnx_models", len(catalog["models"]) == 4
+            check("five_static_onnx_models", len(catalog["models"]) == 5
                   and all(model["model_format"] == "onnx" for model in catalog["models"]))
             check("six_static_samples", len(catalog["samples"]) == 6)
             page.goto(base + "#/image", wait_until="domcontentloaded")

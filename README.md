@@ -1,6 +1,8 @@
 # YOLOv8s 三分类口罩合规检测系统
 
-React 控制台以纯静态站点交付，图片、拍照和视频检测都在用户浏览器运行。默认选择自训三分类 ONNX 权重，可切换四套已校验的 ONNX 模型或读取本地文件。网站模型按需下载并缓存，本地模型校验三分类和 640 输入契约。ONNX Runtime Web 优先使用 WebGPU，失败时回退 WASM CPU。检测结果统一统计**已佩戴口罩、未佩戴口罩、佩戴不规范**，并保留原始模型类别。原 Streamlit 应用和 FastAPI 接口作为独立的 Python 工具保留。
+React 控制台以纯静态站点交付，图片、拍照和视频检测都在用户浏览器运行。默认选择合并多人场景与非口罩遮挡难例后的最终融合三分类 ONNX 单文件，可切换已校验的历史 ONNX 模型或读取本地文件。网站模型按需下载并缓存，本地模型校验三分类和 640 输入契约。ONNX Runtime Web 优先使用 WebGPU，失败时回退 WASM CPU。检测结果统一统计**已佩戴口罩、未佩戴口罩、佩戴不规范**，并保留原始模型类别。原 Streamlit 应用和 FastAPI 接口作为独立的 Python 工具保留。
+
+最终融合模型的训练数据、类别映射、参数调整、遮挡难例处理、导出和验收命令见 [最终融合三分类模型训练与验证说明](docs/model-training-final-merged.md)。
 
 ## 本地 Web 控制台
 
@@ -34,8 +36,9 @@ npm --prefix frontend run preview
 │   ├── app.py                     # Streamlit 主应用（相对路径，可直接跨机器运行）
 │   ├── utils.py                   # 工具函数
 │   ├── model/                     # 推理权重（.pt / .onnx，已随仓库提交）
-│   │   ├── yolov8s_unified_3cls_best.pt    # 推荐：自训三分类 PyTorch 权重（21.5 MB）
-│   │   ├── yolov8s_unified_3cls_best.onnx  # 推荐：自训三分类 ONNX 权重（42.7 MB）
+│   │   ├── yolov8s_unified_3cls_best.pt    # 历史对比：自训三分类 PyTorch 权重（21.5 MB）
+│   │   ├── yolov8s_unified_3cls_best.onnx  # 历史对比：自训三分类 ONNX 权重（42.7 MB）
+│   │   ├── yolov8s_final_merged_best.onnx  # 当前默认：多人 + 遮挡难例融合单文件 ONNX（42.7 MB）
 │   │   ├── yolov8s_mask_best.pt            # 基线对比：重训前开源 YOLOv8s
 │   │   └── face_mask_model.pt              # 基线对比：原仓库 YOLOv8n
 │   ├── test_images/               # 内置测试示例图
@@ -44,7 +47,7 @@ npm --prefix frontend run preview
 ├── train_and_eval_yolov8s.py      # YOLOv8s 重训与 ONNX 导出脚本
 ├── benchmark_eval.py              # 模型量化基准评测脚本
 ├── verify_app_ui.py               # Streamlit 界面校验脚本
-├── config/model_catalog.json      # 八套可运行模型、三代分组及 SHA-256 / 类别映射
+├── config/model_catalog.json      # 九套可运行模型、三代分组及 SHA-256 / 类别映射
 ├── mask_detection/                # 独立推理核心与模型切换支持
 ├── backend/                       # 独立的 FastAPI / WebSocket 工具
 ├── frontend/                      # React 纯静态控制台及资源构建
@@ -160,7 +163,7 @@ React 控制台使用静态网页托管，构建命令为 `npm --prefix frontend
 
 ## 六、Phase 1 独立推理核心
 
-新增 `mask_detection/`，提供 `ModelContract`、`ModelCatalog`、`ModelManager`、`InferenceService`、`DetectionResult`、`AnnotationRenderer` 和 `ImageCodec`。Phase 1 冻结的正式候选仍是 `yolov8s_unified_3cls_best.pt`。Phase 2 的 `config/model_catalog.json` 记录八套已核验本地权重的 SHA-256、格式、类别和三语义映射，并按原始模型、第一次训练模型、当前模型三组归档。hardcase v3 作为当前模型候选加入目录，默认模型仍是 unified。加载和每次推理前核对权重指纹、模型类别及 640 输入，返回原图像素 `xyxy` 坐标、三种合规语义统计和原始类别字段。
+新增 `mask_detection/`，提供 `ModelContract`、`ModelCatalog`、`ModelManager`、`InferenceService`、`DetectionResult`、`AnnotationRenderer` 和 `ImageCodec`。Phase 1 冻结的正式候选仍是 `yolov8s_unified_3cls_best.pt`。Phase 2 的 `config/model_catalog.json` 记录已核验本地权重的 SHA-256、格式、类别和三语义映射，并将 `final_merged_onnx` 设为静态控制台默认模型。统一模型和 hardcase v3 仍保留为历史对比和回滚候选。加载和每次推理前核对权重指纹、模型类别及 640 输入，返回原图像素 `xyxy` 坐标、三种合规语义统计和原始类别字段。
 
 Phase 1 将推理核心整理为可独立调用的 Python 包。Phase 2 的 Web 控制台通过独立适配器复用该接口。原 Streamlit 入口与检查范围见 [Phase 1 交付说明](docs/phase1.md)。
 

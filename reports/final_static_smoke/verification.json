@@ -1,0 +1,479 @@
+{
+  "execution_type": "real_onnx_inference_from_static_http",
+  "base_url": "http://127.0.0.1:4173/",
+  "provider": "wasm",
+  "checks": {
+    "five_static_onnx_models": true,
+    "six_static_samples": true,
+    "no_default_model_download_on_open": true,
+    "loading_spinner_does_not_overlap_label": true,
+    "default_real_prediction": true,
+    "cached_model_auto_applied_on_reload_without_redownload": true,
+    "zero_backend_api_requests": true,
+    "only_get_requests": true,
+    "zero_browser_page_errors": true,
+    "zero_browser_console_errors": true
+  },
+  "results": {
+    "default": {
+      "request_id": "2969dea3-69c9-4283-b1b3-a02ac8ee0920",
+      "model_id": "final_merged_onnx",
+      "model_label": "最终融合三分类 ONNX",
+      "engine": "ONNX Runtime Web",
+      "image_width": 400,
+      "image_height": 267,
+      "bbox_format": "xyxy",
+      "bbox_coordinate_space": "original_image_pixels",
+      "detections": [
+        {
+          "class_id": 0,
+          "class_name": "with_mask",
+          "label_zh": "已佩戴口罩",
+          "confidence": 0.7978068590164185,
+          "bbox": [
+            330.00619888305664,
+            92.56743907928467,
+            370.8211326599121,
+            134.58725452423096
+          ],
+          "raw_class_id": 0,
+          "raw_class_name": "with_mask"
+        },
+        {
+          "class_id": 1,
+          "class_name": "without_mask",
+          "label_zh": "未佩戴口罩",
+          "confidence": 0.7940434217453003,
+          "bbox": [
+            97.12064743041992,
+            166.7613410949707,
+            136.47478103637695,
+            207.4547004699707
+          ],
+          "raw_class_id": 1,
+          "raw_class_name": "without_mask"
+        },
+        {
+          "class_id": 0,
+          "class_name": "with_mask",
+          "label_zh": "已佩戴口罩",
+          "confidence": 0.7925102710723877,
+          "bbox": [
+            14.830493927001953,
+            85.65537929534912,
+            58.34784507751465,
+            129.37757968902588
+          ],
+          "raw_class_id": 0,
+          "raw_class_name": "with_mask"
+        },
+        {
+          "class_id": 0,
+          "class_name": "with_mask",
+          "label_zh": "已佩戴口罩",
+          "confidence": 0.7725157737731934,
+          "bbox": [
+            173.58360290527344,
+            91.14087581634521,
+            207.44274139404297,
+            129.40603733062744
+          ],
+          "raw_class_id": 0,
+          "raw_class_name": "with_mask"
+        },
+        {
+          "class_id": 0,
+          "class_name": "with_mask",
+          "label_zh": "已佩戴口罩",
+          "confidence": 0.7473981380462646,
+          "bbox": [
+            281.7831802368164,
+            196.39406204223633,
+            330.18470764160156,
+            240.5061149597168
+          ],
+          "raw_class_id": 0,
+          "raw_class_name": "with_mask"
+        },
+        {
+          "class_id": 1,
+          "class_name": "without_mask",
+          "label_zh": "未佩戴口罩",
+          "confidence": 0.7342326045036316,
+          "bbox": [
+            249.1738986968994,
+            79.47614192962646,
+            282.6259517669678,
+            106.45460605621338
+          ],
+          "raw_class_id": 1,
+          "raw_class_name": "without_mask"
+        },
+        {
+          "class_id": 0,
+          "class_name": "with_mask",
+          "label_zh": "已佩戴口罩",
+          "confidence": 0.7037568688392639,
+          "bbox": [
+            209.31872367858887,
+            69.18545246124268,
+            237.6616382598877,
+            101.62486553192139
+          ],
+          "raw_class_id": 0,
+          "raw_class_name": "with_mask"
+        },
+        {
+          "class_id": 1,
+          "class_name": "without_mask",
+          "label_zh": "未佩戴口罩",
+          "confidence": 0.6227138638496399,
+          "bbox": [
+            65.84746360778809,
+            94.8029899597168,
+            94.07913208007812,
+            124.20888900756836
+          ],
+          "raw_class_id": 1,
+          "raw_class_name": "without_mask"
+        },
+        {
+          "class_id": 0,
+          "class_name": "with_mask",
+          "label_zh": "已佩戴口罩",
+          "confidence": 0.6051585674285889,
+          "bbox": [
+            313.035306930542,
+            87.83194541931152,
+            331.2658405303955,
+            111.04302406311035
+          ],
+          "raw_class_id": 0,
+          "raw_class_name": "with_mask"
+        }
+      ],
+      "summary": {
+        "total": 9,
+        "with_mask": 6,
+        "without_mask": 3,
+        "mask_weared_incorrect": 0
+      },
+      "timing_ms": {
+        "preprocess": 14.599999999627471,
+        "inference": 804.7999999988824,
+        "postprocess": 1.6000000014901161,
+        "total": 850.5
+      },
+      "device": "wasm",
+      "counting_unit": "detection_boxes",
+      "contract_id": "final_merged_onnx",
+      "parameters": {
+        "conf": 0.4,
+        "iou": 0.45,
+        "input_size": 640
+      },
+      "processing_ms": {
+        "preprocess": 14.599999999627471,
+        "predict": 804.7999999988824,
+        "postprocess": 1.6000000014901161,
+        "total": 850.5,
+        "request_total": 850.5
+      },
+      "client_elapsed_ms": 850.5
+    }
+  },
+  "requests": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/"
+    },
+    {
+      "method": "GET",
+      "url": "http://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=qhjv3byasGQbnIpJzKa0cSIe_xzOefrou4b2ZpypYxlvZJDDRYB5D_Xl9ELEPIH4"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/index-D8h2k4xb.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/index-DawNr7OX.css"
+    },
+    {
+      "method": "GET",
+      "url": "http://gc.kis.v2.scr.kaspersky-labs.com/7D8B79A2-8974-4D7B-A76A-F4F29624C06BMUGEoe9kVs_fznNcef9TaA5M2ufOgILng2G3loQiyAIrnprSKzDDifDo18rmukQKbJOtaRuNg6S_8PtZp-Xh4w/init?data=eyJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xOjQxNzMvIy9pbWFnZSIsInBsdWdpbnMiOiJ3bnQmd3NtJnZzJmNhJnVhJmNiJnhocl9jb250ZW50IiwiZGF0YSI6eyJkYXRhIjpbeyJwbHVnaW4iOiJ3bnQiLCJwYXJhbWV0ZXJzIjoie1wicmVmZXJyZXJcIjpcIlwifSJ9LHsicGx1Z2luIjoid3NtIiwicGFyYW1ldGVycyI6IntcInJlZmVycmVyXCI6XCJcIixcInN0dWJJZFwiOlwiXCJ9In0seyJwbHVnaW4iOiJ1YSIsInBhcmFtZXRlcnMiOiJ7fSJ9LHsicGx1Z2luIjoieGhyX2NvbnRlbnQiLCJwYXJhbWV0ZXJzIjoie1wicmVmZXJyZXJcIjpcIlwifSJ9XX0sImlzVG9wTGV2ZWwiOnRydWUsInBhZ2VTdGFydFRpbWUiOjAsIm5hdmlnYXRpb25TdGFydFRpbWUiOjE3OTgwOTY0NjkyOTh9&nocache=11926&tm=2026-12-24T07%3A14%3A29.353Z"
+    },
+    {
+      "method": "POST",
+      "url": "http://gc.kis.v2.scr.kaspersky-labs.com/BC7CF60D-6CED-4E33-AE8E-34FE1BC0CAF3/6CEFE71D-F8DD-4C09-8CD6-B509C0E4E374/to/wsm.sessionActivated?tm=2026-12-24T07%3A14%3A29.364Z"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/catalog.json"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/inter-latin-wght-normal-B-_oQOMI.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-118-wght-normal-xhBB7f6V.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-115-wght-normal-BWy07H14.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-114-wght-normal-CO_5Xo-i.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-116-wght-normal-B4HVAfHo.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-117-wght-normal-siZzFqgK.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-108-wght-normal-J0_LhxVo.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-119-wght-normal-Ck_g2FGz.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-110-wght-normal-DE_6NUrb.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-112-wght-normal-BcFuP3w6.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-111-wght-normal-C4S-TlTn.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-109-wght-normal-Dsp-De_0.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-113-wght-normal-Dk932kmj.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/favicon.svg"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/samples/demo_crowd_mixed-74d3930b6100.png"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/samples/demo_incorrect_wear-7a7d44acaf50.png"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/samples/demo_mask_man-3fee24cfe195.jpg"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/samples/demo_mask_woman-11761619a9ce.jpg"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/samples/demo_nomask_man-8ecb3fa32fa2.jpg"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/samples/demo_nomask_woman-49d743c4a35c.jpg"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/models/final_merged_onnx-9a28fdc8814d.onnx"
+    },
+    {
+      "method": "GET",
+      "url": "http://gc.kis.v2.scr.kaspersky-labs.com/BC7CF60D-6CED-4E33-AE8E-34FE1BC0CAF3/6CEFE71D-F8DD-4C09-8CD6-B509C0E4E374/from?get&nocache=12346&tm=2026-12-24T07%3A14%3A31.364Z"
+    },
+    {
+      "method": "GET",
+      "url": "http://gc.kis.v2.scr.kaspersky-labs.com/BC7CF60D-6CED-4E33-AE8E-34FE1BC0CAF3/6CEFE71D-F8DD-4C09-8CD6-B509C0E4E374/from?get&nocache=15505&tm=2026-12-24T07%3A14%3A31.865Z"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/ort.webgpu.min-DOifgF1A.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/ort-runtime/ort-wasm-simd-threaded.asyncify.mjs"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/ort-runtime/ort-wasm-simd-threaded.asyncify.wasm"
+    },
+    {
+      "method": "GET",
+      "url": "http://gc.kis.v2.scr.kaspersky-labs.com/BC7CF60D-6CED-4E33-AE8E-34FE1BC0CAF3/6CEFE71D-F8DD-4C09-8CD6-B509C0E4E374/from?get&nocache=151e5&tm=2026-12-24T07%3A14%3A32.366Z"
+    },
+    {
+      "method": "GET",
+      "url": "http://gc.kis.v2.scr.kaspersky-labs.com/BC7CF60D-6CED-4E33-AE8E-34FE1BC0CAF3/6CEFE71D-F8DD-4C09-8CD6-B509C0E4E374/from?get&nocache=17c1a&tm=2026-12-24T07%3A14%3A32.867Z"
+    },
+    {
+      "method": "GET",
+      "url": "http://gc.kis.v2.scr.kaspersky-labs.com/BC7CF60D-6CED-4E33-AE8E-34FE1BC0CAF3/6CEFE71D-F8DD-4C09-8CD6-B509C0E4E374/from?get&nocache=1da92&tm=2026-12-24T07%3A14%3A34.387Z"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/samples/demo_crowd_mixed-74d3930b6100.png"
+    },
+    {
+      "method": "GET",
+      "url": "http://gc.kis.v2.scr.kaspersky-labs.com/BC7CF60D-6CED-4E33-AE8E-34FE1BC0CAF3/6CEFE71D-F8DD-4C09-8CD6-B509C0E4E374/from?get&nocache=15d31&tm=2026-12-24T07%3A14%3A35.609Z"
+    },
+    {
+      "method": "GET",
+      "url": "http://gc.kis.v2.scr.kaspersky-labs.com/BC7CF60D-6CED-4E33-AE8E-34FE1BC0CAF3/6CEFE71D-F8DD-4C09-8CD6-B509C0E4E374/from?get&nocache=1559d&tm=2026-12-24T07%3A14%3A36.140Z"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/"
+    },
+    {
+      "method": "GET",
+      "url": "http://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=FQmNn8GJuI_KkCNzRq6sgBpqRsaaIs-_w1dfRLSaB1MJ-cUEWTfHLF_JG-ZgQuxT"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/index-D8h2k4xb.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/index-DawNr7OX.css"
+    },
+    {
+      "method": "GET",
+      "url": "http://gc.kis.v2.scr.kaspersky-labs.com/7D8B79A2-8974-4D7B-A76A-F4F29624C06BQcpcOYv3ATnqUecufAx4PIUZ3ucb7Yj9VG4iaMfq53zypFm3KXECZ76xvcgsZdKeRJevhW_n1UfGXZrd0n6UfA/init?data=eyJ1cmwiOiJodHRwOi8vMTI3LjAuMC4xOjQxNzMvIy9pbWFnZSIsInBsdWdpbnMiOiJ3bnQmd3NtJnZzJmNhJnVhJmNiJnhocl9jb250ZW50IiwiZGF0YSI6eyJkYXRhIjpbeyJwbHVnaW4iOiJ3bnQiLCJwYXJhbWV0ZXJzIjoie1wicmVmZXJyZXJcIjpcIlwifSJ9LHsicGx1Z2luIjoid3NtIiwicGFyYW1ldGVycyI6IntcInJlZmVycmVyXCI6XCJcIixcInN0dWJJZFwiOlwiXCJ9In0seyJwbHVnaW4iOiJ1YSIsInBhcmFtZXRlcnMiOiJ7fSJ9LHsicGx1Z2luIjoieGhyX2NvbnRlbnQiLCJwYXJhbWV0ZXJzIjoie1wicmVmZXJyZXJcIjpcIlwifSJ9XX0sImlzVG9wTGV2ZWwiOnRydWUsInBhZ2VTdGFydFRpbWUiOjAsIm5hdmlnYXRpb25TdGFydFRpbWUiOjE3OTgwOTY0NzY0Nzl9&nocache=1f563&tm=2026-12-24T07%3A14%3A36.504Z"
+    },
+    {
+      "method": "POST",
+      "url": "http://gc.kis.v2.scr.kaspersky-labs.com/BC7CF60D-6CED-4E33-AE8E-34FE1BC0CAF3/AC100CDD-D3B0-4BC8-AFC0-2081ECCC9027/to/wsm.sessionActivated?tm=2026-12-24T07%3A14%3A36.511Z"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/catalog.json"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/inter-latin-wght-normal-B-_oQOMI.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-118-wght-normal-xhBB7f6V.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-115-wght-normal-BWy07H14.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-114-wght-normal-CO_5Xo-i.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-116-wght-normal-B4HVAfHo.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-117-wght-normal-siZzFqgK.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-108-wght-normal-J0_LhxVo.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-119-wght-normal-Ck_g2FGz.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-110-wght-normal-DE_6NUrb.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-112-wght-normal-BcFuP3w6.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-111-wght-normal-C4S-TlTn.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-109-wght-normal-Dsp-De_0.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/noto-sans-sc-113-wght-normal-Dk932kmj.woff2"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/favicon.svg"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/samples/demo_crowd_mixed-74d3930b6100.png"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/samples/demo_incorrect_wear-7a7d44acaf50.png"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/samples/demo_mask_man-3fee24cfe195.jpg"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/samples/demo_mask_woman-11761619a9ce.jpg"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/samples/demo_nomask_man-8ecb3fa32fa2.jpg"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/samples/demo_nomask_woman-49d743c4a35c.jpg"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/assets/ort.webgpu.min-DOifgF1A.js"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/ort-runtime/ort-wasm-simd-threaded.asyncify.mjs"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/ort-runtime/ort-wasm-simd-threaded.asyncify.wasm"
+    },
+    {
+      "method": "GET",
+      "url": "http://gc.kis.v2.scr.kaspersky-labs.com/BC7CF60D-6CED-4E33-AE8E-34FE1BC0CAF3/AC100CDD-D3B0-4BC8-AFC0-2081ECCC9027/from?get&nocache=12f31&tm=2026-12-24T07%3A14%3A38.739Z"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:4173/samples/demo_crowd_mixed-74d3930b6100.png"
+    },
+    {
+      "method": "GET",
+      "url": "http://gc.kis.v2.scr.kaspersky-labs.com/BC7CF60D-6CED-4E33-AE8E-34FE1BC0CAF3/AC100CDD-D3B0-4BC8-AFC0-2081ECCC9027/from?get&nocache=186bb&tm=2026-12-24T07%3A14%3A40.089Z"
+    }
+  ],
+  "page_errors": [],
+  "console_errors": [],
+  "browser_version": "159.0.8154.113",
+  "passed": true
+}

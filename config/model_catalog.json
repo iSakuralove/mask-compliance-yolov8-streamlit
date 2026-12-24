@@ -6,7 +6,7 @@
       "model_group": "first_training",
       "label": "自训三分类 PT",
       "short_label": "自训 PT",
-      "description": "YOLOv8s 自训三分类 PyTorch 权重，作为默认生产模型。",
+      "description": "第一次训练的 YOLOv8s 三分类 PyTorch 权重，保留用于历史对比和回滚。",
       "weights_path": "../Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/model/yolov8s_unified_3cls_best.pt",
       "sha256": "7dc263b7f60c145660325637b2b20352495694ef0fc8a9d548edd54fa07e7e04",
       "task": "detect",
@@ -14,7 +14,7 @@
       "engine": "PyTorch",
       "input_size": 640,
       "checkpoint_ultralytics_version": "8.4.253",
-      "recommended": true,
+      "recommended": false,
       "classes": [
         {"id": 0, "name": "with_mask", "label_zh": "已佩戴口罩", "semantic_id": 0},
         {"id": 1, "name": "without_mask", "label_zh": "未佩戴口罩", "semantic_id": 1},
@@ -46,7 +46,7 @@
       "model_group": "current",
       "label": "难例专项 v3 PT",
       "short_label": "难例 v3 PT",
-      "description": "加入非口罩遮挡难例后的 YOLOv8s 三分类 PyTorch 权重，保持旧生产模型为默认模型。",
+      "description": "加入非口罩遮挡难例后的 YOLOv8s 三分类 PyTorch 权重，保留用于专项对比和回滚。",
       "weights_path": "../Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/model/yolov8s_hardcase_v3_best.pt",
       "sha256": "7f574f1754f5ce2a653ba6179a3d6ce7df78361f8b5267f97f6b5d99dd47907e",
       "task": "detect",
@@ -75,6 +75,26 @@
       "input_size": 640,
       "checkpoint_ultralytics_version": null,
       "recommended": false,
+      "classes": [
+        {"id": 0, "name": "with_mask", "label_zh": "已佩戴口罩", "semantic_id": 0},
+        {"id": 1, "name": "without_mask", "label_zh": "未佩戴口罩", "semantic_id": 1},
+        {"id": 2, "name": "mask_weared_incorrect", "label_zh": "佩戴不规范", "semantic_id": 2}
+      ]
+    },
+    {
+      "id": "final_merged_onnx",
+      "model_group": "current",
+      "label": "最终融合三分类 ONNX",
+      "short_label": "最终融合 ONNX",
+      "description": "v9 融合多人场景与真实物品遮挡难例后的单文件生产模型，使用 ONNX Runtime Web 或 ONNX Runtime GPU 推理。",
+      "weights_path": "../Face-Mask-Detection-with-YOLOv8-OpenCV-and-Streamlit/model/yolov8s_final_merged_best.onnx",
+      "sha256": "9a28fdc8814de0800481e860583472739f8d8d5ee76a2b75d009385f4d2773df",
+      "task": "detect",
+      "format": "onnx",
+      "engine": "ONNX Runtime",
+      "input_size": 640,
+      "checkpoint_ultralytics_version": null,
+      "recommended": true,
       "classes": [
         {"id": 0, "name": "with_mask", "label_zh": "已佩戴口罩", "semantic_id": 0},
         {"id": 1, "name": "without_mask", "label_zh": "未佩戴口罩", "semantic_id": 1},

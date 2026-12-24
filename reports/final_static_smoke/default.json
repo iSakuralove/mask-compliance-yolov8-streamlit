@@ -1,0 +1,166 @@
+{
+  "request_id": "2969dea3-69c9-4283-b1b3-a02ac8ee0920",
+  "model_id": "final_merged_onnx",
+  "model_label": "最终融合三分类 ONNX",
+  "engine": "ONNX Runtime Web",
+  "image_width": 400,
+  "image_height": 267,
+  "bbox_format": "xyxy",
+  "bbox_coordinate_space": "original_image_pixels",
+  "detections": [
+    {
+      "class_id": 0,
+      "class_name": "with_mask",
+      "label_zh": "已佩戴口罩",
+      "confidence": 0.7978068590164185,
+      "bbox": [
+        330.00619888305664,
+        92.56743907928467,
+        370.8211326599121,
+        134.58725452423096
+      ],
+      "raw_class_id": 0,
+      "raw_class_name": "with_mask"
+    },
+    {
+      "class_id": 1,
+      "class_name": "without_mask",
+      "label_zh": "未佩戴口罩",
+      "confidence": 0.7940434217453003,
+      "bbox": [
+        97.12064743041992,
+        166.7613410949707,
+        136.47478103637695,
+        207.4547004699707
+      ],
+      "raw_class_id": 1,
+      "raw_class_name": "without_mask"
+    },
+    {
+      "class_id": 0,
+      "class_name": "with_mask",
+      "label_zh": "已佩戴口罩",
+      "confidence": 0.7925102710723877,
+      "bbox": [
+        14.830493927001953,
+        85.65537929534912,
+        58.34784507751465,
+        129.37757968902588
+      ],
+      "raw_class_id": 0,
+      "raw_class_name": "with_mask"
+    },
+    {
+      "class_id": 0,
+      "class_name": "with_mask",
+      "label_zh": "已佩戴口罩",
+      "confidence": 0.7725157737731934,
+      "bbox": [
+        173.58360290527344,
+        91.14087581634521,
+        207.44274139404297,
+        129.40603733062744
+      ],
+      "raw_class_id": 0,
+      "raw_class_name": "with_mask"
+    },
+    {
+      "class_id": 0,
+      "class_name": "with_mask",
+      "label_zh": "已佩戴口罩",
+      "confidence": 0.7473981380462646,
+      "bbox": [
+        281.7831802368164,
+        196.39406204223633,
+        330.18470764160156,
+        240.5061149597168
+      ],
+      "raw_class_id": 0,
+      "raw_class_name": "with_mask"
+    },
+    {
+      "class_id": 1,
+      "class_name": "without_mask",
+      "label_zh": "未佩戴口罩",
+      "confidence": 0.7342326045036316,
+      "bbox": [
+        249.1738986968994,
+        79.47614192962646,
+        282.6259517669678,
+        106.45460605621338
+      ],
+      "raw_class_id": 1,
+      "raw_class_name": "without_mask"
+    },
+    {
+      "class_id": 0,
+      "class_name": "with_mask",
+      "label_zh": "已佩戴口罩",
+      "confidence": 0.7037568688392639,
+      "bbox": [
+        209.31872367858887,
+        69.18545246124268,
+        237.6616382598877,
+        101.62486553192139
+      ],
+      "raw_class_id": 0,
+      "raw_class_name": "with_mask"
+    },
+    {
+      "class_id": 1,
+      "class_name": "without_mask",
+      "label_zh": "未佩戴口罩",
+      "confidence": 0.6227138638496399,
+      "bbox": [
+        65.84746360778809,
+        94.8029899597168,
+        94.07913208007812,
+        124.20888900756836
+      ],
+      "raw_class_id": 1,
+      "raw_class_name": "without_mask"
+    },
+    {
+      "class_id": 0,
+      "class_name": "with_mask",
+      "label_zh": "已佩戴口罩",
+      "confidence": 0.6051585674285889,
+      "bbox": [
+        313.035306930542,
+        87.83194541931152,
+        331.2658405303955,
+        111.04302406311035
+      ],
+      "raw_class_id": 0,
+      "raw_class_name": "with_mask"
+    }
+  ],
+  "summary": {
+    "total": 9,
+    "with_mask": 6,
+    "without_mask": 3,
+    "mask_weared_incorrect": 0
+  },
+  "timing_ms": {
+    "preprocess": 14.599999999627471,
+    "inference": 804.7999999988824,
+    "postprocess": 1.6000000014901161,
+    "total": 850.5
+  },
+  "device": "wasm",
+  "counting_unit": "detection_boxes",
+  "contract_id": "final_merged_onnx",
+  "parameters": {
+    "conf": 0.4,
+    "iou": 0.45,
+    "input_size": 640
+  },
+  "processing_ms": {
+    "preprocess": 14.599999999627471,
+    "predict": 804.7999999988824,
+    "postprocess": 1.6000000014901161,
+    "total": 850.5,
+    "request_total": 850.5
+  },
+  "client_elapsed_ms": 850.5
+}

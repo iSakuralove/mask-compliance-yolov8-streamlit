@@ -29,7 +29,7 @@ npm.cmd --prefix frontend run build
 | 入口 | 数据 |
 | --- | --- |
 | `GET /api/v1/health`、`GET /api/v1/model` | 当前模型状态、契约、实际格式和设备，模型接口另返回三类定义。 |
-| `GET /api/v1/models`、`POST /api/v1/model/select` | 八套模型目录、三代模型分组、SHA-256 校验状态、原始类别和运行时模型切换。切换会先完整加载校验，成功后才替换当前模型。 |
+| `GET /api/v1/models`、`POST /api/v1/model/select` | 九套模型目录、三代模型分组、SHA-256 校验状态、原始类别和运行时模型切换。切换会先完整加载校验，成功后才替换当前模型。 |
 | `GET /api/v1/models/{model_id}/weights` | 为浏览器本地模式提供目录内的 ONNX 权重文件。当前只读取本地已核验文件，远程模型仓库拉取留到部署阶段。 |
 | `POST /api/v1/telemetry/browser-inference` | 接收浏览器本地推理的模型、执行提供程序、成功状态、尺寸和耗时埋点，不接收图片内容。 |
 | `GET /api/v1/samples`、`POST /api/v1/samples/{id}/predict` | 六个本地示例、阈值和推理结果。 |
@@ -37,7 +37,7 @@ npm.cmd --prefix frontend run build
 | `WS /api/v1/stream` | 建连返回 `ready`。客户端发送 `frame` 消息，携带递增的 `frame_id`、Base64 图像和阈值，服务返回同编号的 `result` 或 `error`。 |
 | `GET /api/v1/evaluation` | 保留已有评测快照、训练曲线、素材和出处，当前控制台不提供评估页面入口。 |
 
-默认推理使用 `yolov8s_unified_3cls_best.pt`、`detect` 和 640 输入。模型目录另外包含同一三分类权重、难例专项 v3、二分类权重和七分类权重的 PT/ONNX 版本，并按原始模型、第一次训练模型、当前模型三组归档。八套权重都按 SHA-256、任务、输入尺寸和原始类别校验，预测结果统一映射为三种合规语义，同时返回原始类别 ID 与名称。检测结果提供原图像素 `[x1, y1, x2, y2]`、置信度、独立的三个类别计数、设备和耗时。计数单位为检测框，同一个人可能产生重叠框。历史评测数据继续由评估接口保留，页面当前不展示评估内容。街拍基线含 853 张图片，自训验证含 170 张。独立人像集第三类无标注，接口记录“未评估”。 [模型目录](../config/model_catalog.json) · [冻结契约](../config/model_contract.json) · [历史报告来源](../backend/data/sources.json) · [接口实现](../backend/app.py)
+FastAPI 默认推理使用 `yolov8s_unified_3cls_best.pt`、`detect` 和 640 输入，静态控制台默认使用 `final_merged_onnx`。模型目录另外包含同一三分类权重、难例专项 v3、二分类权重和七分类权重的 PT/ONNX 版本，并按原始模型、第一次训练模型、当前模型三组归档。九套权重都按 SHA-256、任务、输入尺寸和原始类别校验，预测结果统一映射为三种合规语义，同时返回原始类别 ID 与名称。检测结果提供原图像素 `[x1, y1, x2, y2]`、置信度、独立的三个类别计数、设备和耗时。计数单位为检测框，同一个人可能产生重叠框。历史评测数据继续由评估接口保留，页面当前不展示评估内容。街拍基线含 853 张图片，自训验证含 170 张。独立人像集第三类无标注，接口记录“未评估”。 [模型目录](../config/model_catalog.json) · [冻结契约](../config/model_contract.json) · [历史报告来源](../backend/data/sources.json) · [接口实现](../backend/app.py)
 
 ## 本轮实测
 

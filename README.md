@@ -1,6 +1,6 @@
 # YOLOv8s 三分类口罩合规检测系统
 
-React 控制台以纯静态站点交付，图片、拍照和视频检测都在用户浏览器运行。默认加载自训三分类 ONNX 权重，可切换三套已校验的 ONNX 模型或读取匹配指纹的本地文件；ONNX Runtime Web 优先使用 WebGPU，失败时回退 WASM CPU。检测结果统一统计**已佩戴口罩、未佩戴口罩、佩戴不规范**，并保留原始模型类别。原 Streamlit 应用和 FastAPI 接口作为独立的 Python 工具保留。
+React 控制台以纯静态站点交付，图片、拍照和视频检测都在用户浏览器运行。默认选择自训三分类 ONNX 权重，可切换四套已校验的 ONNX 模型或读取本地文件。网站模型按需下载并缓存，本地模型校验三分类和 640 输入契约。ONNX Runtime Web 优先使用 WebGPU，失败时回退 WASM CPU。检测结果统一统计**已佩戴口罩、未佩戴口罩、佩戴不规范**，并保留原始模型类别。原 Streamlit 应用和 FastAPI 接口作为独立的 Python 工具保留。
 
 ## 本地 Web 控制台
 
@@ -12,7 +12,7 @@ npm --prefix frontend run build
 npm --prefix frontend run preview
 ```
 
-打开 `http://127.0.0.1:5180/#/image`，等浏览器模型加载完成后检测。开发时运行 `npm --prefix frontend run dev`。默认构建将模型、字体、示例与 WASM 随 `frontend/dist/` 交付；需要把大文件放到七牛云时，设置 `VITE_ASSET_BASE_URL`，构建会将模型和运行时另存到 `frontend/dist-assets/` 并生成上传清单。配置方法、测试域名限制、子目录部署和验收命令见 [纯静态改造与部署说明](docs/features/static-browser-inference.md)。
+打开 `http://127.0.0.1:5180/#/image`，点击“加载模型”完成下载后检测，已缓存模型再次打开时自动复用。开发时运行 `npm --prefix frontend run dev`。默认构建将模型、字体、示例与 WASM 随 `frontend/dist/` 交付；需要把大文件放到七牛云时，设置 `VITE_ASSET_BASE_URL`，构建会将模型和运行时另存到 `frontend/dist-assets/` 并生成上传清单。配置方法、测试域名限制、子目录部署和验收命令见 [纯静态改造与部署说明](docs/features/static-browser-inference.md)。
 
 `main` 上的相关修改会触发 `.github/workflows/deploy-cloudflare.yml`，先增量上传并核验七牛资源，再发布 Cloudflare Workers 静态站点。六项配置全部读取仓库级 Secrets；具体名称、HTTPS 和跨域要求见 [自动部署约定](docs/features/static-browser-inference.md#自动部署约定)。
 
@@ -44,7 +44,7 @@ npm --prefix frontend run preview
 ├── train_and_eval_yolov8s.py      # YOLOv8s 重训与 ONNX 导出脚本
 ├── benchmark_eval.py              # 模型量化基准评测脚本
 ├── verify_app_ui.py               # Streamlit 界面校验脚本
-├── config/model_catalog.json      # 六套可运行模型及 SHA-256 / 类别映射
+├── config/model_catalog.json      # 八套可运行模型、三代分组及 SHA-256 / 类别映射
 ├── mask_detection/                # 独立推理核心与模型切换支持
 ├── backend/                       # 独立的 FastAPI / WebSocket 工具
 ├── frontend/                      # React 纯静态控制台及资源构建
@@ -160,7 +160,7 @@ React 控制台使用静态网页托管，构建命令为 `npm --prefix frontend
 
 ## 六、Phase 1 独立推理核心
 
-新增 `mask_detection/`，提供 `ModelContract`、`ModelCatalog`、`ModelManager`、`InferenceService`、`DetectionResult`、`AnnotationRenderer` 和 `ImageCodec`。Phase 1 冻结的正式候选仍是 `yolov8s_unified_3cls_best.pt`。Phase 2 的 `config/model_catalog.json` 记录六套已核验本地权重的 SHA-256、格式、类别和三语义映射。加载和每次推理前核对权重指纹、模型类别及 640 输入，返回原图像素 `xyxy` 坐标、三种合规语义统计和原始类别字段。
+新增 `mask_detection/`，提供 `ModelContract`、`ModelCatalog`、`ModelManager`、`InferenceService`、`DetectionResult`、`AnnotationRenderer` 和 `ImageCodec`。Phase 1 冻结的正式候选仍是 `yolov8s_unified_3cls_best.pt`。Phase 2 的 `config/model_catalog.json` 记录八套已核验本地权重的 SHA-256、格式、类别和三语义映射，并按原始模型、第一次训练模型、当前模型三组归档。hardcase v3 作为当前模型候选加入目录，默认模型仍是 unified。加载和每次推理前核对权重指纹、模型类别及 640 输入，返回原图像素 `xyxy` 坐标、三种合规语义统计和原始类别字段。
 
 Phase 1 将推理核心整理为可独立调用的 Python 包。Phase 2 的 Web 控制台通过独立适配器复用该接口。原 Streamlit 入口与检查范围见 [Phase 1 交付说明](docs/phase1.md)。
 

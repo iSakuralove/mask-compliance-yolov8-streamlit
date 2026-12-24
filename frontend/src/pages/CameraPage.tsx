@@ -67,6 +67,7 @@ export default function CameraPage({ model, ready, client, thresholds, onThresho
   const stop = () => { controllerRef.current?.abort(); setBusy(false); setSnapshot(null); camera.stop() }
   const summary = result?.summary ?? null
   const hasCamera = camera.status === 'ready'
+  const hasCapture = busy || !!snapshotUrl || !!result
   const cameraEngaged = hasCamera || camera.status === 'requesting'
   const stageStatus = busy
     ? { label: '正在检测', tone: 'blue', live: false }
@@ -84,17 +85,25 @@ export default function CameraPage({ model, ready, client, thresholds, onThresho
       <section className="panel evidence-stage media-stage camera-stage" aria-label="拍照检测画面">
         <div className="stage-heading"><div className="stage-source"><span className="stage-icon"><Camera size={19} strokeWidth={1.6} /></span><div><h2>相机取景</h2><p>浏览器摄像头</p></div></div>
           <Badge tone={stageStatus.tone}>{stageStatus.live && <span className="badge-dot" aria-hidden="true" />}{stageStatus.label}</Badge></div>
-        <div className="media-viewport">
-          <video ref={videoRef} autoPlay muted playsInline className="camera-preview" hidden={!!result || !!snapshotUrl || !hasCamera} />
-          {snapshotUrl && !result && <img src={snapshotUrl} alt="已定格的照片" />}
-          {result && (viewOriginal && result.original
-            ? <img src={result.original.data_url} alt="拍照原图" />
-            : <DetectionImage result={result} labels={layers.labels} alt="拍照三分类检测结果" />)}
-          {!hasCamera && !result && <div className="stage-empty"><Camera size={46} strokeWidth={1.25} /><h3>{camera.status === 'requesting' ? '等待浏览器摄像头权限' : '摄像头待命'}</h3><p>开启摄像头后即可取景拍照</p></div>}
-          <OpticalHud layers={layers} scanning={busy || (!!result && !viewOriginal)} />
-          {result && <span className="viewport-resolution">{result.image_width} × {result.image_height} px</span>}
-          {busy && <div className="stage-loading"><Loading text="正在检测拍摄照片" /></div>}
-          {snapshot && !result && <div className="shutter-flash" aria-hidden="true" />}
+        <div className="camera-views" data-split={hasCamera && hasCapture}>
+          {/* fix: 实时视频保持挂载，拍照结果放在独立区域，避免替换或遮挡取景。 */}
+          <div className="media-viewport camera-live-viewport" role="group" aria-label="实时取景" hidden={!hasCamera && hasCapture}>
+            <video ref={videoRef} autoPlay muted playsInline className="camera-preview" aria-label="实时摄像头画面" hidden={!hasCamera} />
+            {!hasCamera && <div className="stage-empty"><Camera size={46} strokeWidth={1.25} /><h3>{camera.status === 'requesting' ? '等待浏览器摄像头权限' : '摄像头待命'}</h3><p>开启摄像头后即可取景拍照</p></div>}
+            <OpticalHud layers={layers} scanning={false} />
+            {hasCamera && <span className="viewport-resolution camera-view-label">实时取景</span>}
+            {snapshot && !result && <div className="shutter-flash" aria-hidden="true" />}
+          </div>
+          {hasCapture && <div className="media-viewport camera-result-viewport" role="group" aria-label="本次拍照结果">
+            {snapshotUrl && !result && <img src={snapshotUrl} alt="已定格的照片" />}
+            {result && (viewOriginal && result.original
+              ? <img src={result.original.data_url} alt="拍照原图" />
+              : <DetectionImage result={result} labels={layers.labels} alt="拍照三分类检测结果" />)}
+            <OpticalHud layers={layers} scanning={busy || (!!result && !viewOriginal)} />
+            <span className="viewport-resolution camera-view-label">{busy ? '本次拍照' : viewOriginal ? '拍照原图' : '检测结果'}</span>
+            {result && <span className="viewport-resolution">{result.image_width} × {result.image_height} px</span>}
+            {busy && <div className="stage-loading"><Loading text="正在检测拍摄照片" /></div>}
+          </div>}
         </div>
         <ControlDock
           {...{ thresholds, onThresholds, layers, onLayers }}
@@ -113,8 +122,8 @@ export default function CameraPage({ model, ready, client, thresholds, onThresho
             {hasCamera && <button
               type="button"
               className="icon-button"
-              title="返回预览"
-              aria-label="返回预览"
+              title="清除检测结果"
+              aria-label="清除检测结果"
               onClick={() => { setResult(null); setViewOriginal(false) }}
             >
               <RotateCcw size={17} strokeWidth={1.65} />

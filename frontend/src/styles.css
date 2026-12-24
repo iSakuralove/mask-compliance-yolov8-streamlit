@@ -463,6 +463,14 @@ main { outline: 0; }
   background: radial-gradient(ellipse at 50% 40%, #122033, #080d16 60%, #060810);
 }
 .media-viewport { height: clamp(350px, calc(100svh - 305px), 700px); }
+.camera-views { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.camera-views[data-split=true] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.camera-views[data-split=true] .media-viewport { width: 100%; height: auto; min-height: 220px; aspect-ratio: 16 / 9; }
+.camera-views > [hidden], .camera-live-viewport > video[hidden] { display: none; }
+.camera-stage .control-dock { flex-wrap: wrap; justify-content: center; }
+.camera-stage .dock-action { max-width: 100%; }
+.camera-stage .dock-camera-pair { flex-wrap: wrap; justify-content: center; }
+.camera-views .camera-view-label { top: 18px; bottom: auto; }
 .image-viewport > img, .media-viewport > img, .media-viewport > video, .detection-image { position: absolute; inset: 0; width: 100%; height: 100%; display: block; object-fit: contain; }
 .detection-image > img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .detection-overlay { position: absolute; pointer-events: none; z-index: 1; }
@@ -763,6 +771,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .stage-icon { width: 32px; height: 32px; }
   .stage-tabs button { padding-inline: 8px; }
   .image-viewport, .media-viewport { height: clamp(215px, 58vw, 410px); border-radius: 10px; }
+  .camera-views[data-split=true] { grid-template-columns: minmax(0, 1fr); }
   .dock-rail { margin-top: 8px; }
   .control-dock { width: 100%; max-width: none; justify-content: space-between; border-radius: 13px; }
   .threshold-controls { flex: 1; grid-template-columns: minmax(93px, 1.35fr) minmax(46px, 1fr); }
@@ -775,6 +784,8 @@ tbody tr:last-child td { border-bottom: 0; }
 }
 @media (max-width: 540px) {
   .control-dock { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding: 8px; }
+  .camera-stage .control-dock { grid-template-columns: minmax(0, 1fr); }
+  .camera-stage .layer-controls, .camera-stage .dock-action { justify-self: center; }
   .threshold-controls { grid-column: 1 / -1; }
   .layer-controls { width: max-content; padding-inline: 0; border: 0; }
   .dock-action { justify-self: end; }
